@@ -804,10 +804,10 @@ function drawVrfItems(){
         cx.strokeRect(it.x-pw,it.y-ph,pw*2,ph*2);cx.fillRect(it.x-pw,it.y-ph,pw*2,ph*2);
         // Panel outline (inner square with margin)
         var mg=pw*0.08;
-        cx.strokeStyle='#C2185B';cx.lineWidth=Math.min(1.2,0.4/zm);
+        cx.strokeStyle='#C2185B';cx.lineWidth=lwMed();
         cx.strokeRect(it.x-pw+mg,it.y-ph+mg,(pw-mg)*2,(ph-mg)*2);
         // Diagonal cross — air pattern
-        cx.strokeStyle='#E91E63';cx.lineWidth=Math.min(1,0.3/zm);
+        cx.strokeStyle='#E91E63';cx.lineWidth=lwThin();
         cx.beginPath();cx.moveTo(it.x-pw+mg,it.y-ph+mg);cx.lineTo(it.x+pw-mg,it.y+ph-mg);cx.stroke();
         cx.beginPath();cx.moveTo(it.x+pw-mg,it.y-ph+mg);cx.lineTo(it.x-pw+mg,it.y+ph-mg);cx.stroke();
         // 4 airflow triangles (vanes)
@@ -823,7 +823,7 @@ function drawVrfItems(){
         cx.beginPath();cx.moveTo(it.x+pw-mg,it.y-vd);cx.lineTo(it.x+pw-mg,it.y+vd);cx.lineTo(it.x+pw-mg-vi,it.y);cx.closePath();cx.fill();cx.stroke();
         if(isCassRound){
           // Round flow — circle inside
-          cx.strokeStyle='#AD1457';cx.lineWidth=Math.min(1.2,0.5/zm);
+          cx.strokeStyle='#AD1457';cx.lineWidth=lwMed();
           cx.beginPath();cx.arc(it.x,it.y,Math.min(pw,ph)*0.55,0,Math.PI*2);cx.stroke();
         }
         if(isCassCompact){
@@ -838,11 +838,11 @@ function drawVrfItems(){
         cx.fillStyle='rgba(233,30,99,0.05)';
         cx.strokeRect(it.x-pw,it.y-ph,pw*2,ph*2);cx.fillRect(it.x-pw,it.y-ph,pw*2,ph*2);
         // Center divider line
-        cx.strokeStyle='#C2185B';cx.lineWidth=Math.min(1.2,0.5/zm);
+        cx.strokeStyle='#C2185B';cx.lineWidth=lwMed();
         cx.beginPath();cx.moveTo(it.x-pw,it.y);cx.lineTo(it.x+pw,it.y);cx.stroke();
         // 2 vane triangles (top + bottom)
         var vd2=pw*0.3,vi2=ph*0.25;
-        cx.fillStyle='rgba(233,30,99,0.12)';cx.strokeStyle='#E91E63';cx.lineWidth=Math.min(1,0.3/zm);
+        cx.fillStyle='rgba(233,30,99,0.12)';cx.strokeStyle='#E91E63';cx.lineWidth=lwThin();
         cx.beginPath();cx.moveTo(it.x-vd2,it.y-ph);cx.lineTo(it.x+vd2,it.y-ph);cx.lineTo(it.x,it.y-ph+vi2);cx.closePath();cx.fill();cx.stroke();
         cx.beginPath();cx.moveTo(it.x-vd2,it.y+ph);cx.lineTo(it.x+vd2,it.y+ph);cx.lineTo(it.x,it.y+ph-vi2);cx.closePath();cx.fill();cx.stroke();
       }else if(isCassCorner||isCass1){
@@ -852,7 +852,7 @@ function drawVrfItems(){
         cx.strokeRect(it.x-pw,it.y-ph,pw*2,ph*2);cx.fillRect(it.x-pw,it.y-ph,pw*2,ph*2);
         // Single vane (bottom)
         var vd1=pw*0.35,vi1=ph*0.3;
-        cx.fillStyle='rgba(233,30,99,0.12)';cx.strokeStyle='#E91E63';cx.lineWidth=Math.min(1,0.3/zm);
+        cx.fillStyle='rgba(233,30,99,0.12)';cx.strokeStyle='#E91E63';cx.lineWidth=lwThin();
         cx.beginPath();cx.moveTo(it.x-vd1,it.y+ph);cx.lineTo(it.x+vd1,it.y+ph);cx.lineTo(it.x,it.y+ph-vi1);cx.closePath();cx.fill();cx.stroke();
         // Diagonal
         cx.strokeStyle='#C2185B';cx.lineWidth=0.4/zm;
@@ -873,7 +873,7 @@ function drawVrfItems(){
           cx.beginPath();cx.moveTo(it.x-pw*0.8,ly);cx.lineTo(it.x+pw*0.8,ly);cx.stroke();
         }
         // Airflow arrow down
-        cx.fillStyle='rgba(233,30,99,0.2)';cx.strokeStyle='#E91E63';cx.lineWidth=Math.min(1,0.3/zm);
+        cx.fillStyle='rgba(233,30,99,0.2)';cx.strokeStyle='#E91E63';cx.lineWidth=lwThin();
         cx.beginPath();cx.moveTo(it.x-pw*0.2,it.y+ph);cx.lineTo(it.x+pw*0.2,it.y+ph);cx.lineTo(it.x,it.y+ph+ph*0.3);cx.closePath();cx.fill();cx.stroke();
       }else if(isDuct||isTFA){
         // ── Ductable / TFA — rectangle with SA/RA spigots ──
@@ -909,7 +909,7 @@ function drawVrfItems(){
         cx.fillStyle='rgba(233,30,99,0.04)';
         cx.strokeRect(it.x-pw,it.y-ph,pw*2,ph*2);cx.fillRect(it.x-pw,it.y-ph,pw*2,ph*2);
         // Suspension rod marks (4 corners)
-        cx.strokeStyle='#4A148C';cx.lineWidth=Math.min(1.2,0.5/zm);
+        cx.strokeStyle='#4A148C';cx.lineWidth=lwMed();
         [[it.x-pw*0.8,it.y-ph*0.8],[it.x+pw*0.8,it.y-ph*0.8],[it.x-pw*0.8,it.y+ph*0.8],[it.x+pw*0.8,it.y+ph*0.8]].forEach(function(pt){
           cx.beginPath();cx.moveTo(pt[0]-1.5/zm,pt[1]-1.5/zm);cx.lineTo(pt[0]+1.5/zm,pt[1]+1.5/zm);cx.stroke();
           cx.beginPath();cx.moveTo(pt[0]+1.5/zm,pt[1]-1.5/zm);cx.lineTo(pt[0]-1.5/zm,pt[1]+1.5/zm);cx.stroke();
@@ -935,7 +935,7 @@ function drawVrfItems(){
         }
       }
       // ── Pipe connection stubs (all IDU) ──
-      cx.strokeStyle='#E91E63';cx.lineWidth=Math.min(1.2,0.5/zm);
+      cx.strokeStyle='#E91E63';cx.lineWidth=lwMed();
       var stubL=Math.max(pw*0.15,3/zm);
       // Liquid (bottom-left)
       cx.beginPath();cx.moveTo(it.x-pw*0.4,it.y+ph);cx.lineTo(it.x-pw*0.4,it.y+ph+stubL);cx.stroke();
@@ -950,7 +950,7 @@ function drawVrfItems(){
       cx.setLineDash([]);cx.fillStyle='#795548';cx.beginPath();cx.arc(it.x,it.y+ph+stubL*1.5,1.2/zm,0,Math.PI*2);cx.fill();
       // Drain pump indicator
       if(it._needDrainPump){
-        cx.fillStyle='#FF6F00';cx.strokeStyle='#E65100';cx.lineWidth=Math.min(1,0.3/zm);
+        cx.fillStyle='#FF6F00';cx.strokeStyle='#E65100';cx.lineWidth=lwThin();
         var dpx=it.x+pw*0.15,dpy=it.y+ph+stubL*2.5,dpr=2.5/zm;
         cx.beginPath();cx.arc(dpx,dpy,dpr,0,Math.PI*2);cx.fill();cx.stroke();
         cx.fillStyle='#fff';cx.font='bold '+Math.max(1.5,dpr)+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';
@@ -962,7 +962,7 @@ function drawVrfItems(){
       cx.fillStyle='rgba(123,31,162,0.04)';
       cx.strokeRect(it.x-pw,it.y-ph,pw*2,ph*2);cx.fillRect(it.x-pw,it.y-ph,pw*2,ph*2);
       // Double border (weather panel)
-      cx.strokeStyle='#4A148C';cx.lineWidth=Math.min(1,0.3/zm);
+      cx.strokeStyle='#4A148C';cx.lineWidth=lwThin();
       cx.strokeRect(it.x-pw+1.5/zm,it.y-ph+1.5/zm,pw*2-3/zm,ph*2-3/zm);
       // Fan section (top portion)
       var fanR=Math.min(pw*0.3,ph*0.35);
@@ -971,12 +971,12 @@ function drawVrfItems(){
       for(var fi=0;fi<fanCount;fi++){
         var fxx=it.x+(fi-(fanCount-1)/2)*(pw*1.2/fanCount);
         var fyy=it.y-ph+fanAreaH;
-        cx.strokeStyle='#7B1FA2';cx.lineWidth=Math.min(1.2,0.5/zm);
+        cx.strokeStyle='#7B1FA2';cx.lineWidth=lwMed();
         // Fan guard grille (circle with cross)
         cx.beginPath();cx.arc(fxx,fyy,fanR,0,Math.PI*2);cx.stroke();
         cx.beginPath();cx.arc(fxx,fyy,fanR*0.7,0,Math.PI*2);cx.stroke();
         // Fan blade cross
-        cx.lineWidth=Math.min(1,0.3/zm);
+        cx.lineWidth=lwThin();
         for(var fb=0;fb<6;fb++){
           var ba=fb*Math.PI/3;
           cx.beginPath();cx.moveTo(fxx+Math.cos(ba)*fanR*0.15,fyy+Math.sin(ba)*fanR*0.15);
@@ -988,7 +988,7 @@ function drawVrfItems(){
       }
       // Compressor section (bottom)
       var compY=it.y+ph*0.3,compR=Math.min(pw*0.18,ph*0.2);
-      cx.strokeStyle='#4A148C';cx.lineWidth=Math.min(1.2,0.4/zm);
+      cx.strokeStyle='#4A148C';cx.lineWidth=lwMed();
       cx.beginPath();cx.arc(it.x,compY,compR,0,Math.PI*2);cx.stroke();
       cx.fillStyle='rgba(74,20,124,0.08)';cx.fill();
       // Pipe stubs at bottom
@@ -1024,7 +1024,7 @@ function drawVrfItems(){
         cx.beginPath();cx.moveTo(it.x-pw-pw*0.15,it.y+ph*0.3);cx.lineTo(it.x-pw,it.y+ph*0.3);cx.stroke();
         for(var pi=0;pi<nPorts;pi++){
           var pfy=it.y-ph+(ph*2/(nPorts+1))*(pi+1);
-          cx.strokeStyle='#E91E63';cx.lineWidth=Math.min(1.2,0.5/zm);
+          cx.strokeStyle='#E91E63';cx.lineWidth=lwMed();
           cx.beginPath();cx.moveTo(it.x+pw,pfy-ph*0.06);cx.lineTo(it.x+pw+pw*0.15,pfy-ph*0.06);cx.stroke();
           cx.strokeStyle='#9C27B0';
           cx.beginPath();cx.moveTo(it.x+pw,pfy+ph*0.06);cx.lineTo(it.x+pw+pw*0.15,pfy+ph*0.06);cx.stroke();
@@ -1038,7 +1038,7 @@ function drawVrfItems(){
         var np=it.ports||3;
         for(var hi=0;hi<np;hi++){
           var hx=it.x-pw+(pw*2/(np+1))*(hi+1);
-          cx.strokeStyle='#E65100';cx.lineWidth=Math.min(1.2,0.5/zm);
+          cx.strokeStyle='#E65100';cx.lineWidth=lwMed();
           cx.beginPath();cx.moveTo(hx,it.y+ph*0.3);cx.lineTo(hx,it.y+ph);cx.stroke();
           cx.fillStyle='#FF6F00';cx.beginPath();cx.arc(hx,it.y+ph,1.5/zm,0,Math.PI*2);cx.fill();
         }
@@ -1157,7 +1157,7 @@ function drawVrfItems(){
           cx.fillStyle=psc.col;cx.beginPath();cx.arc(px2,py2,4/zm,0,Math.PI*2);cx.fill();
           cx.strokeStyle='#fff';cx.lineWidth=1/zm;cx.stroke();
           // Mini label
-          cx.font='bold '+(2.5/zm)+'px JetBrains Mono';cx.fillStyle=psc.col;cx.textAlign='center';cx.textBaseline='bottom';
+          cx.font='bold '+fsPx(3)+'px JetBrains Mono';cx.fillStyle=psc.col;cx.textAlign='center';cx.textBaseline='bottom';
           cx.fillText(cn.type.replace('REF_',''),px2,py2-5/zm);
         });
       }

@@ -118,7 +118,7 @@ if(sys.isFire){
     cx.fillStyle='#2E7D32';cx.strokeStyle='#fff';cx.lineWidth=2/zm;
     cx.beginPath();cx.moveTo(srcEndX,srcEndY-srcR);cx.lineTo(srcEndX+srcR,srcEndY);cx.lineTo(srcEndX,srcEndY+srcR);cx.lineTo(srcEndX-srcR,srcEndY);cx.closePath();cx.fill();cx.stroke();
     // Water drop icon
-    cx.fillStyle='#fff';cx.font='bold '+(8/zm)+'px Outfit';cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillStyle='#fff';cx.font='bold '+fsPx(8)+'px Outfit';cx.textAlign='center';cx.textBaseline='middle';
     cx.fillText('💧',srcEndX,srcEndY);
     // Label
     cx.fillStyle='#1B5E20';cx.font='bold '+Math.max(3,ductLabelSize/zm)+'px JetBrains Mono';cx.textBaseline='top';
@@ -274,7 +274,7 @@ if(sys.isFire){
 cx.save();
 // ═══ SINGLE-LINE PIPE RENDERING (2D mode uses drawAllPipes2D_Full instead) ═══
 cx.strokeStyle=sys.col;
-cx.lineWidth=Math.min(1.5,0.3/zm);
+cx.lineWidth=lwThin();
 cx.setLineDash(sys.dash.map(d=>d/zm));
 cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
 cx.setLineDash([]);
@@ -340,7 +340,7 @@ if(sys.isPlumb&&!p._hideText){
     cx.fillStyle='rgba(255,255,255,0.85)';
     if(cx.roundRect){cx.beginPath();cx.roundRect(-pTw/2-2/zm,-pFs*0.7,pTw+4/zm,pFs*1.4,2/zm);cx.fill();}
     else{cx.fillRect(-pTw/2-2/zm,-pFs*0.7,pTw+4/zm,pFs*1.4);}
-    cx.strokeStyle=sys.col;cx.lineWidth=Math.min(1,0.3/zm);
+    cx.strokeStyle=sys.col;cx.lineWidth=lwThin();
     if(cx.roundRect){cx.beginPath();cx.roundRect(-pTw/2-2/zm,-pFs*0.7,pTw+4/zm,pFs*1.4,2/zm);cx.stroke();}
     else{cx.strokeRect(-pTw/2-2/zm,-pFs*0.7,pTw+4/zm,pFs*1.4);}
     cx.fillStyle=sys.col;cx.textAlign='center';cx.textBaseline='middle';
@@ -355,7 +355,7 @@ if(p._isVertical){
   var vLen=p._vertLength||0;
   cx.save();
   // Thin line for vertical stub
-  cx.strokeStyle=sys.col;cx.lineWidth=Math.min(1,0.3/zm);cx.setLineDash([]);
+  cx.strokeStyle=sys.col;cx.lineWidth=lwThin();cx.setLineDash([]);
   cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
   // Direction arrow at midpoint
   cx.fillStyle=sys.col;
@@ -381,7 +381,7 @@ if(sys.isSupply&&p._isInlet){
 var iang=Math.atan2(y2-y1,x2-x1);
 cx.save();cx.translate(x1,y1);cx.rotate(iang);
 // Arrow body
-cx.strokeStyle=sys.col;cx.lineWidth=Math.min(1.2,0.4/zm);
+cx.strokeStyle=sys.col;cx.lineWidth=lwMed();
 cx.beginPath();cx.moveTo(-18/zm,0);cx.lineTo(0,0);cx.stroke();
 // Arrowhead
 cx.fillStyle=sys.col;
@@ -440,7 +440,7 @@ cx.save();cx.translate(_fdAx,_fdAy);cx.rotate(_fdAng);
 cx.fillStyle=_fdIsFlexidrop?'#E65100':'#D50000';
 // Small compact arrowhead
 cx.beginPath();cx.moveTo(5/zm,0);cx.lineTo(-2.5/zm,-3.5/zm);cx.lineTo(-2.5/zm,3.5/zm);cx.closePath();cx.fill();
-cx.strokeStyle='#fff';cx.lineWidth=Math.min(1,0.3/zm);cx.stroke();
+cx.strokeStyle='#fff';cx.lineWidth=lwThin();cx.stroke();
 cx.restore();
 
 // Solid dot on pipe junction point (where drop meets header)
@@ -487,7 +487,7 @@ var r=isPlumb?Math.max(8,10/zm):8/zm;
 var sz=parseInt(f.size)||50;
 // Scale fitting symbol to pipe size for plumbing
 if(isPlumb){r=Math.max(6/zm,Math.min(16/zm,(sz/50)*8/zm));}
-cx.strokeStyle=col;cx.lineWidth=Math.min(1.2,0.4/zm);
+cx.strokeStyle=col;cx.lineWidth=lwMed();
 
 // ═══ ELBOW 90° — Curved arc with walls ═══
 if(f.tp==='elbow90'||f.tp==='bend90LR'){
@@ -590,7 +590,7 @@ else if(f.tp==='reducer'){
   var smallH=rLen*0.5*(Math.min(fromSz,toSz)/maxSz);
   smallH=Math.max(smallH,rLen*0.15); // Minimum visible small end
   // Clean thin outline — single stroke, no fill
-  cx.lineWidth=Math.min(1.2,0.4/zm);
+  cx.lineWidth=lwMed();
   cx.strokeStyle=col;
   cx.beginPath();
   cx.moveTo(-rLen,-bigH);    // Top-left (big end)
@@ -614,19 +614,19 @@ else if(f.tp==='reducer'){
 // ═══ P-TRAP — U-bend with inlet/outlet ═══
 else if(f.tp==='pTrap'){
   cx.fillStyle='rgba(255,255,255,0)';
-  cx.lineWidth=Math.min(1.2,0.4/zm);
+  cx.lineWidth=lwMed();
   cx.beginPath();cx.moveTo(-r*1.2,0);cx.lineTo(-r*0.8,0);
   cx.arc(0,r*0.6,r*0.8,-Math.PI,0,false);
   cx.lineTo(r*1.2,0);cx.stroke();
   // Water seal level
-  cx.strokeStyle='#2196F3';cx.lineWidth=Math.min(1.2,0.5/zm);cx.setLineDash([2/zm,2/zm]);
+  cx.strokeStyle='#2196F3';cx.lineWidth=lwMed();cx.setLineDash([2/zm,2/zm]);
   cx.beginPath();cx.moveTo(-r*0.6,r*0.2);cx.lineTo(r*0.6,r*0.2);cx.stroke();cx.setLineDash([]);
   cx.fillStyle=col;cx.font=Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
   cx.textAlign='center';cx.textBaseline='bottom';cx.fillText('P',0,-2/zm);
 }
 // ═══ S-TRAP — S-bend ═══
 else if(f.tp==='sTrap'){
-  cx.lineWidth=Math.min(1.2,0.4/zm);
+  cx.lineWidth=lwMed();
   cx.beginPath();cx.moveTo(-r*0.5,-r*0.8);
   cx.arc(-r*0.5,0,r*0.8,-Math.PI/2,Math.PI/2,false);
   cx.arc(r*0.5,r*0.8,r*0.8,Math.PI*1.5,Math.PI/2,true);cx.stroke();
@@ -640,7 +640,7 @@ else if(f.tp==='floorTrap'||f.tp==='nhaniTrap'||f.tp==='nhaniTrap3'||f.tp==='nha
   cx.fillStyle='rgba(255,255,255,0)';
   cx.fillRect(-r,-r,r*2,r*2);cx.strokeRect(-r,-r,r*2,r*2);
   // X pattern (grate)
-  cx.lineWidth=Math.min(1.2,0.4/zm);
+  cx.lineWidth=lwMed();
   cx.beginPath();cx.moveTo(-r*0.7,-r*0.7);cx.lineTo(r*0.7,r*0.7);cx.moveTo(r*0.7,-r*0.7);cx.lineTo(-r*0.7,r*0.7);cx.stroke();
   // Central drain hole
   cx.beginPath();cx.arc(0,0,r*0.25,0,Math.PI*2);cx.fillStyle=col;cx.fill();
@@ -662,7 +662,7 @@ else if(f.tp==='gullyTrap'||f.tp==='backInlet'){
   cx.fillStyle='rgba(255,255,255,0)';
   cx.beginPath();cx.arc(0,0,r,0,Math.PI*2);cx.fill();cx.stroke();
   // Grid pattern
-  cx.lineWidth=Math.min(1.2,0.4/zm);
+  cx.lineWidth=lwMed();
   cx.beginPath();cx.moveTo(-r*0.5,0);cx.lineTo(r*0.5,0);cx.moveTo(0,-r*0.5);cx.lineTo(0,r*0.5);cx.stroke();
   cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
   cx.textAlign='center';cx.textBaseline='middle';
@@ -671,7 +671,7 @@ else if(f.tp==='gullyTrap'||f.tp==='backInlet'){
 // ═══ CLEANOUT / INSPECTION ═══
 else if(f.tp==='cleanout'||f.tp==='doubleClean'||f.tp==='inspPiece'||f.tp==='doorBend'){
   cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,r*0.8,0,Math.PI*2);cx.fill();
-  cx.strokeStyle=col;cx.lineWidth=Math.min(1.2,0.4/zm);cx.stroke();
+  cx.strokeStyle=col;cx.lineWidth=lwMed();cx.stroke();
   // Inner pattern
   cx.beginPath();cx.arc(0,0,r*0.3,0,Math.PI*2);cx.stroke();
   // Horizontal line through center
@@ -686,7 +686,7 @@ else if(f.tp==='cleanout'||f.tp==='doubleClean'||f.tp==='inspPiece'||f.tp==='doo
 }
 // ═══ VENT COWL ═══
 else if(f.tp==='cowl'||f.tp==='ventCowl'){
-  cx.fillStyle='#fff';cx.strokeStyle=col;cx.lineWidth=Math.min(1.2,0.4/zm);
+  cx.fillStyle='#fff';cx.strokeStyle=col;cx.lineWidth=lwMed();
   // Mushroom cap shape
   cx.beginPath();cx.arc(0,-r*0.3,r*0.8,Math.PI,0);cx.lineTo(r*0.4,r*0.8);cx.lineTo(-r*0.4,r*0.8);cx.closePath();cx.fill();cx.stroke();
   cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
@@ -694,7 +694,7 @@ else if(f.tp==='cowl'||f.tp==='ventCowl'){
 }
 // ═══ BOTTLE TRAP ═══
 else if(f.tp==='bottleTrap'){
-  cx.fillStyle='rgba(200,200,200,0.2)';cx.strokeStyle=col;cx.lineWidth=Math.min(1.2,0.4/zm);
+  cx.fillStyle='rgba(200,200,200,0.2)';cx.strokeStyle=col;cx.lineWidth=lwMed();
   cx.beginPath();cx.ellipse(0,0,r*0.5,r*0.9,0,0,Math.PI*2);cx.fill();cx.stroke();
   cx.beginPath();cx.moveTo(0,-r*0.9);cx.lineTo(0,-r*1.4);cx.stroke();
   cx.fillStyle=col;cx.font=Math.max(3,4/zm)+'px JetBrains Mono';cx.textAlign='center';cx.textBaseline='middle';
@@ -717,7 +717,7 @@ else if(f.tp==='coupling'||f.tp==='union'||f.tp==='flange'||f.tp==='adaptorM'||f
 }
 // ═══ RUNNING TRAP ═══
 else if(f.tp==='runTrap'){
-  cx.lineWidth=Math.min(1.2,0.4/zm);
+  cx.lineWidth=lwMed();
   cx.beginPath();cx.moveTo(-r*1.5,0);cx.lineTo(-r*0.5,0);
   cx.arc(0,r*0.5,r*0.5,-Math.PI/2-0.3,Math.PI+Math.PI/2+0.3,false);
   cx.lineTo(r*1.5,0);cx.stroke();
@@ -747,7 +747,7 @@ if(fx._angle)cx.rotate(fx._angle);
 const sc=1/zm;
 const w=(info.plan.w/2)*mm2px(1)*10;
 const h=(info.plan.h/2)*mm2px(1)*10;
-cx.strokeStyle='#333';cx.lineWidth=Math.min(1.2,0.5/zm);cx.fillStyle='rgba(255,255,255,0.8)';
+cx.strokeStyle='#333';cx.lineWidth=lwMed();cx.fillStyle='rgba(255,255,255,0.8)';
 // Draw based on fixture type
 if(fx.fxType==='WC'){
 // Oval body + tank
@@ -789,7 +789,7 @@ cx.fillStyle=csys?csys.col:'#999';
 const cx2=c.pos==='left'?-w:c.pos==='right'?w:c.pos==='back'?0:0;
 const cy2=c.pos==='top'?-h:c.pos==='bottom'?h:c.pos==='back'?-h:i*6/zm;
 cx.beginPath();cx.arc(cx2,cy2,1.2/zm,0,Math.PI*2);cx.fill();
-cx.strokeStyle=csys?csys.col:'#999';cx.lineWidth=Math.min(1,0.3/zm);cx.stroke();
+cx.strokeStyle=csys?csys.col:'#999';cx.lineWidth=lwThin();cx.stroke();
 });}
 cx.restore();
 // Elevation tag — REMOVED: Use annotations instead
@@ -814,7 +814,7 @@ default:cpx=(ci-(info.connectors.length-1)/2)*8/zm;cpy=ph+4/zm;
 // Connection dot (larger, colored)
 cx.fillStyle=csys.col;
 cx.beginPath();cx.arc(cpx,cpy,3/zm,0,Math.PI*2);cx.fill();
-cx.strokeStyle='#fff';cx.lineWidth=Math.min(1.2,0.5/zm);cx.stroke();
+cx.strokeStyle='#fff';cx.lineWidth=lwMed();cx.stroke();
 // Short stub line from fixture to connection point
 cx.strokeStyle=csys.col;cx.lineWidth=1.2/zm;
 if(csys.dash&&csys.dash.length>0){cx.setLineDash(csys.dash.map(function(d){return d/zm;}));}
@@ -826,7 +826,7 @@ cx.setLineDash([]);
 // cx.fillText(lbl,lox,loy);
 // Valve indicator
 if(c.valve){
-cx.strokeStyle=csys.col;cx.lineWidth=Math.min(1.2,0.4/zm);
+cx.strokeStyle=csys.col;cx.lineWidth=lwMed();
 var vx=cpx,vy=cpy;
 // Small diamond for valve
 cx.beginPath();
@@ -907,7 +907,7 @@ if(!isZoomedOut){
 // Pipe drop/rise line
 var _isUpr2=spkType==='SSU'||spkType==='QRU';
 if(!isVeryZoomed){
-cx.strokeStyle=col;cx.lineWidth=Math.min(1.2,0.4/zm);cx.setLineDash([2/zm,2/zm]);
+cx.strokeStyle=col;cx.lineWidth=lwMed();cx.setLineDash([2/zm,2/zm]);
 cx.beginPath();
 if(_isUpr2){cx.moveTo(0,r*1.5);cx.lineTo(0,r*2.5);}
 else{cx.moveTo(0,-r*1.5);cx.lineTo(0,-r*2.5);}
@@ -1004,7 +1004,7 @@ if(_hasConn){
   // Green filled checkmark badge
   cx.fillStyle='#2E7D32';
   cx.beginPath();cx.arc(r+5/zm,-r-3/zm,4/zm,0,Math.PI*2);cx.fill();
-  cx.fillStyle='#fff';cx.font='bold '+(5/zm)+'px Outfit';
+  cx.fillStyle='#fff';cx.font='bold '+fsPx(5)+'px Outfit';
   cx.textAlign='center';cx.textBaseline='middle';
   cx.fillText('✓',r+5/zm,-r-3/zm);
   // "CONN" label — REMOVED: Use annotations instead
@@ -1015,7 +1015,7 @@ if(_hasConn){
   // Orange X badge
   cx.fillStyle='#FF6F00';
   cx.beginPath();cx.arc(r+5/zm,-r-3/zm,3.5/zm,0,Math.PI*2);cx.fill();
-  cx.fillStyle='#fff';cx.font='bold '+(5/zm)+'px Outfit';
+  cx.fillStyle='#fff';cx.font='bold '+fsPx(5)+'px Outfit';
   cx.textAlign='center';cx.textBaseline='middle';
   cx.fillText('✕',r+5/zm,-r-3/zm);
 }
@@ -1839,7 +1839,7 @@ function drawFireConnNumbers(){
 if(!fireConnectMode)return;
 fireConnectMode.sprinklers.forEach(function(sp,i){
 cx.save();cx.translate(sp.x,sp.y);
-cx.fillStyle='#D50000';cx.font='bold '+(14/zm)+'px Outfit';
+cx.fillStyle='#D50000';cx.font='bold '+fsPx(14,7,20)+'px Outfit';
 cx.textAlign='center';cx.textBaseline='bottom';
 cx.fillText('#'+(i+1),0,-16/zm);
 cx.restore();
@@ -1847,7 +1847,7 @@ cx.restore();
 if(fireConnectMode.phase==='pipes'){
 fireConnectMode.pipes.forEach(function(pp2,i){
 cx.save();cx.translate(pp2.px,pp2.py);
-cx.fillStyle='#1565C0';cx.font='bold '+(12/zm)+'px Outfit';
+cx.fillStyle='#1565C0';cx.font='bold '+fsPx(12,7,18)+'px Outfit';
 cx.textAlign='center';cx.textBaseline='bottom';
 cx.fillText('P'+(i+1),0,-10/zm);
 cx.restore();
@@ -2673,7 +2673,7 @@ function drawCalcAnnotations(){
   window._calcAnnotations.forEach(function(ca){
     var sys=PIPE_SYS[ca.sys];if(!sys)return;
     cx.save();
-    cx.font=(7/zm)+'px JetBrains Mono';
+    cx.font=fsPx(7)+'px JetBrains Mono';
     cx.textAlign='center';cx.textBaseline='top';
     // Background pill
     var txt='V:'+ca.vel+'m/s | dP:'+ca.pLoss+'bar';
@@ -2690,7 +2690,7 @@ function drawCalcAnnotations(){
   if(!window._calcNodeAnnotations)return;
   window._calcNodeAnnotations.forEach(function(nd){
     cx.save();
-    cx.font='bold '+(6.5/zm)+'px JetBrains Mono';
+    cx.font='bold '+fsPx(7)+'px JetBrains Mono';
     cx.textAlign='left';cx.textBaseline='middle';
     var txt2='P:'+nd.pAvail+'bar E:'+nd.elev+'mm';
     var tw2=cx.measureText(txt2).width+4/zm;
@@ -8323,7 +8323,7 @@ LV_DEVICES.forEach(function(dev){
     cx.beginPath();cx.arc(0,0,dr*0.2,0,Math.PI*2);
     cx.fillStyle='#F44336';cx.fill();
     // Sensor slots (ventilation)
-    cx.strokeStyle='rgba(0,0,0,0.12)';cx.lineWidth=Math.min(1,0.3/zm);
+    cx.strokeStyle='rgba(0,0,0,0.12)';cx.lineWidth=lwThin();
     for(var si=0;si<8;si++){
       var sa=si*Math.PI/4;
       cx.beginPath();cx.moveTo(Math.cos(sa)*dr*0.35,Math.sin(sa)*dr*0.35);
@@ -8357,7 +8357,7 @@ LV_DEVICES.forEach(function(dev){
     cx.fillRect(-hw,-hh,pw,ph);cx.strokeRect(-hw,-hh,pw,ph);
     // Speaker cone circle
     cx.beginPath();cx.arc(0,0,Math.min(hw,hh)*0.6,0,Math.PI*2);
-    cx.strokeStyle=col;cx.lineWidth=Math.min(1.2,0.4/zm);cx.stroke();
+    cx.strokeStyle=col;cx.lineWidth=lwMed();cx.stroke();
     cx.beginPath();cx.arc(0,0,Math.min(hw,hh)*0.25,0,Math.PI*2);
     cx.fillStyle=col+'44';cx.fill();cx.strokeStyle=col;cx.lineWidth=1/zm;cx.stroke();
   }else if(isCamera){
@@ -8367,12 +8367,12 @@ LV_DEVICES.forEach(function(dev){
     // Lens
     cx.beginPath();cx.arc(hw*0.3,0,hh*0.5,0,Math.PI*2);
     cx.fillStyle='rgba(0,0,0,0.2)';cx.fill();
-    cx.strokeStyle=col;cx.lineWidth=Math.min(1.2,0.4/zm);cx.stroke();
+    cx.strokeStyle=col;cx.lineWidth=lwMed();cx.stroke();
     // Inner lens
     cx.beginPath();cx.arc(hw*0.3,0,hh*0.2,0,Math.PI*2);
     cx.fillStyle='#1E88E5';cx.fill();
     // Mount bracket
-    cx.strokeStyle=col;cx.lineWidth=Math.min(1.2,0.4/zm);
+    cx.strokeStyle=col;cx.lineWidth=lwMed();
     cx.beginPath();cx.moveTo(-hw,0);cx.lineTo(-hw-3/zm,0);cx.stroke();
   }else if(isAccess){
     // Access reader — rectangle with card icon
@@ -8411,12 +8411,12 @@ LV_DEVICES.forEach(function(dev){
       cx.quadraticCurveTo(-hw,-hh,-hw*0.6,-hh);cx.closePath();cx.fill();cx.stroke();
       cx.fillStyle='#AD1457';cx.fillRect(-hw*0.2,-hh-3/zm,pw*0.2,3/zm);
       cx.beginPath();cx.arc(0,-hh*0.3,2.5/zm,0,Math.PI*2);
-      cx.fillStyle='#fff';cx.fill();cx.strokeStyle='#AD1457';cx.lineWidth=Math.min(1.2,0.5/zm);cx.stroke();
+      cx.fillStyle='#fff';cx.fill();cx.strokeStyle='#AD1457';cx.lineWidth=lwMed();cx.stroke();
     }else if(isNozzle){
       cx.fillStyle='rgba(173,20,87,0.15)';cx.strokeStyle='#AD1457';cx.lineWidth=2/zm;
       cx.beginPath();cx.moveTo(-hw*0.8,0);cx.lineTo(0,-hh);cx.lineTo(hw*0.8,0);
       cx.lineTo(hw*0.5,hh*0.3);cx.lineTo(-hw*0.5,hh*0.3);cx.closePath();cx.fill();cx.stroke();
-      cx.strokeStyle='rgba(173,20,87,0.3)';cx.lineWidth=Math.min(1,0.3/zm);cx.setLineDash([2/zm,2/zm]);
+      cx.strokeStyle='rgba(173,20,87,0.3)';cx.lineWidth=lwThin();cx.setLineDash([2/zm,2/zm]);
       for(var ni=-2;ni<=2;ni++){cx.beginPath();cx.moveTo(ni*hw*0.3,hh*0.3);cx.lineTo(ni*hw*0.5,hh);cx.stroke();}
       cx.setLineDash([]);
     }else{
