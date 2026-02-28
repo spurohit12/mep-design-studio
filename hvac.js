@@ -1716,7 +1716,7 @@ function vrfShowPipeRef(){
 
 // ─── VRF SAVE/LOAD ───
 function vrfSerialize(){return JSON.stringify({items:VRF_ITEMS,iduC:vrfIduCounter,oduC:vrfOduCounter,fitC:vrfFitCounter});}
-function vrfDeserialize(d){if(!d)return;try{var o=JSON.parse(d);VRF_ITEMS=o.items||[];vrfIduCounter=o.iduC||1;vrfOduCounter=o.oduC||1;vrfFitCounter=o.fitC||1;}catch(e){}}
+function vrfDeserialize(d){if(!d)return;try{var o=JSON.parse(d);VRF_ITEMS=o.items||[];vrfIduCounter=o.iduC||1;vrfOduCounter=o.oduC||1;vrfFitCounter=o.fitC||1;}catch(e){console.warn('VRF data could not be loaded:',e.message);}}
 
 // Plumbing fixtures with plan & elevation symbols and connectors
 const PLUMB_FIX={
