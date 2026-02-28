@@ -8066,20 +8066,25 @@ it._needsDamper=tp.needsDamper;
 }
 });
 
-// STEP 5: Auto-size dampers (VCD/FD/SD) to match connected duct
+// STEP 5: Auto-size dampers to match connected duct (preserve depth)
 IT.forEach(function(it){
-if(it.tp!=='vcd'&&it.tp!=='fd'&&it.tp!=='sd')return;
+var isDmp=(it.tp.startsWith('vcd')||it.tp.startsWith('fd')||it.tp.startsWith('fsd')||it.tp.startsWith('sd')||it.tp.startsWith('bd')||it.tp==='nrv');
+if(!isDmp)return;
 var bestDist=Infinity,bestDuct=null;
 D.forEach(function(d){
 var dm=Math.sqrt(Math.pow(it.x-(d.start.x+d.end.x)/2,2)+Math.pow(it.y-(d.start.y+d.end.y)/2,2));
 if(dm<bestDist){bestDist=dm;bestDuct=d;}
 });
 if(bestDuct&&bestDist<80){
-it.w=bestDuct.width||bestDuct.dia||400;it.elev=bestDuct.elev||it.elev||3000;
+var depth=it._depth||it.w||150;
+it._depth=depth;
+it.w=depth;
 it.h=bestDuct.height||bestDuct.dia||200;
+it.elev=bestDuct.elev||it.elev||3000;
+it._ductWidth=bestDuct.width||bestDuct.dia||400;
+it._ductHeight=bestDuct.height||bestDuct.dia||200;
 it._adoptedSize=bestDuct.shape==='Round'?'Ø'+bestDuct.dia:bestDuct.width+'×'+bestDuct.height;
-var def=ITEM_DEFS[it.tp];
-if(def){def.dW=it.w;def.dH=it.h;}
+if(!it.cfm)it.cfm=bestDuct.cfm||0;
 }
 });
 
@@ -9677,7 +9682,7 @@ else if(it.tp.startsWith('elb_rnd')){var er=Math.max(mw,mh);cx.beginPath();cx.ar
 else if(it.tp.startsWith('trans_')){var tw2=mw*0.6;cx.beginPath();cx.moveTo(it.x-mw,it.y-mh);cx.lineTo(it.x+mw,it.y-mh);cx.stroke();cx.beginPath();cx.moveTo(it.x-mw,it.y+mh);cx.lineTo(it.x+mw,it.y+mh);cx.stroke();if(it.tp.includes('_div')){cx.beginPath();cx.moveTo(it.x-mw,it.y-mh);cx.lineTo(it.x-mw*1.3,it.y-mh*1.3);cx.stroke();cx.beginPath();cx.moveTo(it.x-mw,it.y+mh);cx.lineTo(it.x-mw*1.3,it.y+mh*1.3);cx.stroke();}else{cx.beginPath();cx.moveTo(it.x+mw,it.y-mh);cx.lineTo(it.x+mw+mw*0.4,it.y-tw2);cx.stroke();cx.beginPath();cx.moveTo(it.x+mw,it.y+mh);cx.lineTo(it.x+mw+mw*0.4,it.y+tw2);cx.stroke();}cx.fillStyle=col;cx.globalAlpha=0.06;cx.fillRect(it.x-mw,it.y-mh,mw*2,mh*2);cx.globalAlpha=1;}
 // ═══ NEW ASHRAE: End Caps ═══
 else if(it.tp.startsWith('cap_')){cx.beginPath();cx.moveTo(it.x-mw,it.y-mh);cx.lineTo(it.x+mw,it.y-mh);cx.stroke();cx.beginPath();cx.moveTo(it.x-mw,it.y+mh);cx.lineTo(it.x+mw,it.y+mh);cx.stroke();cx.lineWidth=2.5;cx.beginPath();cx.moveTo(it.x+mw,it.y-mh);cx.lineTo(it.x+mw,it.y+mh);cx.stroke();cx.lineWidth=1.2;cx.setLineDash([2,2]);cx.beginPath();cx.moveTo(it.x+mw-4,it.y-mh);cx.lineTo(it.x+mw-4,it.y+mh);cx.stroke();cx.setLineDash([]);cx.fillStyle=col;cx.globalAlpha=0.06;cx.fillRect(it.x-mw,it.y-mh,mw*2,mh*2);cx.globalAlpha=1;}
-var _ahlbl=fsPx(5);cx.fillStyle='#fff';cx.globalAlpha=0.85;cx.fillRect(it.x-18/zm,it.y-mh-_ahlbl*1.8,36/zm,_ahlbl*1.6);cx.globalAlpha=1;cx.fillStyle='#BF360C';cx.font='bold '+_ahlbl+'px "JetBrains Mono"';cx.textAlign='center';cx.fillText(it._ashrae||'',it.x,it.y-mh-_ahlbl*0.5);
+if(getMepShow('fitting')){var _ahlbl=fsPx(5);cx.fillStyle='#fff';cx.globalAlpha=0.85;cx.fillRect(it.x-18/zm,it.y-mh-_ahlbl*1.8,36/zm,_ahlbl*1.6);cx.globalAlpha=1;cx.fillStyle='#BF360C';cx.font='bold '+_ahlbl+'px "JetBrains Mono"';cx.textAlign='center';cx.fillText(it._ashrae||'',it.x,it.y-mh-_ahlbl*0.5);}
 // Connector dots for ASHRAE fittings
 cx.fillStyle=col;cx.globalAlpha=0.8;
 cx.beginPath();cx.arc(it.x-mw,it.y,3,0,Math.PI*2);cx.fill(); // left main
@@ -9689,10 +9694,10 @@ if(it._autoConnected&&it._connDuct){
   cx.strokeStyle='#4CAF50';cx.lineWidth=1.8;cx.globalAlpha=0.7;cx.setLineDash([3,2]);
   cx.beginPath();cx.arc(it.x,it.y,Math.max(mw,mh)+5,0,Math.PI*2);cx.stroke();
   cx.setLineDash([]);cx.globalAlpha=1;
-  // Connection label
-  cx.fillStyle='#2E7D32';cx.font='bold '+Math.max(3.5,Math.min(5,mw*0.15))+'px JetBrains Mono';
+  // Connection label (only if fitting labels enabled)
+  if(getMepShow('fitting')){cx.fillStyle='#2E7D32';cx.font='bold '+Math.max(3.5,Math.min(5,mw*0.15))+'px JetBrains Mono';
   cx.textAlign='center';cx.textBaseline='top';
-  cx.fillText('→'+it._connDuct+(it._connEnd?' ['+it._connEnd+']':'')+(it._connBody?' [body]':''),it.x,it.y+mh+4);
+  cx.fillText('→'+it._connDuct+(it._connEnd?' ['+it._connEnd+']':'')+(it._connBody?' [body]':''),it.x,it.y+mh+4);}
 }
 }
 // FLEX
@@ -9822,7 +9827,7 @@ cx.fillStyle=col;cx.beginPath();cx.arc(it.x-r,it.y,3,0,Math.PI*2);cx.fill();
 cx.beginPath();cx.arc(it.x+r,it.y,3,0,Math.PI*2);cx.fill();
 }}
 // Label for non-VAV items
-if(it.cat!=='vav'){var _itfs=fsPx(6);cx.fillStyle=col;cx.font='bold '+_itfs+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='top';cx.fillText(it.tag,it.x,it.y+Math.max(pw,ph)+2/zm);cx.font=fsPx(5)+'px "JetBrains Mono"';cx.fillStyle='#555';cx.fillText(it.w+'×'+it.h+(it.cfm?' '+it.cfm+'CFM':''),it.x,it.y+Math.max(pw,ph)+9/zm);
+if(it.cat!=='vav'&&def.cat!=='fit'&&def.cat!=='ashrae'){var _itfs=fsPx(6);cx.fillStyle=col;cx.font='bold '+_itfs+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='top';cx.fillText(it.tag,it.x,it.y+Math.max(pw,ph)+2/zm);cx.font=fsPx(5)+'px "JetBrains Mono"';cx.fillStyle='#555';cx.fillText(it.w+'×'+it.h+(it.cfm?' '+it.cfm+'CFM':''),it.x,it.y+Math.max(pw,ph)+9/zm);
 // Elevation label
 if(it.elev){
 cx.fillStyle='#1565C0';cx.font='bold '+fsPx(4)+'px "JetBrains Mono"';

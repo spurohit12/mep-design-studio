@@ -1400,15 +1400,22 @@ var proj=Math.max(0,Math.min(dLen,apx*ux+apy*uy));
 item.x=nearD.start.x+ux*proj;
 item.y=nearD.start.y+uy*proj;
 item._angle=Math.atan2(ddy,ddx);
-// Match duct size
-item.w=nearD.width;item.h=nearD.height;
-if(nearD.shape==='Round'){item.w=nearD.dia;item.h=nearD.dia;item.conn=nearD.dia;}
+// Match duct size — preserve damper depth (w), set h to duct cross-section
+var depth=item._depth||item.w||150;
+item._depth=depth;
+item.w=depth;
+item.h=nearD.height||nearD.dia||200;
+if(nearD.shape==='Round'){item.h=nearD.dia;item.conn=nearD.dia;}
 else{item.conn=0;}
+item._ductWidth=nearD.width||nearD.dia||400;
+item._ductHeight=nearD.height||nearD.dia||200;
+item._adoptedSize=nearD.shape==='Round'?'Ø'+nearD.dia:nearD.width+'×'+nearD.height;
 item._parentDuct=nearD.tag;
 item.col=COL[nearD.type]||item.col;
 item.elev=nearD.elev||item.elev||3000;
 item._ductType=nearD.type;
 item._ductCFM=nearD.cfm;
+if(!item.cfm)item.cfm=nearD.cfm||0;
 draw();
 return true;
 }
