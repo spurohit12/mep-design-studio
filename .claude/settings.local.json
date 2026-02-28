@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -lh \"C:/Users/admin/Claude Code/\"/*.js)",
+      "Bash(grep -n \"querySelector.*pnl\\\\|querySelector.*pt\\\\|querySelector.*cc\" \"C:/Users/admin/Claude Code\"/*.js)",
+      "Bash(grep -n \"querySelector.*pnl\\\\|querySelector.*pt\\\\|querySelector.*cc\\\\|getElementById.*pnl\" \"/c/Users/admin/Claude Code\"/*.js)",
+      "Bash(cmp -l \"C:/Users/admin/Claude Code/style.css\" /tmp/inline_css_content.txt)",
+      "Bash(wc -l \"/c/Users/admin/Claude Code\"/*.js)",
+      "Bash(grep -c \"^var \" \"/c/Users/admin/Claude Code\"/*.js)",
+      "Bash(git init)",
+      "Bash(git add -A)",
+      "Bash(git commit -m \"V9.22 baseline — snapshot before quality improvements\")"
+    ]
+  }
+}
