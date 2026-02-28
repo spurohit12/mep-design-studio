@@ -1884,6 +1884,18 @@ pendEndpoint._taperPrevShape=prevShape;pendEndpoint._taperNewShape=newShape;
 var finalLen=Math.sqrt((pendEndpoint.end.x-pendEndpoint.start.x)**2+(pendEndpoint.end.y-pendEndpoint.start.y)**2);
 pendEndpoint.length=px2m(finalLen).toFixed(2);
 
+// Enforce branch max height before pushing (25mm clearance each side)
+if(pendEndpoint._branchFromDuct){
+  var _mD=pendEndpoint._branchFromDuct;
+  var _mH=_mD.height||_mD.dia||200;
+  if(pendEndpoint.shape==='Rectangular'){
+    var _maxH=Math.max(_mH-50,100);
+    if(pendEndpoint.height>_maxH)pendEndpoint.height=_maxH;
+  }else if(pendEndpoint.shape==='Round'){
+    var _maxD=Math.max((_mD.dia||_mD.height)-50,100);
+    if(pendEndpoint.dia>_maxD){pendEndpoint.dia=_maxD;pendEndpoint.width=_maxD;pendEndpoint.height=_maxD;}
+  }
+}
 // Push duct to array
 svU();rcD(pendEndpoint);D.push(pendEndpoint);
 // V9.25: AUTO-INSERT ASHRAE FITTING (Tee/Tap) when branch is taken from duct body
@@ -2738,7 +2750,19 @@ if(_branchMainDuct){
   pendD._branchFromDuct=_branchMainDuct;
   pendD._branchPt={x:startPt.x,y:startPt.y};
   pendD.segment='Branch';
-  document.getElementById('cMode').textContent='🔀 Branch from '+_branchMainDuct.tag+' — Click to place branch endpoint';
+  // Enforce branch max height: main height - 50mm (25mm clearance each side)
+  var _mainH=_branchMainDuct.height||_branchMainDuct.dia||200;
+  if(pendD.shape==='Rectangular'&&_branchMainDuct.shape==='Rectangular'){
+    var _maxBrH=Math.max(_mainH-50,100);
+    if(pendD.height>_maxBrH){pendD.height=_maxBrH;document.getElementById('dbH').value=_maxBrH;}
+  }else if(pendD.shape==='Round'&&_branchMainDuct.shape==='Round'){
+    var _maxBrDia=Math.max(_branchMainDuct.dia-50,100);
+    if(pendD.dia>_maxBrDia){pendD.dia=_maxBrDia;pendD.width=_maxBrDia;pendD.height=_maxBrDia;document.getElementById('dbDia').value=_maxBrDia;}
+  }else if(pendD.shape==='Rectangular'&&_branchMainDuct.shape==='Round'){
+    var _maxBrH2=Math.max(_branchMainDuct.dia-50,100);
+    if(pendD.height>_maxBrH2){pendD.height=_maxBrH2;document.getElementById('dbH').value=_maxBrH2;}
+  }
+  document.getElementById('cMode').textContent='🔀 Branch from '+_branchMainDuct.tag+' (max H:'+pendD.height+'mm) — Click to place branch endpoint';
 }
 pendEndpoint=pendD;
 lastDuctEnd={x:startPt.x,y:startPt.y};
@@ -7677,33 +7701,51 @@ if(branchH > minBranch) return minBranch;
 return branchH;
 }
 
-// Auto-detect branches and adjust heights in calculation
+// Auto-detect branches and enforce max heights (25mm clearance each side)
 function adjustBranchHeights(){
 var adjusted = 0;
 D.forEach(function(branch){
-// Find if this duct starts from the middle of another duct (branch)
 D.forEach(function(main){
 if(main.id === branch.id) return;
-// Check if branch starts near main's midpoint or along its length
 var mx1=main.start.x, my1=main.start.y, mx2=main.end.x, my2=main.end.y;
 var bx=branch.start.x, by=branch.start.y;
-// Project branch start onto main duct line
 var mdx=mx2-mx1, mdy=my2-my1, mLen=Math.sqrt(mdx*mdx+mdy*mdy);
 if(mLen<1) return;
 var t=((bx-mx1)*mdx+(by-my1)*mdy)/(mLen*mLen);
-if(t<0.05 || t>0.95) return; // not a mid-branch
+if(t<0.05 || t>0.95) return;
 var projX=mx1+t*mdx, projY=my1+t*mdy;
 var dist=Math.sqrt((bx-projX)*(bx-projX)+(by-projY)*(by-projY));
-if(dist > 15/zm) return; // too far from main
-// This is a branch! Adjust height
+if(dist > 15/zm) return;
+// This is a branch — enforce max height
 var mainH = main.height || main.dia || 200;
 var branchH = branch.height || branch.dia || 200;
 if(branch.shape==='Rectangular' && main.shape==='Rectangular'){
 var adjH = calcBranchHeight(mainH, branchH);
 if(adjH !== branchH){
 branch._origHeight = branchH;
-branch._adjHeight = adjH;
+branch.height = adjH;
 branch._branchOf = main.tag;
+rcD(branch);
+adjusted++;
+}
+}else if(branch.shape==='Round' && main.shape==='Round'){
+var maxDia = Math.max(main.dia - 50, 100);
+if(branch.dia > maxDia){
+branch._origHeight = branch.dia;
+branch.dia = maxDia;
+branch.width = maxDia;
+branch.height = maxDia;
+branch._branchOf = main.tag;
+rcD(branch);
+adjusted++;
+}
+}else if(branch.shape==='Rectangular' && main.shape==='Round'){
+var maxH2 = Math.max(main.dia - 50, 100);
+if(branch.height > maxH2){
+branch._origHeight = branchH;
+branch.height = maxH2;
+branch._branchOf = main.tag;
+rcD(branch);
 adjusted++;
 }
 }
