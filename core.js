@@ -57,6 +57,8 @@ if(lastDuctSize){
 document.getElementById('dbShape').value=lastDuctSize.shape||'Rectangular';
 if(lastDuctSize.shape==='Round'){
 document.getElementById('dbDia').value=lastDuctSize.dia||300;
+}else if(lastDuctSize.shape==='Oval'){
+var _ovSel=document.getElementById('dbOvalSize');if(_ovSel){_ovSel.value=(lastDuctSize.w||600)+'x'+(lastDuctSize.h||200);}
 }else{
 document.getElementById('dbW').value=lastDuctSize.w||400;
 document.getElementById('dbH').value=lastDuctSize.h||200;
@@ -95,9 +97,18 @@ if(!shEl)return;
 var sh=shEl.value;
 var rectF=document.getElementById('dbRectFields');
 var roundF=document.getElementById('dbRoundField');
+var ovalF=document.getElementById('dbOvalField');
 if(rectF)rectF.style.display=sh==='Rectangular'?'inline':'none';
 if(roundF)roundF.style.display=sh==='Round'?'inline':'none';
+if(ovalF){ovalF.style.display=sh==='Oval'?'inline':'none';if(sh==='Oval')_populateOvalDropdown();}
 }
+function _populateOvalDropdown(){
+var sel=document.getElementById('dbOvalSize');if(!sel||sel.options.length>0)return;
+for(var i=0;i<FLAT_OVAL_SIZES.length;i++){var s=FLAT_OVAL_SIZES[i];var opt=document.createElement('option');opt.value=s.w+'x'+s.h;opt.text=s.w+' × '+s.h+' mm';sel.appendChild(opt);}
+}
+// Duct size display string: Round→"Ø300", Oval→"OV 600×200", Rect→"400×200"
+function dSzStr(d){if(!d)return'?';if(d.shape==='Round')return'\u00D8'+(d.dia||d.width||300);if(d.shape==='Oval')return'OV '+(d.width||600)+'\u00D7'+(d.height||200);return(d.width||d.w||400)+'\u00D7'+(d.height||d.h||200);}
+function dSzStr2(shape,w,h,dia){if(shape==='Round')return'\u00D8'+(dia||w||300);if(shape==='Oval')return'OV '+(w||600)+'\u00D7'+(h||200);return(w||400)+'\u00D7'+(h||200);}
 
 function getDuctBarSize(){
 var shEl=document.getElementById('dbShape');
@@ -108,6 +119,11 @@ if(sh==='Round'){
 var diaEl=document.getElementById('dbDia');
 var dia=parseInt(diaEl?diaEl.value:300)||300;
 return {w:dia,h:dia,dia:dia,shape:'Round',elev:elev};
+}else if(sh==='Oval'){
+var ovSel=document.getElementById('dbOvalSize');
+var ovVal=ovSel?ovSel.value:'600x200';
+var parts=ovVal.split('x');var ow=parseInt(parts[0])||600;var oh=parseInt(parts[1])||200;
+return {w:ow,h:oh,dia:0,shape:'Oval',elev:elev};
 }else{
 var wEl=document.getElementById('dbW');
 var hEl=document.getElementById('dbH');
@@ -122,7 +138,7 @@ if(pendEndpoint){
 const sz=getDuctBarSize();
 pendEndpoint.width=sz.w;pendEndpoint.height=sz.h;
 pendEndpoint.dia=sz.dia;pendEndpoint.shape=sz.shape;
-const csz=sz.shape==='Round'?'\u00D8'+sz.dia:sz.w+'\u00D7'+sz.h;
+const csz=dSzStr2(sz.shape,sz.w,sz.h,sz.dia);
 document.getElementById('cMode').textContent='\u27A1 '+pendEndpoint.type+' ('+csz+') \u2014 Click, ESC stop';
 draw();
 }
@@ -511,7 +527,7 @@ function togZoomWin(){zoomWinOn=!zoomWinOn;zCv.style.display=zoomWinOn?'block':'
 function zoomWinLvl(d){zoomLvl=Math.max(2,Math.min(8,zoomLvl+d));updateZoomWin();}
 function updateZoomWin(){if(!zoomWinOn)return;zCx.setTransform(1,0,0,1,0,0);zCx.clearRect(0,0,zCv.width,zCv.height);zCx.fillStyle='#f8fafc';zCx.fillRect(0,0,zCv.width,zCv.height);zCx.save();const cx2=zCv.width/2,cy2=zCv.height/2;zCx.translate(cx2-lastMouseP.x*zoomLvl,cy2-lastMouseP.y*zoomLvl);zCx.scale(zoomLvl,zoomLvl);
 if(bgImgObj){zCx.globalAlpha=bgAlpha;if(bgFit==='fit'){const s=Math.min(cv.width/bgOrigW,cv.height/bgOrigH);zCx.drawImage(bgImgObj,0,0,bgOrigW*s,bgOrigH*s);}else if(bgFit==='stretch')zCx.drawImage(bgImgObj,0,0,cv.width,cv.height);else zCx.drawImage(bgImgObj,0,0);zCx.globalAlpha=1;}
-D.forEach(d=>{const col=COL[d.type]||'#999';const hw=Math.max(mm2px(d.height)/2,3);const dx=d.end.x-d.start.x,dy=d.end.y-d.start.y,len=Math.sqrt(dx*dx+dy*dy);if(len<1)return;const nx=-dy/len*hw,ny=dx/len*hw;zCx.strokeStyle=col;zCx.lineWidth=1.5;zCx.beginPath();zCx.moveTo(d.start.x+nx,d.start.y+ny);zCx.lineTo(d.end.x+nx,d.end.y+ny);zCx.stroke();zCx.beginPath();zCx.moveTo(d.start.x-nx,d.start.y-ny);zCx.lineTo(d.end.x-nx,d.end.y-ny);zCx.stroke();zCx.fillStyle=col;zCx.globalAlpha=0.5;zCx.beginPath();zCx.arc(d.start.x,d.start.y,3,0,Math.PI*2);zCx.fill();zCx.beginPath();zCx.arc(d.end.x,d.end.y,3,0,Math.PI*2);zCx.fill();zCx.globalAlpha=1;const mx=(d.start.x+d.end.x)/2,my=(d.start.y+d.end.y)/2;const szT=d.shape==='Round'?'\u00D8'+d.dia:d.width+'\u00D7'+d.height;zCx.font='bold 6px "JetBrains Mono"';zCx.textAlign='center';zCx.fillStyle=col;zCx.fillText(d.tag+' '+szT,mx,my-hw-3);});
+D.forEach(d=>{const col=COL[d.type]||'#999';const hw=Math.max(mm2px(d.height)/2,3);const dx=d.end.x-d.start.x,dy=d.end.y-d.start.y,len=Math.sqrt(dx*dx+dy*dy);if(len<1)return;const nx=-dy/len*hw,ny=dx/len*hw;zCx.strokeStyle=col;zCx.lineWidth=1.5;zCx.beginPath();zCx.moveTo(d.start.x+nx,d.start.y+ny);zCx.lineTo(d.end.x+nx,d.end.y+ny);zCx.stroke();zCx.beginPath();zCx.moveTo(d.start.x-nx,d.start.y-ny);zCx.lineTo(d.end.x-nx,d.end.y-ny);zCx.stroke();zCx.fillStyle=col;zCx.globalAlpha=0.5;zCx.beginPath();zCx.arc(d.start.x,d.start.y,3,0,Math.PI*2);zCx.fill();zCx.beginPath();zCx.arc(d.end.x,d.end.y,3,0,Math.PI*2);zCx.fill();zCx.globalAlpha=1;const mx=(d.start.x+d.end.x)/2,my=(d.start.y+d.end.y)/2;const szT=dSzStr(d);zCx.font='bold 6px "JetBrains Mono"';zCx.textAlign='center';zCx.fillStyle=col;zCx.fillText(d.tag+' '+szT,mx,my-hw-3);});
 IT.forEach(it=>{zCx.fillStyle=it.col||'#E91E63';zCx.font='bold 6px "JetBrains Mono"';zCx.textAlign='center';zCx.fillText(it.tag,it.x,it.y);});
 zCx.restore();
 zCx.strokeStyle='#f44336';zCx.lineWidth=1;zCx.beginPath();zCx.moveTo(cx2-8,cy2);zCx.lineTo(cx2+8,cy2);zCx.stroke();zCx.beginPath();zCx.moveTo(cx2,cy2-8);zCx.lineTo(cx2,cy2+8);zCx.stroke();
@@ -644,6 +660,12 @@ const ITEM_DEFS={
   // === End Fittings ===
   cap_rect:{lb:'Rect End Cap SD7-2',dW:400,dH:300,dC:0,px:'CAP',col:'#455A64',cat:'ashrae',ashrae:'SD7-2',_type:'End Cap — Rectangular',_Co:0.12,_conn:'Rectangular end seal',_elev:3000,_note:'Sealed duct end cap'},
   cap_rnd:{lb:'Round End Cap CD7-1',dW:300,dH:300,dC:0,px:'RCP',col:'#455A64',cat:'ashrae',ashrae:'CD7-1',_type:'End Cap — Round',_Co:0.10,_conn:'Round end seal',_elev:3000,_note:'Round duct end cap'},
+  // === Oval Duct Fittings ===
+  tap_oval:{lb:'Oval Tap OD5-1',dW:600,dH:200,dC:250,px:'OTP',col:'#BF360C',cat:'ashrae',ashrae:'OD5-1',_type:'Branch Takeoff — Flat Oval',_Co:0.93,_Cb:0.15,_conn:'Oval main + rect/oval branch',_elev:3000,_note:'Flat oval branch takeoff'},
+  tee_oval:{lb:'Oval Tee OD5-6',dW:600,dH:200,dC:300,px:'OTE',col:'#D84315',cat:'ashrae',ashrae:'OD5-6',_type:'Diverging Tee — Flat Oval',_Co:0.38,_Cb:1.05,_conn:'Oval main + branch + cont main',_elev:3000,_note:'Oval tee with through + branch'},
+  elb_oval_90:{lb:'Oval Elbow 90° OD1-1',dW:600,dH:200,dC:0,px:'OE9',col:'#795548',cat:'ashrae',ashrae:'OD1-1',_type:'Elbow 90° — Flat Oval',_Co:0.50,_conn:'Flat oval 90° mitered',_elev:3000,_note:'Flat oval 90° elbow'},
+  elb_oval_45:{lb:'Oval Elbow 45° OD1-3',dW:600,dH:200,dC:0,px:'OE4',col:'#795548',cat:'ashrae',ashrae:'OD1-3',_type:'Elbow 45° — Flat Oval',_Co:0.25,_conn:'Flat oval 45° mitered',_elev:3000,_note:'Flat oval 45° elbow'},
+  cap_oval:{lb:'Oval End Cap OD7-1',dW:600,dH:200,dC:0,px:'OCP',col:'#455A64',cat:'ashrae',ashrae:'OD7-1',_type:'End Cap — Flat Oval',_Co:0.12,_conn:'Oval end seal',_elev:3000,_note:'Flat oval duct end cap'},
   flex_rnd:{lb:'Flex Round',dW:250,dH:250,dC:250,px:'FXR',col:'#E65100',cat:'flex'},
   flex_rect:{lb:'Flex Rect',dW:400,dH:200,dC:250,px:'FXC',col:'#E65100',cat:'flex'},
   vav_rect:{lb:'VAV Rect PID',dW:900,dH:250,dC:250,px:'VAV',col:'#6A1B9A',cat:'vav'},
@@ -839,7 +861,12 @@ trans_rect:['Auto-fit duct','400→300','500→400','600→400','800→600','100
 trans_rnd:['Auto-fit duct','Ø300→200','Ø400→300','Ø500→400','Ø630→500','Custom'],
 trans_rect_div:['Auto-fit duct','300→400','400→500','400→600','600→800','Custom'],
 cap_rect:['Auto-fit duct','200×100','300×150','400×200','500×250','600×300','Custom'],
-cap_rnd:['Auto-fit duct','Ø150','Ø200','Ø250','Ø300','Ø400','Custom']
+cap_rnd:['Auto-fit duct','Ø150','Ø200','Ø250','Ø300','Ø400','Custom'],
+tap_oval:['Auto-fit duct','OV 450×150','OV 600×200','OV 750×250','OV 900×300','OV 1050×400','Custom'],
+tee_oval:['Auto-fit duct','OV 450×150','OV 600×200','OV 750×250','OV 900×300','OV 1050×400','Custom'],
+elb_oval_90:['Auto-fit duct','OV 450×150','OV 600×200','OV 750×250','OV 900×300','OV 1050×400','Custom'],
+elb_oval_45:['Auto-fit duct','OV 450×150','OV 600×200','OV 750×250','OV 900×300','Custom'],
+cap_oval:['Auto-fit duct','OV 450×150','OV 600×200','OV 750×250','OV 900×300','Custom']
 };
 // Dropdown handlers
 function onTermSelect(){const v=document.getElementById('termSel').value;const sel=document.getElementById('termSzSel');sel.innerHTML='<option value="">— Size —</option>';if(!v||!TERM_SIZES[v])return;TERM_SIZES[v].forEach(s=>sel.innerHTML+='<option value="'+s+'">'+s+'</option>');
@@ -1894,6 +1921,9 @@ if(pendEndpoint._branchFromDuct){
   }else if(pendEndpoint.shape==='Round'){
     var _maxD=Math.max((_mD.dia||_mD.height)-50,100);
     if(pendEndpoint.dia>_maxD){pendEndpoint.dia=_maxD;pendEndpoint.width=_maxD;pendEndpoint.height=_maxD;}
+  }else if(pendEndpoint.shape==='Oval'){
+    var _maxOH=Math.max(_mH-50,100);
+    if(pendEndpoint.height>_maxOH)pendEndpoint.height=_maxOH;
   }
 }
 // Push duct to array
@@ -1906,6 +1936,7 @@ if(pendEndpoint._branchFromDuct){
   var _branchAng=Math.atan2(pendEndpoint.end.y-pendEndpoint.start.y,pendEndpoint.end.x-pendEndpoint.start.x);
   // Determine fitting type based on main duct shape
   var _isRound=_mainD.shape==='Round';
+  var _isOval=_mainD.shape==='Oval';
   // Check if this is a tee (main continues both sides) or tap (branch only)
   // By default use tap (branch takeoff); tee if both sides continue
   var _hasMainContinue=false;
@@ -1915,7 +1946,7 @@ if(pendEndpoint._branchFromDuct){
     var dEn=Math.sqrt((dd.end.x-_bPt.x)**2+(dd.end.y-_bPt.y)**2);
     if(dSt<20/zm||dEn<20/zm)_hasMainContinue=true;
   });
-  var _fitType=_hasMainContinue?(_isRound?'tee_rnd':'tee_rect'):(_isRound?'tap_rnd':'tap_str');
+  var _fitType=_hasMainContinue?(_isRound?'tee_rnd':_isOval?'tee_oval':'tee_rect'):(_isRound?'tap_rnd':_isOval?'tap_oval':'tap_str');
   var _fitDef=ITEM_DEFS[_fitType]||ITEM_DEFS['tap_str']||{};
   // Create the ASHRAE fitting at branch point
   var _fitTag='FT-'+String(iCtr++).padStart(2,'0');
@@ -1965,7 +1996,7 @@ material:nxtMat,insulation:nxtIns,insulPos:'External',
 shape:nxtSz.shape,segment:'Straight',
 _connFrom:{w:placedEP.width,h:placedEP.height,shape:placedEP.shape,dia:placedEP.dia}};
 pendEndpoint=pendD;
-var csz5=nxtSz.shape==='Round'?'\u00D8'+nxtSz.dia:nxtSz.w+'\u00D7'+nxtSz.h;
+var csz5=dSzStr2(nxtSz.shape,nxtSz.w,nxtSz.h,nxtSz.dia);
 document.getElementById('cMode').textContent='\u27A1 '+placedEP.type.toUpperCase()+' ('+csz5+') ['+nxtAhu+'] \u2014 Click next, R-click/ESC stop';
 draw();return;
 }
@@ -2699,6 +2730,7 @@ if(ep){lastDuctSize={w:ep.w,h:ep.h,shape:ep.shape,dia:ep.dia};
 // Update toolbar with connected duct size
 document.getElementById('dbShape').value=ep.shape||'Rectangular';
 if(ep.shape==='Round'){document.getElementById('dbDia').value=ep.dia||300;}
+else if(ep.shape==='Oval'){var _ovS2=document.getElementById('dbOvalSize');if(_ovS2)_ovS2.value=(ep.w||600)+'x'+(ep.h||200);}
 else{document.getElementById('dbW').value=ep.w||400;document.getElementById('dbH').value=ep.h||200;}
 if(ep.elev)document.getElementById('dbElev').value=ep.elev;
 dbShapeChanged();
@@ -2761,12 +2793,23 @@ if(_branchMainDuct){
   }else if(pendD.shape==='Rectangular'&&_branchMainDuct.shape==='Round'){
     var _maxBrH2=Math.max(_branchMainDuct.dia-50,100);
     if(pendD.height>_maxBrH2){pendD.height=_maxBrH2;document.getElementById('dbH').value=_maxBrH2;}
+  }else if(pendD.shape==='Oval'&&(_branchMainDuct.shape==='Oval'||_branchMainDuct.shape==='Rectangular')){
+    var _maxBrOH=Math.max(_mainH-50,100);
+    if(pendD.height>_maxBrOH)pendD.height=_maxBrOH;
+  }else if(pendD.shape==='Oval'&&_branchMainDuct.shape==='Round'){
+    var _maxBrOH2=Math.max(_branchMainDuct.dia-50,100);
+    if(pendD.height>_maxBrOH2)pendD.height=_maxBrOH2;
+  }else if((pendD.shape==='Rectangular'||pendD.shape==='Round')&&_branchMainDuct.shape==='Oval'){
+    var _maxBrFromOv=Math.max((_branchMainDuct.height||200)-50,100);
+    if(pendD.shape==='Round'){if(pendD.dia>_maxBrFromOv){pendD.dia=_maxBrFromOv;pendD.width=_maxBrFromOv;pendD.height=_maxBrFromOv;document.getElementById('dbDia').value=_maxBrFromOv;}}
+    else{if(pendD.height>_maxBrFromOv){pendD.height=_maxBrFromOv;document.getElementById('dbH').value=_maxBrFromOv;}}
   }
-  document.getElementById('cMode').textContent='🔀 Branch from '+_branchMainDuct.tag+' (max H:'+pendD.height+'mm) — Click to place branch endpoint';
+  var _brDispH=pendD.shape==='Round'?pendD.dia:pendD.height;
+  document.getElementById('cMode').textContent='🔀 Branch from '+_branchMainDuct.tag+' (max H:'+_brDispH+'mm) — Click to place branch endpoint';
 }
 pendEndpoint=pendD;
 lastDuctEnd={x:startPt.x,y:startPt.y};
-const csz=sz.shape==='Round'?'\u00D8'+sz.dia:sz.w+'\u00D7'+sz.h;
+const csz=dSzStr2(sz.shape,sz.w,sz.h,sz.dia);
 document.getElementById('cMode').textContent='\u27A1 '+tool.s+' ('+csz+') \u2014 Click next point, ESC stop';
 isDraw=false;sP=null;draw();return;
 }
@@ -3280,6 +3323,7 @@ if(!isDraw&&!moveMode&&!pipeDrawActive&&!pendPipe&&!window._pipeStretch){
       var dDist=Math.sqrt((p.x-dpX)**2+(p.y-dpY)**2);
       var dw=duct.width||300,dh=duct.height||300;
       if(duct.shape==='Round')dw=dh=duct.dia||300;
+      else if(duct.shape==='Oval'){dw=duct.width||600;dh=duct.height||200;}
       var hitR=Math.max(mm2px(Math.max(dw,dh))/2+4/zm,8/zm);
       if(dDist<hitR){
         hoverElement=duct;
@@ -3289,8 +3333,8 @@ if(!isDraw&&!moveMode&&!pipeDrawActive&&!pendPipe&&!window._pipeStretch){
         tooltipHtml='<div style="font-weight:700;color:'+dCol+';margin-bottom:4px;font-size:0.82rem;border-bottom:1px solid rgba(255,255,255,0.2);padding-bottom:4px">🌀 '+duct.tag+'</div>';
         tooltipHtml+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:0.7rem">';
         tooltipHtml+='<div><span style="color:#aaa">System:</span> <b>'+dSysName+'</b></div>';
-        if(duct.shape==='Round')tooltipHtml+='<div><span style="color:#aaa">Size:</span> <b>Ø'+duct.dia+'mm</b></div>';
-        else tooltipHtml+='<div><span style="color:#aaa">Size:</span> <b>'+duct.width+'×'+duct.height+'mm</b></div>';
+        tooltipHtml+='<div><span style="color:#aaa">Size:</span> <b>'+dSzStr(duct)+'mm</b></div>';
+        if(duct.shape==='Oval')tooltipHtml+='<div><span style="color:#aaa">Shape:</span> Flat Oval</div>';
         tooltipHtml+='<div><span style="color:#aaa">Length:</span> '+dLen.toFixed(2)+'m</div>';
         tooltipHtml+='<div><span style="color:#aaa">Elevation:</span> '+(duct.elev||3000)+'mm FFL</div>';
         if(duct.cfm)tooltipHtml+='<div><span style="color:#aaa">CFM:</span> <b>'+duct.cfm+'</b></div>';
@@ -4381,7 +4425,7 @@ cx.font='bold '+fsPx(8)+'px "JetBrains Mono"';cx.fillStyle='#880E4F';cx.textAlig
 cx.fillText(segLen.toFixed(2)+'m',(lastPt.x+ep.x)/2,(lastPt.y+ep.y)/2-8/zm);
 document.getElementById('lI').textContent=segLen.toFixed(2)+'m';
 cx.restore();return;}
-if(pendEndpoint){const sn=snap(pendEndpoint.start.x,pendEndpoint.start.y,p.x,p.y);document.getElementById('aI').textContent=sn.a+'\u00B0';const dist=px2m(Math.sqrt((sn.x-pendEndpoint.start.x)**2+(sn.y-pendEndpoint.start.y)**2));document.getElementById('lI').textContent=dist.toFixed(2)+'m';draw();cx.save();cx.translate(panX,panY);cx.scale(zm,zm);const hw=Math.max(mm2px(pendEndpoint.height)/2,3);drawDuctLine(pendEndpoint.start.x,pendEndpoint.start.y,sn.x,sn.y,hw,COL[pendEndpoint.type]||'#666',true);cx.fillStyle='#00ff88';cx.beginPath();cx.arc(pendEndpoint.start.x,pendEndpoint.start.y,6,0,Math.PI*2);cx.fill();cx.fillStyle='#ff4444';cx.beginPath();cx.arc(sn.x,sn.y,4,0,Math.PI*2);cx.fill();cx.font='bold '+fsPx(7)+'px "JetBrains Mono"';cx.textAlign='center';cx.fillStyle='#333';const szP=pendEndpoint.shape==='Round'?'\u00D8'+pendEndpoint.dia:pendEndpoint.width+'\u00D7'+pendEndpoint.height;cx.fillText(szP+' | '+dist.toFixed(2)+'m',(pendEndpoint.start.x+sn.x)/2,(pendEndpoint.start.y+sn.y)/2-hw-6/zm);cx.restore();return;}
+if(pendEndpoint){const sn=snap(pendEndpoint.start.x,pendEndpoint.start.y,p.x,p.y);document.getElementById('aI').textContent=sn.a+'\u00B0';const dist=px2m(Math.sqrt((sn.x-pendEndpoint.start.x)**2+(sn.y-pendEndpoint.start.y)**2));document.getElementById('lI').textContent=dist.toFixed(2)+'m';draw();cx.save();cx.translate(panX,panY);cx.scale(zm,zm);const hw=Math.max(mm2px(pendEndpoint.height)/2,3);drawDuctLine(pendEndpoint.start.x,pendEndpoint.start.y,sn.x,sn.y,hw,COL[pendEndpoint.type]||'#666',true);cx.fillStyle='#00ff88';cx.beginPath();cx.arc(pendEndpoint.start.x,pendEndpoint.start.y,6,0,Math.PI*2);cx.fill();cx.fillStyle='#ff4444';cx.beginPath();cx.arc(sn.x,sn.y,4,0,Math.PI*2);cx.fill();cx.font='bold '+fsPx(7)+'px "JetBrains Mono"';cx.textAlign='center';cx.fillStyle='#333';const szP=dSzStr(pendEndpoint);cx.fillText(szP+' | '+dist.toFixed(2)+'m',(pendEndpoint.start.x+sn.x)/2,(pendEndpoint.start.y+sn.y)/2-hw-6/zm);cx.restore();return;}
 if(!isDraw||!sP)return;const sn=snap(sP.x,sP.y,p.x,p.y);document.getElementById('aI').textContent=sn.a+'\u00B0';document.getElementById('lI').textContent=px2m(Math.sqrt((sn.x-sP.x)**2+(sn.y-sP.y)**2)).toFixed(2)+'m';draw();cx.save();cx.translate(panX,panY);cx.scale(zm,zm);drawDuctLine(sP.x,sP.y,sn.x,sn.y,mm2px(200)/2,COL[tool.s]||'#666',true);if(lastDuctSize){cx.fillStyle='#00ff88';cx.beginPath();cx.arc(sP.x,sP.y,5,0,Math.PI*2);cx.fill();}cx.restore();});
 // DOUBLE-CLICK on duct endpoint = start new duct from that point
 cv.addEventListener('dblclick',function(e){
@@ -4542,7 +4586,7 @@ const dEnd=Math.sqrt((p.x-prevDuct.end.x)**2+(p.y-prevDuct.end.y)**2);
 const isStart=(dStart<dEnd);
 const refDuct=isStart?{...prevDuct,end:{...prevDuct.start},start:{...prevDuct.end}}:prevDuct;
 // Update menu title with duct info
-const sz=refDuct.shape==='Round'?'Ø'+refDuct.dia:refDuct.width+'×'+refDuct.height;
+const sz=dSzStr(refDuct);
 document.getElementById('contMenuTitle').innerHTML='🔧 '+refDuct.tag+' — '+sz+' ('+refDuct.type+')';
 // Show fitting menu
 const r2=cv.getBoundingClientRect();
@@ -4569,7 +4613,7 @@ draw();return;
 const dblDuct=fDA(p.x,p.y);
 if(dblDuct){
 selEl=dblDuct;selIT=null;selTx=null;selArea=null;selZone=null;
-const oldSz=dblDuct.shape==='Round'?'Ø'+dblDuct.dia:dblDuct.width+'×'+dblDuct.height;
+const oldSz=dSzStr(dblDuct);
 const newW=prompt('Edit duct '+dblDuct.tag+' ('+oldSz+')\n\nWidth (mm):',dblDuct.width);
 if(newW===null)return;
 const newH=prompt('Height (mm):',dblDuct.height);
@@ -6986,7 +7030,7 @@ if((e.key==='a'||e.key==='A')&&!e.ctrlKey&&!e.target.matches('input,textarea,sel
     }else if(selDD){
       targetPos={x:(selDD.start.x+selDD.end.x)/2,y:(selDD.start.y+selDD.end.y)/2};
       var ductLen=Math.sqrt((selDD.end.x-selDD.start.x)**2+(selDD.end.y-selDD.start.y)**2)/ppm;
-      targetName=(selDD.tag||selDD.type)+'\n'+(selDD.shape==='Round'?'Ø'+selDD.dia:selDD.width+'×'+selDD.height)+'\nL='+ductLen.toFixed(2)+'m';
+      targetName=(selDD.tag||selDD.type)+'\n'+dSzStr(selDD)+'\nL='+ductLen.toFixed(2)+'m';
       targetType='duct';targetId=selDD.id;
     }else if(selPX){
       targetPos={x:selPX.x,y:selPX.y};
@@ -7040,7 +7084,7 @@ if((e.key==='l'||e.key==='L')&&!e.ctrlKey&&!e.target.matches('input,textarea,sel
     }else if(selDD){
       labelPos={x:(selDD.start.x+selDD.end.x)/2,y:(selDD.start.y+selDD.end.y)/2-30};
       var ductLen=Math.sqrt((selDD.end.x-selDD.start.x)**2+(selDD.end.y-selDD.start.y)**2)/ppm;
-      labelText=(selDD.tag||selDD.type)+'\\n'+(selDD.shape==='Round'?'Ø'+selDD.dia:selDD.width+'×'+selDD.height)+'\\nL='+ductLen.toFixed(2)+'m';
+      labelText=(selDD.tag||selDD.type)+'\\n'+dSzStr(selDD)+'\\nL='+ductLen.toFixed(2)+'m';
     }else if(selPX){
       labelPos={x:selPX.x,y:selPX.y-40};
       var fxInfo=PLUMB_FIX[selPX.fxType];
@@ -7368,13 +7412,15 @@ IT.push({id:Date.now(),tp:pendIT.tp,cat:'vav',elev:pendIT.elev||3000,lb:v.model+
 pendIT=null;tool={t:'sel',s:''};document.querySelectorAll('.tb').forEach(b=>b.classList.remove('act'));document.getElementById('cMode').textContent='Select — Click duct/label/item';draw();}
 // DUCT MODAL — branch rule
 function togMShape(){const sh=document.getElementById('mSh').value;document.getElementById('mRectG').style.display=sh==='Round'?'none':'block';document.getElementById('mRectG2').style.display=sh==='Round'?'none':'block';document.getElementById('mRndG').style.display=sh==='Round'?'block':'none';}
-function openM(){if(!pendD)return;document.getElementById('mTag').textContent=pendD.tag+' ('+pendD.type.toUpperCase()+')';document.getElementById('mCF').value=pendD.cfm||'';const prev=pendD._connFrom;if(prev){document.getElementById('mW').value=prev.w||400;document.getElementById('mH').value=prev.h||200;document.getElementById('mDia').value=prev.dia||300;document.getElementById('mSh').value=prev.shape||'Rectangular';}else{document.getElementById('mW').value=pendD.width||400;document.getElementById('mH').value=pendD.height||200;document.getElementById('mDia').value=pendD.dia||300;document.getElementById('mSh').value=pendD.shape||'Rectangular';}togMShape();document.getElementById('mCalcR').style.display='none';const bi=document.getElementById('branchInfo');if(prev){bi.innerHTML='🔗 Connected: <b>'+(prev.shape==='Round'?'Ø'+prev.dia:prev.w+'×'+prev.h)+'</b> — Same size (change for taper)';bi.style.display='block';}else{bi.style.display='none';document.getElementById('mH').removeAttribute('max');}document.getElementById('szM').classList.add('act');document.getElementById('mCF').focus();}
-function mCalcD(){const cfm=parseInt(document.getElementById('mCF').value)||0,sh=document.getElementById('mSh').value;if(!cfm)return;const mv=VLM[pendD?.type]||10,fl=cfm*0.000472;if(sh==='Round'){const dia=Math.max(Math.ceil(Math.sqrt(4*fl/(mv*Math.PI))*1000/25)*25,100);document.getElementById('mDia').value=dia;document.getElementById('mCalcR').innerHTML='<b>Ø'+dia+'</b> Vel:'+(fl/(Math.PI*(dia/1000)**2/4)).toFixed(2)+'m/s';}else{const h=parseInt(document.getElementById('mH').value)||200;const w=Math.max(Math.ceil((fl/mv/(h/1000))*1000/50)*50,150);document.getElementById('mW').value=w;document.getElementById('mCalcR').innerHTML='<b>'+w+'×'+h+'</b> Vel:'+(fl/((w/1000)*(h/1000))).toFixed(2)+'m/s';}document.getElementById('mCalcR').style.display='block';}
+// Note: Oval uses W×H fields same as Rectangular in the duct modal
+function openM(){if(!pendD)return;document.getElementById('mTag').textContent=pendD.tag+' ('+pendD.type.toUpperCase()+')';document.getElementById('mCF').value=pendD.cfm||'';const prev=pendD._connFrom;if(prev){document.getElementById('mW').value=prev.w||400;document.getElementById('mH').value=prev.h||200;document.getElementById('mDia').value=prev.dia||300;document.getElementById('mSh').value=prev.shape||'Rectangular';}else{document.getElementById('mW').value=pendD.width||400;document.getElementById('mH').value=pendD.height||200;document.getElementById('mDia').value=pendD.dia||300;document.getElementById('mSh').value=pendD.shape||'Rectangular';}togMShape();document.getElementById('mCalcR').style.display='none';const bi=document.getElementById('branchInfo');if(prev){bi.innerHTML='🔗 Connected: <b>'+dSzStr(prev)+'</b> — Same size (change for taper)';bi.style.display='block';}else{bi.style.display='none';document.getElementById('mH').removeAttribute('max');}document.getElementById('szM').classList.add('act');document.getElementById('mCF').focus();}
+function mCalcD(){const cfm=parseInt(document.getElementById('mCF').value)||0,sh=document.getElementById('mSh').value;if(!cfm)return;const mv=VLM[pendD?.type]||10,fl=cfm*0.000472;if(sh==='Round'){const dia=Math.max(Math.ceil(Math.sqrt(4*fl/(mv*Math.PI))*1000/25)*25,100);document.getElementById('mDia').value=dia;document.getElementById('mCalcR').innerHTML='<b>Ø'+dia+'</b> Vel:'+(fl/(Math.PI*(dia/1000)**2/4)).toFixed(2)+'m/s';}else if(sh==='Oval'){var oh=parseInt(document.getElementById('mH').value)||200;var bestOv=null,bestVel=999;for(var oi=0;oi<FLAT_OVAL_SIZES.length;oi++){var os=FLAT_OVAL_SIZES[oi];if(os.h!==oh)continue;var oa=(os.w-os.h)*(os.h/1000)*(1/1000)+Math.PI*Math.pow(os.h/1000,2)/4;var ov=oa>0?fl/oa:999;if(ov<=mv&&(!bestOv||os.w<bestOv.w)){bestOv=os;bestVel=ov;}}if(bestOv){document.getElementById('mW').value=bestOv.w;document.getElementById('mCalcR').innerHTML='<b>OV '+bestOv.w+'×'+bestOv.h+'</b> Vel:'+bestVel.toFixed(2)+'m/s';}else{document.getElementById('mCalcR').innerHTML='No oval size found for H='+oh+'. Try different height.';}
+}else{const h=parseInt(document.getElementById('mH').value)||200;const w=Math.max(Math.ceil((fl/mv/(h/1000))*1000/50)*50,150);document.getElementById('mW').value=w;document.getElementById('mCalcR').innerHTML='<b>'+w+'×'+h+'</b> Vel:'+(fl/((w/1000)*(h/1000))).toFixed(2)+'m/s';}document.getElementById('mCalcR').style.display='block';}
 function clsM(ok){document.getElementById('szM').classList.remove('act');if(ok&&pendD){pendD.cfm=parseInt(document.getElementById('mCF').value)||0;pendD.shape=document.getElementById('mSh').value;if(pendD._connFrom&&pendD.shape!=='Round'){const maxH=Math.max((pendD._connFrom.h||pendD._connFrom.dia||200)-50,100);if((parseInt(document.getElementById('mH').value)||200)>maxH)document.getElementById('mH').value=maxH;}if(pendD.shape==='Round'){pendD.dia=parseInt(document.getElementById('mDia').value)||300;pendD.width=pendD.dia;pendD.height=pendD.dia;}else{pendD.width=parseInt(document.getElementById('mW').value)||400;pendD.height=parseInt(document.getElementById('mH').value)||200;pendD.dia=0;}
 // Check if this is a double-click connect (start==end means no drag yet)
 if(pendD.start.x===pendD.end.x&&pendD.start.y===pendD.end.y){
 pendEndpoint=pendD;
-const csz3=pendD.shape==='Round'?'\u00D8'+pendD.dia:pendD.width+'\u00D7'+pendD.height;
+const csz3=dSzStr(pendD);
 document.getElementById('cMode').textContent='\u27A1 '+pendD.type+' ('+csz3+') — Click to place, ESC to stop';
 draw();return;}
 // Normal duct (drawn by drag)
@@ -7387,7 +7433,7 @@ const nxtSz2=ductDrawActive?getDuctBarSize():{w:placedD.width,h:placedD.height,d
 var _newDuctElev=parseInt(document.getElementById('dbElev').value)||3000;
 var _prevDuctElev=placedD.elev||3000;
 if(Math.abs(_newDuctElev-_prevDuctElev)>=50){
-  var _dSzLbl=nxtSz2.shape==='Round'?'\u00D8'+nxtSz2.dia:nxtSz2.w+'\u00D7'+nxtSz2.h;
+  var _dSzLbl=dSzStr2(nxtSz2.shape,nxtSz2.w,nxtSz2.h,nxtSz2.dia);
   addElevMarker(placedD.end.x,placedD.end.y,_prevDuctElev,_newDuctElev,'duct',
     COL[placedD.type]||'#1565C0',placedD.tag||'',_dSzLbl);
   // Add vertical bend fitting
@@ -7405,10 +7451,10 @@ material:placedD.material,insulation:placedD.insulation,insulPos:placedD.insulPo
 shape:nxtSz2.shape,segment:'Straight',elev:_newDuctElev,
 _connFrom:{w:placedD.width,h:placedD.height,shape:placedD.shape,dia:placedD.dia}};
 pendEndpoint=pendD;
-const csz5=nxtSz2.shape==='Round'?'\u00D8'+nxtSz2.dia:nxtSz2.w+'\u00D7'+nxtSz2.h;
+const csz5=dSzStr2(nxtSz2.shape,nxtSz2.w,nxtSz2.h,nxtSz2.dia);
 document.getElementById('cMode').textContent='\u27A1 '+placedD.type+' ('+csz5+') \u2014 Click next, ESC stop';
 draw();return;}pendD=null;draw();}
-function openTaper(){if(!pendTaper)return;document.getElementById('tpOld').textContent=pendTaper.prevShape==='Round'?'Ø'+pendTaper.prevDia:pendTaper.prevW+'×'+pendTaper.prevH;document.getElementById('tpNew').textContent=pendTaper.duct.shape==='Round'?'Ø'+pendTaper.duct.dia:pendTaper.duct.width+'×'+pendTaper.duct.height;document.getElementById('tpM').classList.add('act');}
+function openTaper(){if(!pendTaper)return;document.getElementById('tpOld').textContent=dSzStr2(pendTaper.prevShape,pendTaper.prevW,pendTaper.prevH,pendTaper.prevDia);document.getElementById('tpNew').textContent=dSzStr(pendTaper.duct);document.getElementById('tpM').classList.add('act');}
 function clsTp(ok){document.getElementById('tpM').classList.remove('act');if(ok&&pendTaper){const d=pendTaper.duct,tLen=parseInt(document.getElementById('tpLen').value)||300,dx=d.end.x-d.start.x,dy=d.end.y-d.start.y,len=Math.sqrt(dx*dx+dy*dy);if(len>1){const ux=dx/len,uy=dy/len,tPx=mm2px(tLen);IT.push({id:Date.now(),tp:'trans',cat:'fit',elev:placedEP?placedEP.elev||3000:3000,lb:'Taper',tag:'TP-'+String(iCtr++).padStart(2,'0'),x:d.start.x+ux*tPx/2,y:d.start.y+uy*tPx/2,w:Math.max(pendTaper.prevW,d.width),h:Math.max(pendTaper.prevH,d.height),conn:0,cfm:d.cfm||0,col:COL[d.type]||col||'#FF5722',_taper:true,_oldW:pendTaper.prevW,_oldH:pendTaper.prevH,_newW:d.width,_newH:d.height,_oldDia:pendTaper.prevDia,_newDia:d.dia,_prevShape:pendTaper.prevShape,_newShape:d.shape,_angle:Math.atan2(dy,dx),_len:tPx});}uSch();draw();}pendTaper=null;}
 // V9.25: ASHRAE Fitting Classification — endpoint vs body snap
 function _isEndpointFitting(tp){
@@ -7563,7 +7609,7 @@ if(pendIT._connDuct){_itObj._connDuct=pendIT._connDuct;_itObj._connEnd=pendIT._c
 if(def._Co)_itObj._Co=def._Co;if(def._Cb)_itObj._Cb=def._Cb;if(def._type)_itObj._type=def._type;if(def._note)_itObj._note=def._note;
 IT.push(_itObj);}uSt();uSch();}pendIT=null;tool={t:'sel',s:''};document.querySelectorAll('.tb').forEach(b=>b.classList.remove('act'));document.getElementById('cMode').textContent='Select — Click duct/label/item';draw();}
 // CALCS
-function rcD(d){const dx=d.end.x-d.start.x,dy=d.end.y-d.start.y;d.length=px2m(Math.sqrt(dx*dx+dy*dy)).toFixed(2);if(d.shape==='Round'&&d.dia>0){const r=d.dia/1000;d.perimeter=Math.round(Math.PI*d.dia);d.area=(Math.PI*r*r/4).toFixed(4);d.eqDia=d.dia+'';d.width=d.dia;d.height=d.dia;}else{d.perimeter=2*(d.width+d.height);d.area=((d.width/1000)*(d.height/1000)).toFixed(4);d.eqDia=(1.3*Math.pow(d.width*d.height,0.625)/Math.pow(d.width+d.height,0.25)).toFixed(0);}d.surfArea=((d.perimeter/1000)*parseFloat(d.length)).toFixed(3);const am=parseFloat(d.area);d.vel=(d.cfm>0&&am>0)?((d.cfm*0.000472)/am).toFixed(2):'0';const mt=matDB[d.material];d.gauge=mt?gGauge(d.perimeter,d.material):'-';d.weight=mt?(parseFloat(d.surfArea)*mt.w).toFixed(1):'0';const ins=insDB[d.insulation];if(ins&&ins.t>0){const t2=ins.t/1000;d.insA=d.shape==='Round'?(Math.PI*(d.dia/1000+2*t2)*parseFloat(d.length)).toFixed(3):(2*((d.width/1000+2*t2)+(d.height/1000+2*t2))*parseFloat(d.length)).toFixed(3);}else d.insA='0';}
+function rcD(d){const dx=d.end.x-d.start.x,dy=d.end.y-d.start.y;d.length=px2m(Math.sqrt(dx*dx+dy*dy)).toFixed(2);if(d.shape==='Round'&&d.dia>0){const r=d.dia/1000;d.perimeter=Math.round(Math.PI*d.dia);d.area=(Math.PI*r*r/4).toFixed(4);d.eqDia=d.dia+'';d.width=d.dia;d.height=d.dia;}else if(d.shape==='Oval'){var ow=d.width||600,oh=d.height||200;var flatLen=ow-oh;if(flatLen<0)flatLen=0;d.perimeter=Math.round(2*flatLen+Math.PI*oh);var areaM2=(flatLen*(oh/1000)+(Math.PI*Math.pow(oh/1000,2)/4));d.area=areaM2.toFixed(4);d.eqDia=Math.round(4*areaM2*1000000/(d.perimeter))+'';d.dia=0;}else{d.perimeter=2*(d.width+d.height);d.area=((d.width/1000)*(d.height/1000)).toFixed(4);d.eqDia=(1.3*Math.pow(d.width*d.height,0.625)/Math.pow(d.width+d.height,0.25)).toFixed(0);}d.surfArea=((d.perimeter/1000)*parseFloat(d.length)).toFixed(3);const am=parseFloat(d.area);d.vel=(d.cfm>0&&am>0)?((d.cfm*0.000472)/am).toFixed(2):'0';const mt=matDB[d.material];d.gauge=mt?gGauge(d.perimeter,d.material):'-';d.weight=mt?(parseFloat(d.surfArea)*mt.w).toFixed(1):'0';const ins=insDB[d.insulation];if(ins&&ins.t>0){const t2=ins.t/1000;if(d.shape==='Round'){d.insA=(Math.PI*(d.dia/1000+2*t2)*parseFloat(d.length)).toFixed(3);}else if(d.shape==='Oval'){var fl2=(d.width-d.height)/1000;if(fl2<0)fl2=0;d.insA=(2*fl2+Math.PI*(d.height/1000+2*t2)+4*t2*fl2>0?1:0)*parseFloat(d.length);d.insA=((2*(fl2+2*t2)+Math.PI*(d.height/1000+2*t2))*parseFloat(d.length)).toFixed(3);}else{d.insA=(2*((d.width/1000+2*t2)+(d.height/1000+2*t2))*parseFloat(d.length)).toFixed(3);}}else d.insA='0';}
 function gGauge(p,m){if(m.startsWith('GI')||m.startsWith('MS')){if(p<=1200)return'24G';if(p<=2000)return'22G';if(p<=3000)return'20G';return'16G';}return'-';}
 
 
@@ -7748,6 +7794,32 @@ branch._branchOf = main.tag;
 rcD(branch);
 adjusted++;
 }
+}else if(branch.shape==='Oval'){
+var maxOvH = Math.max((main.shape==='Round'?main.dia:main.height||200) - 50, 100);
+if(branch.height > maxOvH){
+branch._origHeight = branchH;
+branch.height = maxOvH;
+branch._branchOf = main.tag;
+rcD(branch);
+adjusted++;
+}
+}else if(main.shape==='Oval'){
+var maxFromOv = Math.max((main.height||200) - 50, 100);
+if(branch.shape==='Round' && branch.dia > maxFromOv){
+branch._origHeight = branch.dia;
+branch.dia = maxFromOv;
+branch.width = maxFromOv;
+branch.height = maxFromOv;
+branch._branchOf = main.tag;
+rcD(branch);
+adjusted++;
+}else if(branch.shape==='Rectangular' && branch.height > maxFromOv){
+branch._origHeight = branchH;
+branch.height = maxFromOv;
+branch._branchOf = main.tag;
+rcD(branch);
+adjusted++;
+}
 }
 });
 });
@@ -7809,6 +7881,9 @@ var flowM3s=cfm*0.000472; // CFM to m³/s
 var area;
 if(d.shape==='Round'){
 area=Math.PI*Math.pow((d.dia||300)/2000,2);
+}else if(d.shape==='Oval'){
+var _ow=(d.width||600)/1000,_oh=(d.height||200)/1000;var _fl=_ow-_oh;if(_fl<0)_fl=0;
+area=_fl*_oh+Math.PI*_oh*_oh/4;
 }else{
 area=(d.width||300)/1000*(d.height||200)/1000;
 }
@@ -7821,6 +7896,9 @@ var segLen=parseFloat(d.length)||1; // meters
 var perimeter; // m
 if(d.shape==='Round'){
 perimeter=Math.PI*(d.dia||300)/1000;
+}else if(d.shape==='Oval'){
+var _ofl2=((d.width||600)-(d.height||200))/1000;if(_ofl2<0)_ofl2=0;
+perimeter=2*_ofl2+Math.PI*(d.height||200)/1000;
 }else{
 perimeter=2*((d.width||300)+(d.height||200))/1000;
 }
@@ -7832,6 +7910,7 @@ if(!d.elev)d.elev=3000;
 // ΔP = f × (L/Dh) × (ρ × v²/2) where f≈0.02 for sheet metal
 var Dh; // hydraulic diameter
 if(d.shape==='Round'){Dh=(d.dia||300)/1000;}
+else if(d.shape==='Oval'){var _oA2=area||0.01,_oP2=perimeter||0.1;Dh=4*_oA2/_oP2;}
 else{var W=(d.width||300)/1000,H=(d.height||200)/1000;Dh=2*W*H/(W+H);}
 var rho=1.2; // air density kg/m³
 var f=0.02; // friction factor
@@ -7879,7 +7958,7 @@ function generateDuctReport(){
     if(!report.systems[sys])report.systems[sys]={ducts:[],totalLen:0,totalCfm:0,count:0};
     var dx=d.end.x-d.start.x,dy=d.end.y-d.start.y;
     var len=Math.sqrt(dx*dx+dy*dy)/100; // mm to m (approx)
-    var sz=d.shape==='Round'?'Ø'+d.dia:(d.width+'×'+d.height);
+    var sz=dSzStr(d);
     report.systems[sys].ducts.push({tag:d.tag,size:sz,shape:d.shape||'Rectangular',cfm:d.cfm||0,len:len.toFixed(2),elev:d.elev||0});
     report.systems[sys].totalLen+=len;
     report.systems[sys].totalCfm=Math.max(report.systems[sys].totalCfm,d.cfm||0);
@@ -8048,7 +8127,7 @@ if(bestDuct&&bestDist<100){
 if(!it.cfm||it.cfm<=0){it.cfm=bestDuct.cfm||0;}
 if(!it.elev){it.elev=bestDuct.elev||3000;}
 it._connDuct=bestDuct.tag;
-it._connDuctSize=bestDuct.shape==='Round'?'Ø'+bestDuct.dia:bestDuct.width+'×'+bestDuct.height;
+it._connDuctSize=dSzStr(bestDuct);
 // Auto-size terminal based on CFM using Air Terminal Selection database
 autoSizeTerminal(it);
 }
@@ -8125,7 +8204,7 @@ it.h=bestDuct.height||bestDuct.dia||200;
 it.elev=bestDuct.elev||it.elev||3000;
 it._ductWidth=bestDuct.width||bestDuct.dia||400;
 it._ductHeight=bestDuct.height||bestDuct.dia||200;
-it._adoptedSize=bestDuct.shape==='Round'?'Ø'+bestDuct.dia:bestDuct.width+'×'+bestDuct.height;
+it._adoptedSize=dSzStr(bestDuct);
 if(!it.cfm)it.cfm=bestDuct.cfm||0;
 }
 });
@@ -8214,7 +8293,7 @@ document.getElementById('cMode').textContent='Z-PIECE: Click to place return air
 
 function calcAll(){
 // DUCT SIZING
-var n=0;D.forEach(function(d){if(d.cfm>0){var mv=VLM[d.type]||10,fl=d.cfm*0.000472;if(d.shape==='Round'){d.dia=Math.max(Math.ceil(Math.sqrt(4*fl/(mv*Math.PI))*1000/25)*25,100);d.width=d.dia;d.height=d.dia;}else if(d.height>0){d.width=Math.max(Math.ceil((fl/mv/(d.height/1000))*1000/50)*50,150);}n++;}rcD(d);});
+var n=0;D.forEach(function(d){if(d.cfm>0){var mv=VLM[d.type]||10,fl=d.cfm*0.000472;if(d.shape==='Round'){d.dia=Math.max(Math.ceil(Math.sqrt(4*fl/(mv*Math.PI))*1000/25)*25,100);d.width=d.dia;d.height=d.dia;}else if(d.shape==='Oval'){var _bestOv=null;for(var _oi=0;_oi<FLAT_OVAL_SIZES.length;_oi++){var _os=FLAT_OVAL_SIZES[_oi];if(_os.h!==d.height)continue;var _oa=(_os.w-_os.h)*(_os.h/1e6)+Math.PI*Math.pow(_os.h/1000,2)/4;var _ov=_oa>0?fl/_oa:999;if(_ov<=mv){_bestOv=_os;break;}}if(_bestOv){d.width=_bestOv.w;d.height=_bestOv.h;}}else if(d.height>0){d.width=Math.max(Math.ceil((fl/mv/(d.height/1000))*1000/50)*50,150);}n++;}rcD(d);});
 // Branch height adjustment
 adjustBranchHeights();
 // Duct Pressure Calculation
@@ -8530,7 +8609,7 @@ h+='<table style="width:100%;font-size:0.68rem;border-collapse:collapse;margin-t
 h+='<thead><tr style="background:#2E7D32;color:#fff;"><th style="padding:3px 4px;">Tag</th><th>System</th><th>Size</th><th>EL(mm)</th><th>Len(m)</th><th>CFM</th><th>Vel m/s</th><th>Friction Pa</th><th>Fitting Pa</th><th>Total ΔP</th><th>Sheet m²</th><th>Damper %</th></tr></thead><tbody>';
 D.forEach(function(d){
 if(!d.cfm||d.cfm<=0)return;
-var sizeStr=d.shape==='Round'?'Ø'+d.dia:d.width+'×'+d.height;
+var sizeStr=dSzStr(d);
 var velOK=d._vel>=3&&d._vel<=10;
 h+='<tr style="border-bottom:1px solid #ddd;'+(velOK?'':'background:#FFEBEE;')+'">';
 h+='<td style="padding:2px 4px;">'+d.tag+'</td>';
@@ -9392,9 +9471,7 @@ if(labelAng>Math.PI/2)labelAng-=Math.PI;
 if(labelAng<-Math.PI/2)labelAng+=Math.PI;
 cx.rotate(labelAng);
 // Size text with elevation
-var sizeStr='';
-if(d.shape==='Round')sizeStr='Ø'+d.dia;
-else sizeStr=d.width+'×'+d.height;
+var sizeStr=dSzStr(d);
 var elevStr=d.elev?'EL:'+d.elev+'mm':'';
 // CFM label
 var cfmStr=d.cfm>0?d.cfm+' CFM':'';
@@ -9556,8 +9633,8 @@ cx.beginPath();cx.moveTo(5/zm,-6/zm);cx.lineTo(-5/zm,0);cx.lineTo(5/zm,6/zm);cx.
 cx.globalAlpha=1;
 // Size labels
 cx.font=fsPx(3)+'px JetBrains Mono';cx.fillStyle='#333';cx.textAlign='center';
-var fromStr=d.shape==='Round'?'Ø'+d.dia:d.width+'×'+d.height;
-var toStr=other.shape==='Round'?'Ø'+other.dia:other.width+'×'+other.height;
+var fromStr=dSzStr(d);
+var toStr=dSzStr(other);
 cx.textBaseline='bottom';cx.fillText(fromStr,0,-8/zm);
 cx.textBaseline='top';cx.fillText(toStr,0,8/zm);
 cx.restore();
@@ -9988,7 +10065,7 @@ cx.beginPath();cx.moveTo(pex-8,pey);cx.lineTo(pex+8,pey);cx.moveTo(pex,pey-8);cx
 cx.beginPath();cx.arc(pex,pey,4,0,Math.PI*2);cx.stroke();
 // Dimension label
 const pdM2=pdLen/ppm;
-const pdSz=pendEndpoint.shape==='Round'?'\u00D8'+(pendEndpoint.dia||300):(pendEndpoint.width||400)+'\u00D7'+(pendEndpoint.height||200);
+const pdSz=dSzStr(pendEndpoint);
 cx.font='bold '+fsPx(9)+'px Outfit';cx.fillStyle='#fff';cx.strokeStyle=pdCol;cx.lineWidth=3/zm;
 const lblX2=(psx+pex)/2,lblY2=(psy+pey)/2-pdHw-8/zm;
 cx.strokeText(pdM2.toFixed(2)+'m | '+pdSz,lblX2,lblY2);
@@ -10006,7 +10083,7 @@ const ang3=Math.atan2(pey-psy,pex-psx);
 cx.save();cx.translate(mx,my);
 let rAng=ang3;if(rAng>Math.PI/2)rAng-=Math.PI;if(rAng<-Math.PI/2)rAng+=Math.PI;
 cx.rotate(rAng);
-const szTxt=(pendEndpoint.shape==='Round'?'\u00D8'+pendEndpoint.dia:pendEndpoint.width+'\u00D7'+pendEndpoint.height);
+const szTxt=dSzStr(pendEndpoint);
 const dimTxt=pdM.toFixed(2)+'m';
 const lblSz2=Math.max(Math.min(pdHw*0.6,7),4);
 cx.font='bold '+lblSz2+'px "JetBrains Mono"';
@@ -10263,7 +10340,7 @@ if(window._hoverConn){
 cx.save();cx.fillStyle='rgba(21,101,192,0.3)';cx.strokeStyle='#1565C0';cx.lineWidth=2;
 cx.beginPath();cx.arc(window._hoverConn.x,window._hoverConn.y,7,0,Math.PI*2);cx.fill();cx.stroke();
 cx.font='bold '+fsPx(9)+'px Outfit';cx.fillStyle='#1565C0';
-const hlbl=window._hoverConn.shape==='Round'?'Ø'+window._hoverConn.dia:(window._hoverConn.w+'×'+window._hoverConn.h);
+const hlbl=dSzStr(window._hoverConn);
 cx.fillText(hlbl,window._hoverConn.x+10,window._hoverConn.y-8);
 cx.restore();}
 // Drag connect visual
@@ -11000,11 +11077,11 @@ document.getElementById('pMt').value=el.material||'GI-0.8';
 document.getElementById('pIn').value=el.insulation||'None';
 document.getElementById('pIP').value=el.insulPos||'External';
 }else{document.getElementById('noS').style.display='block';document.getElementById('dP').style.display='none';}}
-function uP(){const el=selEl||selIT;if(!el)return;el.cfm=parseInt(document.getElementById('pCF').value)||0;if(selEl){el.shape=document.getElementById('pSh').value;if(el.shape==='Round'){el.dia=parseInt(document.getElementById('pDia').value)||300;el.width=el.dia;el.height=el.dia;}else{el.width=parseInt(document.getElementById('pW').value)||400;el.height=parseInt(document.getElementById('pH').value)||200;}el.connSize=parseInt(document.getElementById('pConn').value)||0;el.material=document.getElementById('pMt').value;el.insulation=document.getElementById('pIn').value;el.insulPos=document.getElementById('pIP').value;el.segment=document.getElementById('pSg').value;rcD(el);}else if(selIT){el.w=parseInt(document.getElementById('pW').value)||300;el.h=parseInt(document.getElementById('pH').value)||300;el.conn=parseInt(document.getElementById('pConn').value)||0;}shP();}
+function uP(){const el=selEl||selIT;if(!el)return;el.cfm=parseInt(document.getElementById('pCF').value)||0;if(selEl){el.shape=document.getElementById('pSh').value;if(el.shape==='Round'){el.dia=parseInt(document.getElementById('pDia').value)||300;el.width=el.dia;el.height=el.dia;}else{el.width=parseInt(document.getElementById('pW').value)||400;el.height=parseInt(document.getElementById('pH').value)||200;el.dia=0;}el.connSize=parseInt(document.getElementById('pConn').value)||0;el.material=document.getElementById('pMt').value;el.insulation=document.getElementById('pIn').value;el.insulPos=document.getElementById('pIP').value;el.segment=document.getElementById('pSg').value;rcD(el);}else if(selIT){el.w=parseInt(document.getElementById('pW').value)||300;el.h=parseInt(document.getElementById('pH').value)||300;el.conn=parseInt(document.getElementById('pConn').value)||0;}shP();}
 function apP(){svU();uP();uSt();uSch();draw();}
 // STATS & SCHEDULE
 function uSt(){const s={};D.forEach(d=>{s[d.type]=(s[d.type]||0)+1;});const tl=D.reduce((a,d)=>a+parseFloat(d.length),0);document.getElementById('s1').textContent=s.supply||0;document.getElementById('s2').textContent=s.return||0;document.getElementById('s3').textContent=(s.exhaust||0);document.getElementById('s4').textContent=tl.toFixed(1)+'m';}
-function uSch(){const tb=document.getElementById('sTb');if(!D.length&&!IT.length){tb.innerHTML='<tr><td colspan="19" style="text-align:center;padding:6px;color:var(--txt2)">No data</td></tr>';document.getElementById('sS').style.display='none';return;}let rows='';D.sort((a,b)=>a.tag.localeCompare(b.tag)).forEach(d=>{const mt=matDB[d.material]||{n:d.material};const ins=insDB[d.insulation]||{n:'None'};const v=parseFloat(d.vel),mv=VLM[d.type]||10,vs=v>mv?'color:var(--dng);font-weight:700':v>0?'color:var(--suc)':'';const sz=d.shape==='Round'?'\u00D8'+d.dia:d.width+'\u00D7'+d.height;rows+='<tr><td><span class="tg tg-'+d.type+'">'+d.tag+'</span></td><td>'+d.type.toUpperCase()+'</td><td>'+d.segment+'</td><td>'+(d.cfm||'-')+'</td><td>'+sz+'</td><td>'+(d.connSize||'-')+'</td><td>'+d.perimeter+'</td><td>'+d.length+'</td><td>\u00D8'+d.eqDia+'</td><td style="'+vs+'">'+d.vel+'</td><td>'+d.area+'</td><td>'+d.surfArea+'</td><td>'+d.gauge+'</td><td>'+(mt.n||'')+'</td><td>'+d.shape+'</td><td>'+(ins.n||'')+'</td><td>'+d.insulPos+'</td><td>'+d.insA+'</td><td>'+d.weight+'</td></tr>';});IT.sort((a,b)=>a.tag.localeCompare(b.tag)).forEach(it=>{const vavInfo=it.cat==='vav'?('IN:'+it._inW+'\u00D7'+it._inH+' OUT:'+it._outW+'\u00D7'+it._outH):(it._ashrae||'-');rows+='<tr style="background:rgba(233,30,99,0.04)"><td><span class="tg">'+it.tag+'</span></td><td>'+it.lb+'</td><td>'+it.cat+'</td><td>'+(it.cfm||'-')+'</td><td>'+it.w+'\u00D7'+it.h+'</td><td>'+(it.conn||'-')+'</td><td colspan="12">'+vavInfo+'</td><td>-</td></tr>';});tb.innerHTML=rows;const tl=D.reduce((a,d)=>a+parseFloat(d.length),0),ts=D.reduce((a,d)=>a+parseFloat(d.surfArea),0),tw=D.reduce((a,d)=>a+parseFloat(d.weight),0),ti=D.reduce((a,d)=>a+parseFloat(d.insA||0),0);document.getElementById('z1').textContent=D.length+'+'+IT.length;document.getElementById('z2').textContent=tl.toFixed(1)+'m';document.getElementById('z3').textContent=ts.toFixed(2)+'m\u00B2';document.getElementById('z4').textContent=(ts*1.15).toFixed(2)+'m\u00B2';document.getElementById('z5').textContent=ti.toFixed(2)+'m\u00B2';document.getElementById('z6').textContent=tw.toFixed(1)+'kg';document.getElementById('sS').style.display='block';}
+function uSch(){const tb=document.getElementById('sTb');if(!D.length&&!IT.length){tb.innerHTML='<tr><td colspan="19" style="text-align:center;padding:6px;color:var(--txt2)">No data</td></tr>';document.getElementById('sS').style.display='none';return;}let rows='';D.sort((a,b)=>a.tag.localeCompare(b.tag)).forEach(d=>{const mt=matDB[d.material]||{n:d.material};const ins=insDB[d.insulation]||{n:'None'};const v=parseFloat(d.vel),mv=VLM[d.type]||10,vs=v>mv?'color:var(--dng);font-weight:700':v>0?'color:var(--suc)':'';const sz=dSzStr(d);rows+='<tr><td><span class="tg tg-'+d.type+'">'+d.tag+'</span></td><td>'+d.type.toUpperCase()+'</td><td>'+d.segment+'</td><td>'+(d.cfm||'-')+'</td><td>'+sz+'</td><td>'+(d.connSize||'-')+'</td><td>'+d.perimeter+'</td><td>'+d.length+'</td><td>\u00D8'+d.eqDia+'</td><td style="'+vs+'">'+d.vel+'</td><td>'+d.area+'</td><td>'+d.surfArea+'</td><td>'+d.gauge+'</td><td>'+(mt.n||'')+'</td><td>'+d.shape+'</td><td>'+(ins.n||'')+'</td><td>'+d.insulPos+'</td><td>'+d.insA+'</td><td>'+d.weight+'</td></tr>';});IT.sort((a,b)=>a.tag.localeCompare(b.tag)).forEach(it=>{const vavInfo=it.cat==='vav'?('IN:'+it._inW+'\u00D7'+it._inH+' OUT:'+it._outW+'\u00D7'+it._outH):(it._ashrae||'-');rows+='<tr style="background:rgba(233,30,99,0.04)"><td><span class="tg">'+it.tag+'</span></td><td>'+it.lb+'</td><td>'+it.cat+'</td><td>'+(it.cfm||'-')+'</td><td>'+it.w+'\u00D7'+it.h+'</td><td>'+(it.conn||'-')+'</td><td colspan="12">'+vavInfo+'</td><td>-</td></tr>';});tb.innerHTML=rows;const tl=D.reduce((a,d)=>a+parseFloat(d.length),0),ts=D.reduce((a,d)=>a+parseFloat(d.surfArea),0),tw=D.reduce((a,d)=>a+parseFloat(d.weight),0),ti=D.reduce((a,d)=>a+parseFloat(d.insA||0),0);document.getElementById('z1').textContent=D.length+'+'+IT.length;document.getElementById('z2').textContent=tl.toFixed(1)+'m';document.getElementById('z3').textContent=ts.toFixed(2)+'m\u00B2';document.getElementById('z4').textContent=(ts*1.15).toFixed(2)+'m\u00B2';document.getElementById('z5').textContent=ti.toFixed(2)+'m\u00B2';document.getElementById('z6').textContent=tw.toFixed(1)+'kg';document.getElementById('sS').style.display='block';}
 function showSchTab(tab){document.getElementById('schTabContent').style.display=tab==='sch'?'block':'none';document.getElementById('boqTabContent').style.display=tab==='boq'?'block':'none';document.getElementById('schTabBtn').style.background=tab==='sch'?'var(--pri)':'#eee';document.getElementById('schTabBtn').style.color=tab==='sch'?'#fff':'#333';document.getElementById('boqTabBtn').style.background=tab==='boq'?'#1B5E20':'#eee';document.getElementById('boqTabBtn').style.color=tab==='boq'?'#fff':'#333';if(tab==='boq')uBOQ();}
 function uBOQ(){const tb=document.getElementById('boqTb');if(!D.length&&!IT.length){tb.innerHTML='<tr><td colspan="16" style="text-align:center;padding:6px">No data</td></tr>';document.getElementById('boqSummary').style.display='none';return;}
 let rows='',sr=0,tStr=0,tTap=0,tBend=0,tBranch=0,tArea=0,tInsA=0,tWt=0;
@@ -11014,7 +11091,7 @@ let lastSys='';
 sorted.forEach(d=>{
 if(d.type!==lastSys){lastSys=d.type;rows+='<tr style="background:rgba(0,0,0,0.08);font-weight:700"><td colspan="16" style="padding:4px 6px;color:var(--pri)">'+d.type.toUpperCase()+' AIR SYSTEM</td></tr>';}
 sr++;const mt=matDB[d.material]||{n:d.material};const ins=insDB[d.insulation]||{n:'None',t:0,cls:'-'};
-const sz=d.shape==='Round'?'\u00D8'+d.dia:d.width+'\u00D7'+d.height;
+const sz=dSzStr(d);
 let pType='Straight Piece';if(d.segment==='Taper'||d._taper)pType='Taper/Transition';
 else if(d.segment==='Bend'||d.segment==='Elbow')pType='Bend/Elbow';
 const sA=parseFloat(d.surfArea)||0;const iA=parseFloat(d.insA)||0;const wt=parseFloat(d.weight)||0;
@@ -11631,7 +11708,7 @@ if(x+230>window.innerWidth)x=window.innerWidth-240;
 if(y+500>window.innerHeight)y=Math.max(5,window.innerHeight-510);
 if(x<0)x=5;if(y<0)y=5;
 m.style.left=x+'px';m.style.top=y+'px';m.classList.add('vis');
-const sz=duct.shape==='Round'?'Ø'+duct.dia:duct.width+'×'+duct.height;
+const sz=dSzStr(duct);
 document.getElementById('contMenuTitle').innerHTML='🔧 '+duct.tag+' — '+sz+' ('+duct.type+')';
 document.getElementById('cMode').textContent='🔧 Select fitting for '+duct.tag+' ('+sz+')';
 }
@@ -12010,9 +12087,9 @@ document.getElementById('cMode').textContent='🔄 Backdraft Damper placed → C
 }
 // === VAV INLINE: Taper(reduce) → VAV → Taper(expand) → Continue duct ===
 if(action==='vavInline'){
-const isOval=(d.shape==='Round');
-const db=isOval?null:VAV_RECT;
-if(!db){alert('Inline VAV is for rectangular ducts only. Use oval VAV for round ducts.');return;}
+const isNonRect=(d.shape==='Round'||d.shape==='Oval');
+const db=isNonRect?null:VAV_RECT;
+if(!db){alert('Inline VAV is for rectangular ducts only.');return;}
 // Find best matching VAV model for this duct
 let bestVav=null,bestScore=9999;
 db.forEach(v=>{
@@ -13047,8 +13124,8 @@ uSch();draw();
 }
 // EXPORTS
 
-function eXL(){if(!D.length&&!IT.length){alert('No data');return;}const wb=XLSX.utils.book_new();const dt=[['HVAC DUCT SCHEDULE V9.22 \u2014 MAARS TECH ENGINEERS'],[''+new Date().toLocaleString()],[],['Tag','Type','Seg','CFM','Size','Shape','Conn','Perim','Len','\u00D8eq','Vel','Area','Surf','Gauge','Mat','Insul','Pos','InsA','Wt']];D.forEach(d=>{const sz=d.shape==='Round'?'\u00D8'+d.dia:d.width+'\u00D7'+d.height;dt.push([d.tag,d.type.toUpperCase(),d.segment,d.cfm||'-',sz,d.shape,d.connSize||'-',d.perimeter,d.length,'\u00D8'+d.eqDia,d.vel,d.area,d.surfArea,d.gauge,(matDB[d.material]||{}).n||'',(insDB[d.insulation]||{}).n||'',d.insulPos,d.insA,d.weight]);});dt.push([]);dt.push(['ITEMS & VAV']);dt.push(['Tag','Type','Cat','CFM','W','H','Conn','Info']);IT.forEach(it=>{const info=it.cat==='vav'?('IN:'+it._inW+'\u00D7'+it._inH+' OUT:'+it._outW+'\u00D7'+it._outH):(it._ashrae||'-');dt.push([it.tag,it.lb,it.cat,it.cfm||'-',it.w,it.h,it.conn||'-',info]);});if(TX.length){dt.push([]);dt.push(['TEXT ANNOTATIONS']);TX.forEach(t=>dt.push([t.tag,t.text,t.font,t.size+'px']));}XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dt),'Schedule');XLSX.writeFile(wb,'HVAC_V9.22_'+new Date().toISOString().slice(0,10)+'.xlsx');}
-function ePDF(){if(!D.length){alert('No ducts');return;}const{jsPDF}=window.jspdf;const doc=new jsPDF('landscape');doc.setFontSize(13);doc.setTextColor(10,37,64);doc.text('HVAC Duct Schedule V9.22 \u2014 MAARS TECH ENGINEERS',148,12,{align:'center'});doc.setFontSize(7);doc.text(''+new Date().toLocaleString(),148,17,{align:'center'});doc.autoTable({startY:20,head:[['Tag','Sys','Seg','CFM','Size','Shape','Len','Vel','Gauge','Mat','Insul','Wt']],body:D.map(d=>{const sz=d.shape==='Round'?'\u00D8'+d.dia:d.width+'\u00D7'+d.height;return[d.tag,d.type.toUpperCase(),d.segment,d.cfm||'-',sz,d.shape,d.length,d.vel,d.gauge,(matDB[d.material]||{}).n||'',(insDB[d.insulation]||{}).n||'',d.weight];}),theme:'striped',headStyles:{fillColor:[10,37,64],fontSize:5.5},styles:{fontSize:5}});doc.save('HVAC_V9.22_'+new Date().toISOString().slice(0,10)+'.pdf');}
+function eXL(){if(!D.length&&!IT.length){alert('No data');return;}const wb=XLSX.utils.book_new();const dt=[['HVAC DUCT SCHEDULE V9.22 \u2014 MAARS TECH ENGINEERS'],[''+new Date().toLocaleString()],[],['Tag','Type','Seg','CFM','Size','Shape','Conn','Perim','Len','\u00D8eq','Vel','Area','Surf','Gauge','Mat','Insul','Pos','InsA','Wt']];D.forEach(d=>{const sz=dSzStr(d);dt.push([d.tag,d.type.toUpperCase(),d.segment,d.cfm||'-',sz,d.shape,d.connSize||'-',d.perimeter,d.length,'\u00D8'+d.eqDia,d.vel,d.area,d.surfArea,d.gauge,(matDB[d.material]||{}).n||'',(insDB[d.insulation]||{}).n||'',d.insulPos,d.insA,d.weight]);});dt.push([]);dt.push(['ITEMS & VAV']);dt.push(['Tag','Type','Cat','CFM','W','H','Conn','Info']);IT.forEach(it=>{const info=it.cat==='vav'?('IN:'+it._inW+'\u00D7'+it._inH+' OUT:'+it._outW+'\u00D7'+it._outH):(it._ashrae||'-');dt.push([it.tag,it.lb,it.cat,it.cfm||'-',it.w,it.h,it.conn||'-',info]);});if(TX.length){dt.push([]);dt.push(['TEXT ANNOTATIONS']);TX.forEach(t=>dt.push([t.tag,t.text,t.font,t.size+'px']));}XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dt),'Schedule');XLSX.writeFile(wb,'HVAC_V9.22_'+new Date().toISOString().slice(0,10)+'.xlsx');}
+function ePDF(){if(!D.length){alert('No ducts');return;}const{jsPDF}=window.jspdf;const doc=new jsPDF('landscape');doc.setFontSize(13);doc.setTextColor(10,37,64);doc.text('HVAC Duct Schedule V9.22 \u2014 MAARS TECH ENGINEERS',148,12,{align:'center'});doc.setFontSize(7);doc.text(''+new Date().toLocaleString(),148,17,{align:'center'});doc.autoTable({startY:20,head:[['Tag','Sys','Seg','CFM','Size','Shape','Len','Vel','Gauge','Mat','Insul','Wt']],body:D.map(d=>{const sz=dSzStr(d);return[d.tag,d.type.toUpperCase(),d.segment,d.cfm||'-',sz,d.shape,d.length,d.vel,d.gauge,(matDB[d.material]||{}).n||'',(insDB[d.insulation]||{}).n||'',d.weight];}),theme:'striped',headStyles:{fillColor:[10,37,64],fontSize:5.5},styles:{fontSize:5}});doc.save('HVAC_V9.22_'+new Date().toISOString().slice(0,10)+'.pdf');}
 function eDXF(){exportFullDXF();}
 // V9.22: Shared project data builder — used by both saveP() and autoSaveProject()
 function buildProjectData(){
@@ -14401,10 +14478,26 @@ var _duct2DScale=2.5;
 var _ductJunctionMap={};
 
 var FLAT_OVAL_SIZES=[
-  {w:300,h:100},{w:400,h:100},{w:500,h:100},{w:600,h:100},{w:750,h:100},
-  {w:300,h:150},{w:400,h:150},{w:500,h:150},{w:600,h:150},{w:750,h:150},{w:900,h:150},
-  {w:400,h:200},{w:500,h:200},{w:600,h:200},{w:750,h:200},{w:900,h:200},{w:1050,h:200},
-  {w:500,h:250},{w:600,h:250},{w:750,h:250},{w:900,h:250},{w:1050,h:250},{w:1200,h:250}
+  // h=150mm (A)
+  {w:450,h:150},{w:500,h:150},{w:600,h:150},{w:750,h:150},{w:900,h:150},{w:1050,h:150},{w:1200,h:150},
+  // h=200mm
+  {w:450,h:200},{w:500,h:200},{w:600,h:200},{w:750,h:200},{w:900,h:200},{w:1050,h:200},{w:1200,h:200},{w:1350,h:200},
+  // h=250mm
+  {w:450,h:250},{w:500,h:250},{w:600,h:250},{w:750,h:250},{w:900,h:250},{w:1050,h:250},{w:1200,h:250},{w:1350,h:250},{w:1500,h:250},
+  // h=300mm
+  {w:450,h:300},{w:500,h:300},{w:600,h:300},{w:750,h:300},{w:900,h:300},{w:1050,h:300},{w:1200,h:300},{w:1350,h:300},{w:1500,h:300},{w:1700,h:300},
+  // h=350mm
+  {w:500,h:350},{w:600,h:350},{w:750,h:350},{w:900,h:350},{w:1050,h:350},{w:1200,h:350},{w:1350,h:350},{w:1500,h:350},{w:1700,h:350},
+  // h=400mm
+  {w:500,h:400},{w:600,h:400},{w:750,h:400},{w:900,h:400},{w:1050,h:400},{w:1200,h:400},{w:1350,h:400},{w:1500,h:400},{w:1700,h:400},
+  // h=450mm
+  {w:600,h:450},{w:750,h:450},{w:900,h:450},{w:1050,h:450},{w:1200,h:450},{w:1350,h:450},{w:1500,h:450},{w:1700,h:450},
+  // h=500mm
+  {w:600,h:500},{w:750,h:500},{w:900,h:500},{w:1050,h:500},{w:1200,h:500},{w:1350,h:500},{w:1500,h:500},{w:1700,h:500},
+  // h=550mm
+  {w:750,h:550},{w:900,h:550},{w:1050,h:550},{w:1200,h:550},{w:1350,h:550},{w:1500,h:550},{w:1700,h:550},
+  // h=600mm
+  {w:750,h:600},{w:900,h:600},{w:1050,h:600},{w:1200,h:600},{w:1350,h:600},{w:1500,h:600},{w:1700,h:600}
 ];
 
 // ═══ Toggle 2D Duct Mode ═══
@@ -14746,7 +14839,7 @@ function drawAllDucts2D_Full(cx2,zm2){
     var labelOff=-(halfW+6/zm2);
     cx2.save();cx2.translate(mx2,my2);cx2.rotate(rAng);
     var label=d.tag||((ds?ds.abbr:d.type.toUpperCase())+'-??');
-    var sizeStr=d.shape==='Round'?('\u00D8'+(d.dia||300)):(d.width+'×'+d.height);
+    var sizeStr=dSzStr(d);
     var fullLabel=label+' ['+sizeStr+']';
     if(d.cfm)fullLabel+=' '+d.cfm+'CFM';
     var fs2=Math.max(6,8/zm2);
@@ -14972,8 +15065,8 @@ function _drawDuct2D_Reducer(cx2,zm2,jn,col,fill){
   
   cx2.fillStyle=col;
   cx2.font='bold '+Math.max(4,6/zm2)+'px JetBrains Mono';cx2.textAlign='center';
-  var fromStr=bigger.shape==='Round'?'\u00D8'+bigger.dia:bigger.width+'\u00D7'+bigger.height;
-  var toStr=smaller.shape==='Round'?'\u00D8'+smaller.dia:smaller.width+'\u00D7'+smaller.height;
+  var fromStr=dSzStr(bigger);
+  var toStr=dSzStr(smaller);
   cx2.textBaseline='bottom';cx2.fillText(fromStr,0,-hwBig-2/zm2);
   cx2.fillStyle=a1>a2?'#C62828':'#1B5E20';
   cx2.textBaseline='top';cx2.fillText(toStr,0,hwSmall+2/zm2);
@@ -15009,8 +15102,8 @@ function _drawDuct2D_ShapeTransition(cx2,zm2,jn,col,fill){
   
   cx2.fillStyle=col;
   cx2.font='bold '+Math.max(4,5/zm2)+'px JetBrains Mono';cx2.textAlign='center';
-  var s1=d1.shape==='Round'?'\u00D8'+d1.dia:(d1.shape==='Oval'?'OV ':'')+(d1.width+'\u00D7'+d1.height);
-  var s2=d2.shape==='Round'?'\u00D8'+d2.dia:(d2.shape==='Oval'?'OV ':'')+(d2.width+'\u00D7'+d2.height);
+  var s1=dSzStr(d1);
+  var s2=dSzStr(d2);
   cx2.textBaseline='bottom';cx2.fillText(s1,0,-Math.max(hw1,hw2)-2/zm2);
   cx2.fillStyle='#1565C0';cx2.textBaseline='top';cx2.fillText(s2,0,Math.max(hw1,hw2)+2/zm2);
   

@@ -452,6 +452,7 @@
 <select id="dbShape" onchange="dbShapeChanged()" style="padding:3px 6px;border:1px solid #aaa;border-radius:3px;font-size:0.75rem;">
 <option value="Rectangular">Rectangular</option>
 <option value="Round">Round</option>
+<option value="Oval">Flat Oval</option>
 </select>
 <span id="dbRectFields">
 <label style="font-weight:600">Width:</label>
@@ -462,6 +463,10 @@
 <span id="dbRoundField" style="display:none">
 <label style="font-weight:600">Dia:</label>
 <input id="dbDia" type="number" value="300" min="100" max="1200" step="25" style="width:60px;padding:3px;border:1px solid #aaa;border-radius:3px;font-size:0.75rem;text-align:center;">
+</span>
+<span id="dbOvalField" style="display:none">
+<label style="font-weight:600">Size:</label>
+<select id="dbOvalSize" style="padding:3px 6px;border:1px solid #aaa;border-radius:3px;font-size:0.7rem;min-width:100px;"></select>
 </span>
 <span style="color:#666">|</span>
 <label style="font-weight:600">System:</label>

@@ -1406,10 +1406,11 @@ item._depth=depth;
 item.w=depth;
 item.h=nearD.height||nearD.dia||200;
 if(nearD.shape==='Round'){item.h=nearD.dia;item.conn=nearD.dia;}
+else if(nearD.shape==='Oval'){item.h=nearD.height||200;item.conn=0;}
 else{item.conn=0;}
 item._ductWidth=nearD.width||nearD.dia||400;
 item._ductHeight=nearD.height||nearD.dia||200;
-item._adoptedSize=nearD.shape==='Round'?'Ø'+nearD.dia:nearD.width+'×'+nearD.height;
+item._adoptedSize=dSzStr(nearD);
 item._parentDuct=nearD.tag;
 item.col=COL[nearD.type]||item.col;
 item.elev=nearD.elev||item.elev||3000;
@@ -3521,7 +3522,7 @@ if(d<bestDist){
   bestDist=d;
   var ductLen=Math.sqrt(lsq)/ppm;
   var ductText=dd.tag||dd.type;
-  ductText+='\n'+(dd.shape==='Round'?'Ø'+dd.dia:dd.width+'×'+dd.height);
+  ductText+='\n'+dSzStr(dd);
   ductText+='\nL='+ductLen.toFixed(2)+'m';
   best={x:nearX,y:nearY,id:dd.id,type:'duct',name:ductText};
 }
@@ -11800,7 +11801,7 @@ function secFitView(){
   var W=cvs.width,H=cvs.height;
   var maxE=ARCH_FLOOR_HT.floorToFloor||3600;var minE=-ARCH_FLOOR_HT.slabThk-50;
   data.walls.forEach(function(w){maxE=Math.max(maxE,(w.base||0)+(w.height||3000)+200);});
-  data.ducts.forEach(function(d){var top=(d.elev||3000)+(d.shape==='Round'?d.dia/2:d.h/2);maxE=Math.max(maxE,top+200);});
+  data.ducts.forEach(function(d){var top=(d.elev||3000)+(d.shape==='Round'?d.dia/2:(d.h||d.height||200)/2);maxE=Math.max(maxE,top+200);});
   data.pipes.forEach(function(p){maxE=Math.max(maxE,(p.elev||3000)+(p.size||25)+200);});
   var margin=70;
   var sx=(W-margin*2)/data.lineLenMM;var sy=(H-margin*2)/(maxE-minE);
@@ -12006,6 +12007,26 @@ function _secRenderDuct(c,d,z,showTag){
       c.strokeStyle=col;c.lineWidth=0.6/z;c.setLineDash([4/z,4/z]);
       c.beginPath();c.moveTo(d.t-r*0.6,d.elev);c.lineTo(d.t+r*0.6,d.elev);c.stroke();
       c.beginPath();c.moveTo(d.t,d.elev-r*0.6);c.lineTo(d.t,d.elev+r*0.6);c.stroke();c.setLineDash([]);
+    }else if(d.shape==='Oval'){
+      var ow=d.w,oh=d.h,ohr=oh/2;
+      // Stadium path (flat oval cross-section)
+      function _ovalPath(cx2,cy2,w2,h2){
+        var r=h2/2,fl=w2/2-r;
+        c.beginPath();c.moveTo(cx2-fl,cy2-r);c.lineTo(cx2+fl,cy2-r);
+        c.arc(cx2+fl,cy2,r,-Math.PI/2,Math.PI/2);
+        c.lineTo(cx2-fl,cy2+r);c.arc(cx2-fl,cy2,r,Math.PI/2,-Math.PI/2);c.closePath();
+      }
+      _ovalPath(d.t,d.elev,ow,oh);
+      c.strokeStyle=col;c.lineWidth=3/z;c.stroke();
+      _ovalPath(d.t,d.elev,ow-20,oh-20);
+      c.strokeStyle=col;c.lineWidth=1.2/z;c.stroke();
+      _ovalPath(d.t,d.elev,ow,oh);
+      c.fillStyle=col;c.globalAlpha=0.1;c.fill();c.globalAlpha=1;
+      if(d.insulation&&d.insulation!=='None'){_ovalPath(d.t,d.elev,ow+30,oh+30);
+        c.strokeStyle='#FFCA28';c.lineWidth=6/z;c.globalAlpha=0.3;c.stroke();c.globalAlpha=1;}
+      c.strokeStyle=col;c.lineWidth=0.6/z;c.setLineDash([4/z,4/z]);
+      c.beginPath();c.moveTo(d.t-ow*0.3,d.elev);c.lineTo(d.t+ow*0.3,d.elev);c.stroke();
+      c.beginPath();c.moveTo(d.t,d.elev-ohr*0.5);c.lineTo(d.t,d.elev+ohr*0.5);c.stroke();c.setLineDash([]);
     }else{
       var hw=d.w/2,hh=d.h/2;
       // Outer rectangle (bold)
@@ -12024,11 +12045,11 @@ function _secRenderDuct(c,d,z,showTag){
     }
     // ─── TAG (always visible in cross-section) ───
     if(showTag){c.save();c.scale(1,-1);
-      var szTxt=d.shape==='Round'?('ø'+d.dia):(d.w+'×'+d.h);
+      var szTxt=d.shape==='Round'?('ø'+d.dia):d.shape==='Oval'?('OV '+d.w+'×'+d.h):(d.w+'×'+d.h);
       c.font='bold '+Math.max(55,80/z)+'px JetBrains Mono';c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';
       c.fillText(szTxt,d.t,-(d.elev));
       c.font='600 '+Math.max(50,70/z)+'px Outfit';c.fillStyle='#333';
-      var topY=d.shape==='Round'?d.elev+d.dia/2+40:d.elev+d.h/2+40;
+      var topY=d.shape==='Round'?d.elev+d.dia/2+40:d.elev+(d.h||d.height||200)/2+40;
       c.fillText(d.tag,d.t,-(topY));
       if(d.cfm){c.font=Math.max(40,60/z)+'px JetBrains Mono';c.fillStyle='#666';
         c.fillText(d.cfm+' CFM',d.t,-(topY+Math.max(50,70/z)));}
@@ -12044,7 +12065,7 @@ function _secRenderDuct(c,d,z,showTag){
     c.strokeStyle=col;c.lineWidth=0.5/z;c.setLineDash([6/z,6/z]);
     c.beginPath();c.moveTo(d.t1,d.elev);c.lineTo(d.t2,d.elev);c.stroke();c.setLineDash([]);
     if(showTag){c.save();c.scale(1,-1);c.font='600 '+Math.max(50,70/z)+'px JetBrains Mono';c.fillStyle=col;c.textAlign='center';c.textBaseline='bottom';
-      c.fillText(d.tag+' '+(d.shape==='Round'?'ø'+d.dia:d.w+'×'+d.h),(d.t1+d.t2)/2,-(d.elev+hh2+15));c.restore();}
+      c.fillText(d.tag+' '+(d.shape==='Round'?'ø'+d.dia:d.shape==='Oval'?'OV '+d.w+'×'+d.h:d.w+'×'+d.h),(d.t1+d.t2)/2,-(d.elev+hh2+15));c.restore();}
   }
 }
 
@@ -12271,7 +12292,7 @@ var SCH_CATS={
   duct_schedule:{name:'Duct Schedule',icon:'🌀',group:'HVAC',color:'#1565C0',
     fields:['tag','type','segment','shape','size','cfm','length','velocity','eqDia','perimeter','surfArea','area','gauge','material','insulation','insulPos','insulArea','weight','elev'],
     fieldLabels:['Tag','System','Segment','Shape','Size (mm)','CFM','Length (m)','Velocity (m/s)','Eq.Dia (mm)','Perimeter (mm)','Surf.Area (m²)','Cross-sec (m²)','Gauge','Material','Insulation','Insul.Pos','Insul.Area (m²)','Weight (kg)','Elevation (mm)'],
-    getData:function(){return D.map(function(d){var sz=d.shape==='Round'?'ø'+d.dia:d.width+'×'+d.height;
+    getData:function(){return D.map(function(d){var sz=dSzStr(d);
       return{tag:d.tag,type:(d.type||'').toUpperCase(),segment:d.segment||'Main',shape:d.shape,size:sz,cfm:d.cfm||0,length:d.length||0,velocity:d.vel||0,eqDia:d.eqDia||0,perimeter:d.perimeter||0,surfArea:d.surfArea||0,area:d.area||0,gauge:d.gauge||'',material:(matDB[d.material]||{}).n||d.material||'',insulation:(insDB[d.insulation]||{}).n||d.insulation||'None',insulPos:d.insulPos||'',insulArea:d.insA||0,weight:d.weight||0,elev:d.elev||3000,_raw:d};});}
   },
   hvac_equipment:{name:'HVAC Equipment Schedule',icon:'🔧',group:'HVAC',color:'#E65100',
@@ -12626,7 +12647,7 @@ var BOQ_CATS={
   hvac_boq:{name:'HVAC Duct BOQ',icon:'🌀',group:'BOQ',color:'#1565C0',
     fields:['sr','system','tag','item','size','length','perimeter','surfArea','material','gauge','weight','insulType','insulArea','rate','amount'],
     fieldLabels:['Sr','System','Tag','Duct Piece','Size (mm)','Length (m)','Perimeter (mm)','Surf.Area (m²)','Material','Gauge','Weight (kg)','Insulation','Insul.Area (m²)','Rate (₹)','Amount (₹)'],
-    getData:function(){return D.map(function(d,i){var sz=d.shape==='Round'?'ø'+d.dia:d.width+'×'+d.height;var rate=d.weight*(d.gauge==='26G'?85:d.gauge==='24G'?95:d.gauge==='22G'?110:90);
+    getData:function(){return D.map(function(d,i){var sz=dSzStr(d);var rate=d.weight*(d.gauge==='26G'?85:d.gauge==='24G'?95:d.gauge==='22G'?110:90);
       return{sr:i+1,system:(d.type||'').toUpperCase(),tag:d.tag,item:d.shape+' Duct',size:sz,length:d.length||0,perimeter:d.perimeter||0,surfArea:d.surfArea||0,material:(matDB[d.material]||{}).n||d.material||'GI',gauge:d.gauge||'',weight:d.weight||0,insulType:(insDB[d.insulation]||{}).n||'None',insulArea:d.insA||0,rate:Math.round(rate),amount:Math.round(rate),_raw:d};});}
   },
   hvac_equip_boq:{name:'HVAC Equipment BOQ',icon:'🔧',group:'BOQ',color:'#E65100',
