@@ -573,7 +573,14 @@ cx.beginPath();cx.moveTo(r*0.4,-r*0.4);cx.lineTo(-r*0.4,r*0.4);cx.stroke();
 }
 // ═══ COUNTER-ROTATE TEXT so it stays horizontal (FIX double/rotated text) ═══
 if(v._angle){cx.rotate(-v._angle);}
-// Label — REMOVED: Use annotations instead
+// ── TAG ID — small text below valve ──
+if(v.tag){
+  var _tagFs=Math.max(2.5,3.5/zm);
+  cx.font='bold '+_tagFs+'px "JetBrains Mono"';
+  cx.textAlign='center';cx.textBaseline='top';
+  cx.fillStyle='rgba(0,0,0,0.55)';
+  cx.fillText(v.tag,0,r+2/zm);
+}
 cx.restore();
 }
 
@@ -2191,7 +2198,7 @@ if(tool.t==='fixture'&&tool.s&&PLUMB_FIX[tool.s]){
   }
   cx.globalAlpha=1.0;
 
-  // ═══ DISTANCE LINES to nearby same-type placed items ═══
+  // ═══ DISTANCE LINES to nearby placed items (cross-system alignment) ═══
   var _nearItems=[];
   var _maxShowDist=200; // max pixel distance to show (reduced for cleaner display)
   PX.forEach(function(fx){
@@ -2207,6 +2214,18 @@ if(tool.t==='fixture'&&tool.s&&PLUMB_FIX[tool.s]){
     if(_dist<_maxShowDist&&_dist>5){
       _nearItems.push({x:fx.x,y:fx.y,dist:_dist,tag:fx.tag||'',type:fx.fxType});
     }
+  });
+  // Cross-system: include LV devices, electrical sockets for alignment
+  if(typeof LV_DEVICES!=='undefined')LV_DEVICES.forEach(function(lv){
+    var _ddx=lv.x-_mp.x,_ddy=lv.y-_mp.y;
+    var _dist=Math.sqrt(_ddx*_ddx+_ddy*_ddy);
+    if(_dist<_maxShowDist&&_dist>5)_nearItems.push({x:lv.x,y:lv.y,dist:_dist,tag:lv.tag||'',type:'_lv'});
+  });
+  if(typeof EL_SOCKETS!=='undefined')EL_SOCKETS.forEach(function(sk){
+    if(!sk.x&&!sk.y)return;
+    var _ddx=sk.x-_mp.x,_ddy=sk.y-_mp.y;
+    var _dist=Math.sqrt(_ddx*_ddx+_ddy*_ddy);
+    if(_dist<_maxShowDist&&_dist>5)_nearItems.push({x:sk.x,y:sk.y,dist:_dist,tag:sk.tag||'',type:'_el'});
   });
   // Sort by distance
   _nearItems.sort(function(a,b){return a.dist-b.dist;});
@@ -2300,16 +2319,165 @@ if(tool.t&&(tool.t==='elec_socket'||tool.t==='elec_light'||tool.t==='elec_db'||t
   var _elSym=tool.t==='elec_socket'?'⚡':tool.t==='elec_light'?'💡':tool.t==='elec_db'?'DB':'◉';
   cx.fillText(_elSym,_mp.x,_mp.y);
   cx.globalAlpha=1.0;
+  // ═══ ALIGNMENT & DISTANCE LINES for electrical items (cross-system: all MEP elements) ═══
+  var _elNear=[];var _elMaxDist=200;
+  var _elSrcArr=(tool.t==='elec_socket'&&typeof EL_SOCKETS!=='undefined')?EL_SOCKETS:(tool.t==='elec_light'&&typeof EL_SOCKETS!=='undefined')?EL_SOCKETS.filter(function(s){return s.cat==='light'||s.fixtureType==='light';}):
+    (tool.t==='elec_db'&&typeof EL_DBS!=='undefined')?EL_DBS:[];
+  _elSrcArr.forEach(function(el){
+    var _ex=el.x,_ey=el.y;if(!_ex&&!_ey)return;
+    var _edx=_ex-_mp.x,_edy=_ey-_mp.y;var _ed=Math.sqrt(_edx*_edx+_edy*_edy);
+    if(_ed<_elMaxDist&&_ed>5)_elNear.push({x:_ex,y:_ey,dist:_ed,tag:el.tag||''});
+  });
+  // Cross-system: include LV devices, fixtures, valves, HVAC items
+  if(typeof LV_DEVICES!=='undefined')LV_DEVICES.forEach(function(lv){
+    var _edx=lv.x-_mp.x,_edy=lv.y-_mp.y;var _ed=Math.sqrt(_edx*_edx+_edy*_edy);
+    if(_ed<_elMaxDist&&_ed>5)_elNear.push({x:lv.x,y:lv.y,dist:_ed,tag:lv.tag||''});
+  });
+  if(typeof PX!=='undefined')PX.forEach(function(fx){
+    var _edx=fx.x-_mp.x,_edy=fx.y-_mp.y;var _ed=Math.sqrt(_edx*_edx+_edy*_edy);
+    if(_ed<_elMaxDist&&_ed>5)_elNear.push({x:fx.x,y:fx.y,dist:_ed,tag:fx.tag||''});
+  });
+  if(typeof PV!=='undefined')PV.forEach(function(v){
+    var _edx=v.x-_mp.x,_edy=v.y-_mp.y;var _ed=Math.sqrt(_edx*_edx+_edy*_edy);
+    if(_ed<_elMaxDist&&_ed>5)_elNear.push({x:v.x,y:v.y,dist:_ed,tag:v.tag||''});
+  });
+  if(typeof IT!=='undefined')IT.forEach(function(it){
+    var _edx=it.x-_mp.x,_edy=it.y-_mp.y;var _ed=Math.sqrt(_edx*_edx+_edy*_edy);
+    if(_ed<_elMaxDist&&_ed>5)_elNear.push({x:it.x,y:it.y,dist:_ed,tag:it.tag||''});
+  });
+  _elNear.sort(function(a,b){return a.dist-b.dist;});
+  // Alignment snap
+  var _elAlignThr=12/zm,_elHSnap=false,_elVSnap=false,_elHY=0,_elVX=0;
+  for(var _ei=0;_ei<_elNear.length;_ei++){
+    if(!_elVSnap&&Math.abs(_elNear[_ei].x-_mp.x)<_elAlignThr){_elVSnap=true;_elVX=_elNear[_ei].x;}
+    if(!_elHSnap&&Math.abs(_elNear[_ei].y-_mp.y)<_elAlignThr){_elHSnap=true;_elHY=_elNear[_ei].y;}
+    if(_elHSnap&&_elVSnap)break;
+  }
+  if(_elVSnap){_mp.x=_elVX;window._alignSnapX=_elVX;}else{delete window._alignSnapX;}
+  if(_elHSnap){_mp.y=_elHY;window._alignSnapY=_elHY;}else{delete window._alignSnapY;}
+  var _eMinY=(-panY)/zm-50,_eMaxY=(-panY+cv.height)/zm+50;
+  var _eMinX=(-panX)/zm-50,_eMaxX=(-panX+cv.width)/zm+50;
+  if(_elVSnap){cx.strokeStyle='rgba(0,200,83,0.6)';cx.lineWidth=1.2/zm;cx.setLineDash([6/zm,4/zm]);cx.beginPath();cx.moveTo(_elVX,_eMinY);cx.lineTo(_elVX,_eMaxY);cx.stroke();cx.setLineDash([]);}
+  if(_elHSnap){cx.strokeStyle='rgba(0,200,83,0.6)';cx.lineWidth=1.2/zm;cx.setLineDash([6/zm,4/zm]);cx.beginPath();cx.moveTo(_eMinX,_elHY);cx.lineTo(_eMaxX,_elHY);cx.stroke();cx.setLineDash([]);}
+  if(_elVSnap||_elHSnap){cx.fillStyle='#00C853';cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';cx.textAlign='left';cx.fillText('ALIGNED',_mp.x+8/zm,_mp.y-4/zm);}
+  // Distance lines to nearest 4
+  var _elShow=Math.min(_elNear.length,4);
+  for(var _eni=0;_eni<_elShow;_eni++){
+    var _en=_elNear[_eni];var _endx=_en.x-_mp.x,_endy=_en.y-_mp.y,_enlen=_en.dist;if(_enlen<1)continue;
+    var _enux=_endx/_enlen,_enuy=_endy/_enlen;
+    cx.strokeStyle=_eni===0?'#1A237E':'rgba(26,35,126,0.5)';cx.lineWidth=(_eni===0?1.5:1)/zm;
+    cx.setLineDash([4/zm,3/zm]);cx.beginPath();cx.moveTo(_mp.x,_mp.y);cx.lineTo(_en.x,_en.y);cx.stroke();cx.setLineDash([]);
+    var _enmx=(_mp.x+_en.x)/2,_enmy=(_mp.y+_en.y)/2;
+    var _enMM=_enlen/ppm*1000;var _enTxt=_enMM>=1000?(_enMM/1000).toFixed(2)+'m':Math.round(_enMM)+'mm';
+    var _ennx=-_enuy,_enny=_enux;var _enoff=6/zm;
+    var _endfs=Math.max(3,ductSubLabelSize/zm);
+    cx.font='bold '+_endfs+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='middle';
+    var _entw=cx.measureText(_enTxt).width+4/zm;var _enth=_endfs+2/zm;
+    cx.fillStyle='rgba(255,255,255,0.85)';cx.fillRect(_enmx+_ennx*_enoff-_entw/2,_enmy+_enny*_enoff-_enth/2,_entw,_enth);
+    cx.fillStyle=_eni===0?'#1A237E':'rgba(26,35,126,0.6)';cx.fillText(_enTxt,_enmx+_ennx*_enoff,_enmy+_enny*_enoff);
+  }
 }
 
 // ═══ GHOST PREVIEW for LV device placement ═══
 if(tool.t==='lv_device'){
   cx.globalAlpha=0.5;
-  cx.fillStyle='#ECEFF1';cx.strokeStyle='#455A64';cx.lineWidth=1.2/zm;
-  cx.beginPath();cx.arc(_mp.x,_mp.y,8,0,Math.PI*2);cx.fill();cx.stroke();
-  cx.fillStyle='#455A64';cx.font='bold '+(Math.max(6,8/zm))+'px sans-serif';
-  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('🔒',_mp.x,_mp.y);
+  var _lvGhostInfo=typeof LV_DEVICE_DB!=='undefined'&&tool.s?LV_DEVICE_DB[tool.s]:null;
+  var _lvGhostSys=_lvGhostInfo&&typeof LV_SYSTEMS!=='undefined'?LV_SYSTEMS[_lvGhostInfo.cat]:null;
+  var _lvGhostCol=_lvGhostSys?_lvGhostSys.col:'#455A64';
+  var _lvGhostIsDetector=_lvGhostInfo&&_lvGhostInfo.subcat==='Detector';
+  if(_lvGhostIsDetector){
+    // Detector ghost — realistic round shape with chamber detail
+    var _gdr=Math.max(7,7/zm);
+    cx.fillStyle='rgba(255,255,255,0.9)';cx.strokeStyle=_lvGhostCol;cx.lineWidth=1.5/zm;
+    cx.beginPath();cx.arc(_mp.x,_mp.y,_gdr,0,Math.PI*2);cx.fill();cx.stroke();
+    // Chamber ring
+    cx.beginPath();cx.arc(_mp.x,_mp.y,_gdr*0.6,0,Math.PI*2);
+    cx.strokeStyle=_lvGhostCol+'66';cx.lineWidth=0.8/zm;cx.stroke();
+    // LED
+    cx.beginPath();cx.arc(_mp.x,_mp.y,_gdr*0.18,0,Math.PI*2);
+    cx.fillStyle='#F44336';cx.fill();
+  }else{
+    cx.fillStyle='#ECEFF1';cx.strokeStyle=_lvGhostCol;cx.lineWidth=1.2/zm;
+    cx.beginPath();cx.arc(_mp.x,_mp.y,8,0,Math.PI*2);cx.fill();cx.stroke();
+    var _lvGhostSym=_lvGhostInfo?(_lvGhostInfo.sym||'●'):'●';
+    cx.fillStyle=_lvGhostCol;cx.font='bold '+(Math.max(6,8/zm))+'px sans-serif';
+    cx.textAlign='center';cx.textBaseline='middle';cx.fillText(_lvGhostSym,_mp.x,_mp.y);
+  }
   cx.globalAlpha=1.0;
+  // ═══ ALIGNMENT & DISTANCE LINES for LV devices (cross-system: all MEP elements) ═══
+  var _lvNear=[];var _lvMaxDist=250;
+  if(typeof LV_DEVICES!=='undefined')LV_DEVICES.forEach(function(lv){
+    var _dx2=lv.x-_mp.x,_dy2=lv.y-_mp.y;
+    var _d2=Math.sqrt(_dx2*_dx2+_dy2*_dy2);
+    if(_d2<_lvMaxDist&&_d2>5)_lvNear.push({x:lv.x,y:lv.y,dist:_d2,tag:lv.tag||''});
+  });
+  // Cross-system: include plumbing fixtures (sprinklers, etc.)
+  if(typeof PX!=='undefined')PX.forEach(function(fx){
+    var _dx2=fx.x-_mp.x,_dy2=fx.y-_mp.y;
+    var _d2=Math.sqrt(_dx2*_dx2+_dy2*_dy2);
+    if(_d2<_lvMaxDist&&_d2>5)_lvNear.push({x:fx.x,y:fx.y,dist:_d2,tag:fx.tag||''});
+  });
+  // Cross-system: include electrical sockets
+  if(typeof EL_SOCKETS!=='undefined')EL_SOCKETS.forEach(function(sk){
+    if(!sk.x&&!sk.y)return;
+    var _dx2=sk.x-_mp.x,_dy2=sk.y-_mp.y;
+    var _d2=Math.sqrt(_dx2*_dx2+_dy2*_dy2);
+    if(_d2<_lvMaxDist&&_d2>5)_lvNear.push({x:sk.x,y:sk.y,dist:_d2,tag:sk.tag||''});
+  });
+  // Cross-system: include electrical DBs
+  if(typeof EL_DBS!=='undefined')EL_DBS.forEach(function(db){
+    var _dx2=db.x-_mp.x,_dy2=db.y-_mp.y;
+    var _d2=Math.sqrt(_dx2*_dx2+_dy2*_dy2);
+    if(_d2<_lvMaxDist&&_d2>5)_lvNear.push({x:db.x,y:db.y,dist:_d2,tag:db.tag||''});
+  });
+  // Cross-system: include valves
+  if(typeof PV!=='undefined')PV.forEach(function(v){
+    var _dx2=v.x-_mp.x,_dy2=v.y-_mp.y;
+    var _d2=Math.sqrt(_dx2*_dx2+_dy2*_dy2);
+    if(_d2<_lvMaxDist&&_d2>5)_lvNear.push({x:v.x,y:v.y,dist:_d2,tag:v.tag||''});
+  });
+  // Cross-system: include HVAC items
+  if(typeof IT!=='undefined')IT.forEach(function(it){
+    var _dx2=it.x-_mp.x,_dy2=it.y-_mp.y;
+    var _d2=Math.sqrt(_dx2*_dx2+_dy2*_dy2);
+    if(_d2<_lvMaxDist&&_d2>5)_lvNear.push({x:it.x,y:it.y,dist:_d2,tag:it.tag||''});
+  });
+  _lvNear.sort(function(a,b){return a.dist-b.dist;});
+  // Alignment snap
+  var _lvAlignThr=12/zm,_lvHSnap=false,_lvVSnap=false,_lvHY=0,_lvVX=0;
+  for(var _li=0;_li<_lvNear.length;_li++){
+    if(!_lvVSnap&&Math.abs(_lvNear[_li].x-_mp.x)<_lvAlignThr){_lvVSnap=true;_lvVX=_lvNear[_li].x;}
+    if(!_lvHSnap&&Math.abs(_lvNear[_li].y-_mp.y)<_lvAlignThr){_lvHSnap=true;_lvHY=_lvNear[_li].y;}
+    if(_lvHSnap&&_lvVSnap)break;
+  }
+  if(_lvVSnap){_mp.x=_lvVX;window._alignSnapX=_lvVX;}else if(!window._alignSnapX){delete window._alignSnapX;}
+  if(_lvHSnap){_mp.y=_lvHY;window._alignSnapY=_lvHY;}else if(!window._alignSnapY){delete window._alignSnapY;}
+  var _lMinY=(-panY)/zm-50,_lMaxY=(-panY+cv.height)/zm+50;
+  var _lMinX=(-panX)/zm-50,_lMaxX=(-panX+cv.width)/zm+50;
+  if(_lvVSnap){cx.strokeStyle='rgba(0,200,83,0.6)';cx.lineWidth=1.2/zm;cx.setLineDash([6/zm,4/zm]);cx.beginPath();cx.moveTo(_lvVX,_lMinY);cx.lineTo(_lvVX,_lMaxY);cx.stroke();cx.setLineDash([]);}
+  if(_lvHSnap){cx.strokeStyle='rgba(0,200,83,0.6)';cx.lineWidth=1.2/zm;cx.setLineDash([6/zm,4/zm]);cx.beginPath();cx.moveTo(_lMinX,_lvHY);cx.lineTo(_lMaxX,_lvHY);cx.stroke();cx.setLineDash([]);}
+  if(_lvVSnap||_lvHSnap){cx.fillStyle='#00C853';cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';cx.textAlign='left';cx.fillText('ALIGNED',_mp.x+8/zm,_mp.y-4/zm);}
+  // Distance lines to nearest 6
+  var _lvShow=Math.min(_lvNear.length,6);
+  for(var _lni=0;_lni<_lvShow;_lni++){
+    var _ln=_lvNear[_lni];var _ldx=_ln.x-_mp.x,_ldy=_ln.y-_mp.y,_llen=_ln.dist;if(_llen<1)continue;
+    var _lux=_ldx/_llen,_luy=_ldy/_llen;
+    cx.strokeStyle=_lni===0?'#455A64':'rgba(69,90,100,0.5)';cx.lineWidth=(_lni===0?1.5:1)/zm;
+    cx.setLineDash([4/zm,3/zm]);cx.beginPath();cx.moveTo(_mp.x,_mp.y);cx.lineTo(_ln.x,_ln.y);cx.stroke();cx.setLineDash([]);
+    var _lmx=(_mp.x+_ln.x)/2,_lmy=(_mp.y+_ln.y)/2;
+    var _ldMM=_llen/ppm*1000;var _ldTxt=_ldMM>=1000?(_ldMM/1000).toFixed(2)+'m':Math.round(_ldMM)+'mm';
+    var _lnx=-_luy,_lny=_lux;var _lloff=6/zm;
+    var _ldfs=Math.max(3,ductSubLabelSize/zm);
+    cx.font='bold '+_ldfs+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='middle';
+    var _ldtw=cx.measureText(_ldTxt).width+4/zm;var _ldth=_ldfs+2/zm;
+    cx.fillStyle='rgba(255,255,255,0.85)';cx.fillRect(_lmx+_lnx*_lloff-_ldtw/2,_lmy+_lny*_lloff-_ldth/2,_ldtw,_ldth);
+    cx.strokeStyle=_lni===0?'#455A64':'rgba(69,90,100,0.4)';cx.lineWidth=0.4/zm;
+    cx.strokeRect(_lmx+_lnx*_lloff-_ldtw/2,_lmy+_lny*_lloff-_ldth/2,_ldtw,_ldth);
+    cx.fillStyle=_lni===0?'#455A64':'rgba(69,90,100,0.6)';cx.fillText(_ldTxt,_lmx+_lnx*_lloff,_lmy+_lny*_lloff);
+    var _ltk=4/zm;cx.strokeStyle=_lni===0?'#455A64':'rgba(69,90,100,0.4)';cx.lineWidth=1/zm;
+    cx.beginPath();cx.moveTo(_ln.x+_lnx*_ltk,_ln.y+_lny*_ltk);cx.lineTo(_ln.x-_lnx*_ltk,_ln.y-_lny*_ltk);cx.stroke();
+    cx.beginPath();cx.moveTo(_mp.x+_lnx*_ltk,_mp.y+_lny*_ltk);cx.lineTo(_mp.x-_lnx*_ltk,_mp.y-_lny*_ltk);cx.stroke();
+  }
 }
 
 // ═══ GHOST PREVIEW for valve placement ═══
@@ -4749,6 +4917,68 @@ e.stopPropagation();
 }
 }
 },true);
+
+// ═══ CIRCUIT TAG DRAG SYSTEM — Movable circuit naming tags ═══
+var _cktTagDrag=null; // {ckt, startX, startY, origDx, origDy}
+
+function hitTestCircuitTag(px,py){
+for(var i=0;i<EL_CIRCUITS.length;i++){
+  var ckt=EL_CIRCUITS[i];
+  var b=ckt._tagBounds;
+  if(!b)continue;
+  if(px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h)return ckt;
+}
+return null;
+}
+
+// Mousedown — start tag drag
+document.addEventListener('mousedown',function(e){
+if(e.button!==0||tool.t!=='sel'||_hrDrag)return;
+var rect=cv.getBoundingClientRect();
+var sx=(e.clientX-rect.left)*(cv.width/rect.width);
+var sy=(e.clientY-rect.top)*(cv.height/rect.height);
+var wx=(sx-panX)/zm;var wy=(sy-panY)/zm;
+var ckt=hitTestCircuitTag(wx,wy);
+if(ckt){
+  e.preventDefault();e.stopPropagation();
+  if(!ckt._tagOffset)ckt._tagOffset={dx:0,dy:0};
+  _cktTagDrag={ckt:ckt,startX:wx,startY:wy,origDx:ckt._tagOffset.dx,origDy:ckt._tagOffset.dy};
+  svU();
+  document.getElementById('cMode').textContent='\u21C4 Drag circuit tag — release to place, Dbl-click to reset';
+}
+},true);
+
+// Mousemove — update tag position
+document.addEventListener('mousemove',function(e){
+if(!_cktTagDrag)return;
+var rect=cv.getBoundingClientRect();
+var sx=(e.clientX-rect.left)*(cv.width/rect.width);
+var sy=(e.clientY-rect.top)*(cv.height/rect.height);
+var wx=(sx-panX)/zm;var wy=(sy-panY)/zm;
+_cktTagDrag.ckt._tagOffset.dx=_cktTagDrag.origDx+(wx-_cktTagDrag.startX);
+_cktTagDrag.ckt._tagOffset.dy=_cktTagDrag.origDy+(wy-_cktTagDrag.startY);
+draw();
+});
+
+// Mouseup — end tag drag
+document.addEventListener('mouseup',function(e){
+if(_cktTagDrag){_cktTagDrag=null;draw();document.getElementById('cMode').textContent='Select';}
+});
+
+// Double-click — reset tag to default position
+cv.addEventListener('dblclick',function(e){
+var rect=cv.getBoundingClientRect();
+var sx=(e.clientX-rect.left)*(cv.width/rect.width);
+var sy=(e.clientY-rect.top)*(cv.height/rect.height);
+var wx=(sx-panX)/zm;var wy=(sy-panY)/zm;
+var ckt=hitTestCircuitTag(wx,wy);
+if(ckt){
+  svU();ckt._tagOffset={dx:0,dy:0};draw();
+  document.getElementById('cMode').textContent='\u21BA Reset circuit tag position';
+  e.stopPropagation();
+}
+},true);
+
 function rotateElSocket(){
 var sk=window._ctxElecSocket||window._ctxElSock;if(!sk)return;
 svU();sk._angle=(sk._angle||0)+Math.PI/2;if(sk._angle>=Math.PI*2)sk._angle=0;
@@ -12345,6 +12575,25 @@ var SCH_CATS={
     getData:function(){if(typeof EL_DBS==='undefined')return[];return EL_DBS.map(function(db){
       return{tag:db.tag,type:db.dbType||'',rating:db.rating||63,poles:db.poles||6,mcb:db.mcb||'',phase:db.phase||'1P',mountHt:db.mountHt||1500,_raw:db};});}
   },
+  elec_connector:{name:'Electrical Fixture Connector Table',icon:'🔌',group:'Electrical',color:'#4A148C',
+    fields:['sr','tag','type','category','loadKW','kva','pf','phase','balanced','pfState','voltage','current','connType','circuit','db'],
+    fieldLabels:['Sr','Tag','Type','Category','Load (kW)','kVA','PF','Phase (1P/3P)','Balanced/Unbalanced','Lagging/Leading','Voltage (V)','Current (A)','Connection','Circuit','DB'],
+    getData:function(){if(typeof EL_SOCKETS==='undefined')return[];var sr=0;return EL_SOCKETS.map(function(s){
+      sr++;var info=SOCKET_DB[s.skType]||LIGHT_DB[s.skType]||{};
+      var cn=info.conn||{};var w=s.watts||info.defaultLoad||info.watts||0;
+      var pf=cn.pf||s._pf||0.85;var v=cn.voltage||s._voltage||info.voltage||230;
+      var poles=cn.poles||s._poles||1;var phStr=poles>=3?'3P':'1P';
+      var kw=parseFloat((w/1000).toFixed(3));var kva=pf>0?parseFloat((kw/pf).toFixed(3)):kw;
+      var cur=phStr==='3P'?(kva*1000/(v*1.732)):(kva*1000/v);cur=parseFloat(cur.toFixed(2));
+      var lc=cn.loadClass||s._loadType||'Power';
+      var sysT=cn.sysType||'unbalanced';
+      var pfState=(lc==='Motor'||lc==='HVAC'||lc==='Compressor')?'Lagging':(lc==='LED'||lc==='Lighting'||lc==='Capacitive')?'Leading':'Lagging';
+      var cktTag=s._circuit||'';var dbTag=s._dbTag||'';
+      var connStr=info.pins||(phStr==='3P'?'3P+N+E':'L+N+E');
+      return{sr:sr,tag:s.tag||'',type:info.desc||info.name||s.skType||'',category:info.cat||lc,loadKW:kw,kva:kva,pf:pf,
+        phase:phStr,balanced:sysT==='balanced'?'Balanced':'Unbalanced',pfState:pfState,
+        voltage:v,current:cur,connType:connStr,circuit:cktTag,db:dbTag,_raw:s};});}
+  },
   cable_tray:{name:'Cable Tray Schedule',icon:'📦',group:'Electrical',color:'#2E7D32',
     fields:['tag','width','height','length','service','elev','material'],
     fieldLabels:['Tag','Width (mm)','Height (mm)','Length (m)','Service','Elevation (mm)','Material'],
@@ -12375,6 +12624,15 @@ var SCH_CATS={
     fieldLabels:['Tag','System','Device Type','Mount Ht (mm)','Elevation','Zone'],
     getData:function(){if(typeof LV_DEVICES==='undefined')return[];return LV_DEVICES.map(function(lv){
       return{tag:lv.tag,system:lv.sys||'',type:lv.dvType||lv.tp||'',mountHt:lv.mountHt||2400,elev:lv.elev||2400,zone:lv.zone||'',_raw:lv};});}
+  },
+  lv_loop_schedule:{name:'LV Loop Schedule',icon:'\uD83D\uDD17',group:'Low Voltage',color:'#D50000',
+    fields:['loopTag','cat','wiringClass','devices','panel','cable','addresses'],
+    fieldLabels:['Loop Tag','System','Class','Device Count','Panel','Cable Spec','Address Range'],
+    getData:function(){if(typeof LV_LOOPS==='undefined')return[];return LV_LOOPS.map(function(l){
+      var panel=l.panelId?(typeof LV_DEVICES!=='undefined'?LV_DEVICES:[]).find(function(d){return d.id===l.panelId;}):null;
+      var cblInf=typeof LV_CABLE_DB!=='undefined'&&l.cableSpec?LV_CABLE_DB[l.cableSpec]:null;
+      var cableSpec=cblInf?cblInf.name:(l.cat==='FAS'?'1.5mm\u00B2 FRLS (EN 54-14)':l.cat==='PA'?'1.5mm\u00B2 LSZH':l.cat==='CCTV'?'Cat6A UTP / RG6':'1.5mm\u00B2 LSZH');
+      return{loopTag:l.tag,cat:l.cat,wiringClass:'Class '+(l.wiringClass||'B'),devices:l.devices?l.devices.length:0,panel:panel?panel.tag:'None',cable:cableSpec,addresses:l.devices?'A1\u2013A'+l.devices.length:'',_raw:l};});}
   },
   // ─── ARCHITECTURE ───
   wall_qty:{name:'Wall Quantities',icon:'🧱',group:'Architecture',color:'#607D8B',
@@ -13400,10 +13658,13 @@ function _schExportPDF(){
   
   if(typeof jspdf==='undefined'&&typeof window.jspdf==='undefined'){alert('jsPDF not loaded');return;}
   var jsPDF2=(window.jspdf||jspdf).jsPDF;var doc=new jsPDF2('landscape');
-  doc.setFontSize(14);doc.setTextColor(13,71,161);doc.text(title+' — MAARS TECH ENGINEERS',148,12,{align:'center'});
-  doc.setFontSize(7);doc.text(new Date().toLocaleString(),148,18,{align:'center'});
+  doc.setFontSize(12);doc.setTextColor(13,71,161);doc.text('MAARS TECH ENGINEERS',14,10);
+  doc.setFontSize(8);doc.setTextColor(80,80,80);doc.text(new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),283,10,{align:'right'});
+  doc.setFontSize(11);doc.setTextColor(0,0,0);doc.text(title,14,17);
+  doc.setFontSize(7);doc.setTextColor(120,120,120);doc.text('Rev: '+(typeof _boqRevision!=='undefined'?_boqRevision:'R0'),14,22);
   var body=data.map(function(r){return fields.map(function(f){var v=r[f];if(typeof v==='number'&&v!==Math.floor(v))return v.toFixed(2);return String(v||'');});});
   doc.autoTable({startY:22,head:[labels],body:body,theme:'striped',headStyles:{fillColor:[13,71,161],fontSize:5.5},styles:{fontSize:5}});
+  var pageCount=doc.internal.getNumberOfPages();for(var pg=1;pg<=pageCount;pg++){doc.setPage(pg);doc.setFontSize(6);doc.setTextColor(120,120,120);doc.text('Developed by MAARS TECH ENGINEERS | MEP Design Studio V9.22 | '+new Date().toLocaleDateString('en-IN'),148,doc.internal.pageSize.getHeight()-5,{align:'center'});}
   doc.save(title.replace(/[^a-zA-Z0-9]/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.pdf');
 }
 

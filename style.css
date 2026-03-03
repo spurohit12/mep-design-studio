@@ -69,6 +69,7 @@
 .conn-status .cs-dot.connected{background:#2E7D32}
 .conn-status .cs-dot.open{background:#E65100;animation:pulse-dot 1.5s infinite}
 @keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes pulse-fire{0%,100%{box-shadow:0 2px 6px rgba(213,0,0,0.4)}50%{box-shadow:0 2px 12px rgba(213,0,0,0.8),0 0 20px rgba(255,82,82,0.3)}}
 
 /* ═══ SECTION CUT TOOL PANEL ═══ */
 .section-panel{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:85vw;max-width:1200px;height:75vh;background:#fff;border:2px solid #6A1B9A;border-radius:12px;box-shadow:0 12px 50px rgba(0,0,0,0.45);z-index:99999;font-family:Outfit,sans-serif;font-size:0.75rem;overflow:hidden;resize:both;min-width:600px;min-height:400px}

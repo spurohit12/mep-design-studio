@@ -29,16 +29,16 @@ FLEX:{name:'Flexible Drop/Sprinkler',sys:['FSD'],sizes:[15,20,25]}};
 
 // Pipe fittings
 const PIPE_FIT={
-elbow90:{name:'90° Elbow',symbol:'L',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN']},
-elbow45:{name:'45° Elbow',symbol:'∠',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN']},
-tee:{name:'Tee',symbol:'T',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN']},
+elbow90:{name:'90° Elbow',symbol:'L',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FHM','FHB']},
+elbow45:{name:'45° Elbow',symbol:'∠',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FHM','FHB']},
+tee:{name:'Tee',symbol:'T',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FHM','FHB']},
 cross:{name:'Cross / 4-Way',symbol:'+',types:['CWS','HWS','DOM','CHWS','CHWR']},
 yJoint:{name:'Y-Joint',symbol:'Y',types:['WST','SOL','RWP','DRN']},
 doubleY:{name:'Double Y-Joint',symbol:'YY',types:['WST','SOL','DRN']},
-reducer:{name:'Reducer',symbol:'><',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN']},
-coupling:{name:'Coupling',symbol:'||',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN']},
-union:{name:'Union',symbol:'U',types:['CWS','HWS','HWR','DOM','FLS','CHWS','CHWR']},
-flange:{name:'Flange',symbol:'F',types:['CWS','HWS','HWR','DOM','FLS','CHWS','CHWR','DRN']},
+reducer:{name:'Reducer',symbol:'><',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FHM','FHB']},
+coupling:{name:'Coupling',symbol:'||',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FSD','FHM','FHB']},
+union:{name:'Union',symbol:'U',types:['CWS','HWS','HWR','DOM','FLS','CHWS','CHWR','FSM','FSB','FHM','FHB']},
+flange:{name:'Flange',symbol:'F',types:['CWS','HWS','HWR','DOM','FLS','CHWS','CHWR','DRN','FSM','FSB','FHM','FHB','FST']},
 valve_gate:{name:'Gate Valve',symbol:'GV',types:['CWS','HWS','HWR','DOM','FLS','CHWS','CHWR']},
 valve_ball:{name:'Ball Valve',symbol:'BV',types:['CWS','HWS','HWR','DOM','FLS','CHWS','CHWR']},
 valve_check:{name:'Check Valve / NRV',symbol:'NRV',types:['CWS','HWS','HWR','DOM','CHWS','CHWR']},
@@ -53,7 +53,7 @@ sTrap:{name:'S-Trap',symbol:'ST',types:['WST','SOL']},
 floorTrap:{name:'Floor Trap',symbol:'FT',types:['WST','DRN']},
 gullyTrap:{name:'Gully Trap',symbol:'GT',types:['WST','DRN','RWP']},
 cowl:{name:'Cowl / Vent Cap',symbol:'VC',types:['VNT']},
-cap:{name:'End Cap',symbol:'CAP',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN']},
+cap:{name:'End Cap',symbol:'CAP',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FSD','FHM','FHB','FST']},
 // ─── ENHANCED PLUMBING FITTINGS (SWR/PVC) ───
 bend90LR:{name:'90° Long Radius Bend',symbol:'↪LR',types:['WST','SOL','RWP','DRN']},
 bend45LR:{name:'45° Long Sweep Bend',symbol:'∠45',types:['WST','SOL','RWP','DRN']},
@@ -74,7 +74,22 @@ boss:{name:'Boss Connector',symbol:'BC',types:['WST','SOL']},
 solventCem:{name:'Solvent Cement Joint',symbol:'SJ',types:['WST','SOL','VNT','RWP','DRN']},
 adaptorM:{name:'Male Adaptor',symbol:'MA',types:['CWS','HWS','WST','SOL','VNT']},
 adaptorF:{name:'Female Adaptor',symbol:'FA',types:['CWS','HWS','WST','SOL','VNT']},
-sleeveThru:{name:'Sleeve Through Wall',symbol:'SL',types:['CWS','HWS','WST','SOL','VNT','RWP','DRN']}
+sleeveThru:{name:'Sleeve Through Wall',symbol:'SL',types:['CWS','HWS','WST','SOL','VNT','RWP','DRN']},
+// ─── FIRE PIPE SPECIFIC FITTINGS ───
+socketWeld:{name:'Socket Weld Joint (≤50mm)',symbol:'SW',types:['FSM','FSB','FSD','FHM','FHB'],_maxSize:50,_joinMethod:'socket_weld',note:'Socket welded — for pipes ≤50mm DN per IS:15105'},
+buttWeld:{name:'Butt Weld Joint (>50mm)',symbol:'BW',types:['FSM','FSB','FHM','FHB','FST'],_minSize:65,_joinMethod:'butt_weld',note:'Butt welded — for pipes >50mm DN per IS:15105/NFPA 13'},
+victaulicCoupling:{name:'Victaulic/Grooved Coupling',symbol:'VC',types:['FSM','FSB','FHM','FHB','FST'],_joinMethod:'grooved',note:'Grooved mechanical coupling — quick install, no welding'},
+victaulicElbow90:{name:'Victaulic 90° Elbow',symbol:'VL',types:['FSM','FSB','FHM','FHB'],_joinMethod:'grooved',note:'Grooved 90° elbow fitting'},
+victaulicElbow45:{name:'Victaulic 45° Elbow',symbol:'V45',types:['FSM','FSB','FHM','FHB'],_joinMethod:'grooved',note:'Grooved 45° elbow fitting'},
+victaulicTee:{name:'Victaulic Tee',symbol:'VT',types:['FSM','FSB','FHM','FHB'],_joinMethod:'grooved',note:'Grooved tee fitting'},
+victaulicReducer:{name:'Victaulic Reducer',symbol:'VR',types:['FSM','FSB','FHM','FHB'],_joinMethod:'grooved',note:'Grooved concentric/eccentric reducer'},
+flangeJoint:{name:'Flange Joint (Bolted)',symbol:'FJ',types:['FSM','FSB','FHM','FHB','FST'],_joinMethod:'flange',note:'Flanged bolted joint — pumps, valves, equipment connections'},
+threadedJoint:{name:'Threaded Joint (≤50mm)',symbol:'TH',types:['FSM','FSB','FSD','FHM','FHB'],_maxSize:50,_joinMethod:'threaded',note:'Threaded/screwed — for small bore pipes ≤50mm'},
+fireReducerConc:{name:'Concentric Reducer (Fire)',symbol:'CR',types:['FSM','FSB','FHM','FHB'],_joinMethod:'welded',note:'Concentric reducer for fire mains'},
+fireReducerEcc:{name:'Eccentric Reducer (Fire)',symbol:'ER',types:['FSM','FSB','FHM','FHB'],_joinMethod:'welded',note:'Eccentric reducer — maintains pipe soffit/invert'},
+fireCross:{name:'Cross / 4-Way (Fire)',symbol:'FX',types:['FSM','FSB','FHM','FHB'],_joinMethod:'welded',note:'4-way cross for fire sprinkler grid systems'},
+fireFlexDrop:{name:'Flexible Drop (Sprinkler)',symbol:'FD',types:['FSD'],_joinMethod:'flex',note:'Flexible braided drop from branch to sprinkler head'},
+fireRiser:{name:'Riser Clamp/Support',symbol:'RC',types:['FSM','FST','FHM'],_joinMethod:'support',note:'Riser clamp for vertical pipe support'}
 };
 
 // ═══════════════════════════════════════════════════════════════════
@@ -2399,6 +2414,36 @@ pressLoss:0.28,material:'GI Pipe Sch.40',ULlisted:true,maxH:2500,type:'rigid',de
 // Applies uniformly to FSM, FSB, FSD — no distinction
 // ═══════════════════════════════════════════════════════════════════════════════
 
+// NBC 2016 Part-IV Table 5 / IS:15105 / NFPA 13 — Pipe Schedule (Hazard-Specific)
+var FIRE_PIPE_SIZING_BY_HAZARD = {
+  light:{
+    branch:[{minSpk:1,maxSpk:2,dn:25},{minSpk:3,maxSpk:3,dn:32},{minSpk:4,maxSpk:5,dn:40},{minSpk:6,maxSpk:8,dn:50}],
+    main:[{minSpk:1,maxSpk:12,dn:65},{minSpk:13,maxSpk:30,dn:80},{minSpk:31,maxSpk:60,dn:100},{minSpk:61,maxSpk:100,dn:125},{minSpk:101,maxSpk:200,dn:150},{minSpk:201,maxSpk:9999,dn:200}],
+    maxPerBranch:8
+  },
+  ordinary_I:{
+    branch:[{minSpk:1,maxSpk:2,dn:25},{minSpk:3,maxSpk:3,dn:32},{minSpk:4,maxSpk:4,dn:40},{minSpk:5,maxSpk:6,dn:50}],
+    main:[{minSpk:1,maxSpk:10,dn:65},{minSpk:11,maxSpk:27,dn:80},{minSpk:28,maxSpk:55,dn:100},{minSpk:56,maxSpk:90,dn:125},{minSpk:91,maxSpk:160,dn:150},{minSpk:161,maxSpk:9999,dn:200}],
+    maxPerBranch:6
+  },
+  ordinary_II:{
+    branch:[{minSpk:1,maxSpk:2,dn:25},{minSpk:3,maxSpk:3,dn:32},{minSpk:4,maxSpk:4,dn:40},{minSpk:5,maxSpk:6,dn:50}],
+    main:[{minSpk:1,maxSpk:8,dn:65},{minSpk:9,maxSpk:22,dn:80},{minSpk:23,maxSpk:45,dn:100},{minSpk:46,maxSpk:75,dn:125},{minSpk:76,maxSpk:140,dn:150},{minSpk:141,maxSpk:9999,dn:200}],
+    maxPerBranch:6
+  },
+  extra_I:{
+    branch:[{minSpk:1,maxSpk:1,dn:25},{minSpk:2,maxSpk:2,dn:32},{minSpk:3,maxSpk:3,dn:40},{minSpk:4,maxSpk:6,dn:50}],
+    main:[{minSpk:1,maxSpk:8,dn:65},{minSpk:9,maxSpk:18,dn:80},{minSpk:19,maxSpk:35,dn:100},{minSpk:36,maxSpk:60,dn:125},{minSpk:61,maxSpk:120,dn:150},{minSpk:121,maxSpk:9999,dn:200}],
+    maxPerBranch:6
+  },
+  extra_II:{
+    branch:[{minSpk:1,maxSpk:1,dn:25},{minSpk:2,maxSpk:2,dn:32},{minSpk:3,maxSpk:3,dn:40},{minSpk:4,maxSpk:5,dn:50}],
+    main:[{minSpk:1,maxSpk:6,dn:65},{minSpk:7,maxSpk:15,dn:80},{minSpk:16,maxSpk:30,dn:100},{minSpk:31,maxSpk:50,dn:125},{minSpk:51,maxSpk:100,dn:150},{minSpk:101,maxSpk:9999,dn:200}],
+    maxPerBranch:5
+  }
+};
+
+// Generic fallback sizing (used when hazard not specified)
 var FIRE_PIPE_SIZING = [
   {minSpk:1,  maxSpk:2,   dn:25,  desc:'Ø25mm (1")'},
   {minSpk:3,  maxSpk:3,   dn:32,  desc:'Ø32mm (1¼")'},
@@ -2411,9 +2456,20 @@ var FIRE_PIPE_SIZING = [
   {minSpk:151,maxSpk:9999,dn:200, desc:'Ø200mm (8")'}
 ];
 
-// Lookup: sprinkler count → pipe DN
-function firePipeDN(n){
+// Lookup: sprinkler count → pipe DN (hazard-aware)
+function firePipeDN(n,isBranch){
   if(n<=0)return 25;
+  // Use hazard-specific table if available
+  var hz=typeof currentFireHazard!=='undefined'?currentFireHazard:'ordinary_I';
+  var hzTable=FIRE_PIPE_SIZING_BY_HAZARD[hz];
+  if(hzTable){
+    var table=isBranch?hzTable.branch:hzTable.main;
+    for(var i=0;i<table.length;i++){
+      if(n>=table[i].minSpk&&n<=table[i].maxSpk)return table[i].dn;
+    }
+    return table[table.length-1].dn;
+  }
+  // Fallback to generic sizing
   for(var i=0;i<FIRE_PIPE_SIZING.length;i++){
     if(n>=FIRE_PIPE_SIZING[i].minSpk && n<=FIRE_PIPE_SIZING[i].maxSpk) return FIRE_PIPE_SIZING[i].dn;
   }
@@ -2557,16 +2613,10 @@ function _findFireSources(firePipes){
       }
     });
   }
-  // Fallback: if still no source, use leftmost FSM
+  // No fallback — source MUST be explicitly defined by user
+  // Use 🔥⚙ Size Panel → Set Source, or right-click pipe → Mark as Source
   if(sources.length===0){
-    var minX=Infinity,bestFsm=null;
-    firePipes.forEach(function(p){
-      if(p.sys==='FSM'&&!p._isFireDrop){
-        var ax=(p.start.x+p.end.x)/2;
-        if(ax<minX){minX=ax;bestFsm=p;}
-      }
-    });
-    if(bestFsm)sources.push(bestFsm);
+    console.warn('⚠ No fire source defined! User must set source via Size Panel or right-click menu.');
   }
   // Auto-compute source endpoints for any that don't have them
   sources.forEach(function(src){
@@ -2978,7 +3028,8 @@ function _sizeAllFirePipes(spkMap){
         console.warn('  ⚠ '+p.tag+' not in spkMap — defaulting to 0 sprinklers');
       }
     }
-    var newSize=firePipeDN(sc);
+    var isBranch=(p.sys==='FSB'||p.sys==='FSD');
+    var newSize=firePipeDN(sc,isBranch);
     // Drop pipes always 25mm
     if(p._isFireDrop)newSize=25;
     var oldSize=p.size;
@@ -2997,7 +3048,7 @@ function _sizeAllFirePipes(spkMap){
   return {resized:resized,details:details};
 }
 
-// ═══ PLACE REDUCERS AT SIZE TRANSITIONS (offset 40mm from junction) ═══
+// ═══ PLACE REDUCERS AT SIZE TRANSITIONS (offset 300mm BEFORE junction) ═══
 function _placeFireReducers(){
   var count=0;
   // Remove old auto-placed fire reducers
@@ -3005,8 +3056,8 @@ function _placeFireReducers(){
 
   var firePipes=PP.filter(function(p){return PIPE_SYS[p.sys]&&PIPE_SYS[p.sys].isFire&&!p._isFireDrop;});
   var SNAP=35;
-  // Reducer offset: 40mm from junction, placed on the LARGER pipe side
-  var REDUCER_OFFSET_MM=40;
+  // Reducer offset: 300mm from junction, placed on the LARGER pipe side (NOT on the joint)
+  var REDUCER_OFFSET_MM=300;
   var reducerOffsetPx=REDUCER_OFFSET_MM/1000*ppm; // Convert mm → pixels
 
   firePipes.forEach(function(p){
@@ -3027,10 +3078,10 @@ function _placeFireReducers(){
         var exists=PF.some(function(f){return f._fireFitting&&Math.sqrt((f.x-px)**2+(f.y-py)**2)<(reducerOffsetPx+10);});
         if(exists)return;
 
-        // Direction: from junction point BACK into the larger pipe by 40mm
+        // Direction: from junction point BACK into the larger pipe by 300mm
         var otherEp=p[ep==='start'?'end':'start'];
         var ang=Math.atan2(otherEp.y-py,otherEp.x-px);
-        // Offset position: 40mm from junction INTO the larger pipe
+        // Offset position: 300mm BEFORE junction INTO the larger pipe (not on joint/node)
         var rdX=px+Math.cos(ang)*reducerOffsetPx;
         var rdY=py+Math.sin(ang)*reducerOffsetPx;
 
@@ -3046,11 +3097,11 @@ function _placeFireReducers(){
         if(ep==='start'){p._reducerAtStart=true;p._reducerFromS=p.size;p._reducerToS=other.size;}
         else{p._reducerAtEnd=true;p._reducerFromE=p.size;p._reducerToE=other.size;}
         count++;
-        console.log('  🔧 Reducer '+p.size+'→'+other.size+' at '+p.tag+'.'+ep+' (offset '+REDUCER_OFFSET_MM+'mm from junction)');
+        console.log('  🔧 Reducer '+p.size+'→'+other.size+' at '+p.tag+'.'+ep+' (offset '+REDUCER_OFFSET_MM+'mm BEFORE junction)');
       });
     });
   });
-  console.log('🔧 Placed '+count+' reducers (each '+REDUCER_OFFSET_MM+'mm from junction)');
+  console.log('🔧 Placed '+count+' reducers (each '+REDUCER_OFFSET_MM+'mm before junction — NOT on joint/node)');
   return count;
 }
 

@@ -40,22 +40,26 @@ var SOCKET_DB={
 'UPS_6M':{name:'UPS 6M Plate (2×5A+15A SW)',cat:'Office',rating:'5A',watts:2300,voltage:230,pins:'3-pin×2',modules:6,
 plate:'6M',combos:['15A_SW'],sys:'UPS',ctrl:'15A Switch',
 brands:{Legrand:'Myrius 6731',Schneider:'Unica Pure',Havells:'Coral',Anchor:'Roma'},
-plan:{w:24,h:16},sym:'⊠⊠',is:'IS 1293',desc:'Standard UPS workstation plate'},
+plan:{w:24,h:16},sym:'⊠⊠',is:'IS 1293',desc:'Standard UPS workstation plate',
+conn:{voltage:230,poles:1,pf:0.9,loadClass:'IT',sysType:'balanced',apparent:2556}},
 // 8-Module Switch Plate (UPS): 3×5A Socket + 15A Switch
 'UPS_8M':{name:'UPS 8M Plate (3×5A+15A SW)',cat:'Office',rating:'5A',watts:3450,voltage:230,pins:'3-pin×3',modules:8,
 plate:'8M',combos:['15A_SW'],sys:'UPS',ctrl:'15A Switch',
 brands:{Legrand:'Myrius 8M',Schneider:'Unica 8M',Havells:'Coral 8M'},
-plan:{w:30,h:16},sym:'⊠⊠⊠',is:'IS 1293',desc:'Extended UPS workstation plate'},
+plan:{w:30,h:16},sym:'⊠⊠⊠',is:'IS 1293',desc:'Extended UPS workstation plate',
+conn:{voltage:230,poles:1,pf:0.9,loadClass:'IT',sysType:'balanced',apparent:3833}},
 // Raw Power: 1×5A Socket + 5A Switch
 'RAW_5A':{name:'Raw 5A (1×5A+5A SW)',cat:'Office',rating:'5A',watts:1150,voltage:230,pins:'3-pin',modules:3,
 plate:'4M',combos:['5A_SW'],sys:'RAW',ctrl:'5A Switch',
 brands:{Legrand:'Myrius',Schneider:'Unica',Havells:'Coral'},
-plan:{w:16,h:16},sym:'⊠R',is:'IS 1293',desc:'Raw power single socket'},
+plan:{w:16,h:16},sym:'⊠R',is:'IS 1293',desc:'Raw power single socket',
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Power',sysType:'unbalanced',apparent:1353}},
 // Raw Power: 1×15A Socket + 15A Switch
 'RAW_15A':{name:'Raw 15A (1×15A+15A SW)',cat:'Office',rating:'15A',watts:3450,voltage:230,pins:'3-pin',modules:4,
 plate:'4M',combos:['15A_SW'],sys:'RAW',ctrl:'15A Switch',
 brands:{Legrand:'Myrius',Schneider:'Unica',Havells:'Coral'},
-plan:{w:20,h:18},sym:'⊞R',is:'IS 1293',desc:'Raw power 15A for printers/copiers'},
+plan:{w:20,h:18},sym:'⊞R',is:'IS 1293',desc:'Raw power 15A for printers/copiers',
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Power',sysType:'unbalanced',apparent:4059}},
 // USB Type-A Charger
 'USB_A':{name:'USB Type-A Charger (2.1A)',cat:'Office',rating:'5V/2.1A',watts:10,voltage:5,pins:'USB-A',modules:1,
 plate:'1M',combos:[],sys:'UPS',ctrl:'None',
@@ -96,31 +100,38 @@ brands:{Legrand:'Myrius'},plan:{w:16,h:16},sym:'⊠T',is:'IS 1293'},
 'S5A_1':{name:'5A Socket Single',cat:'General',rating:'5A',watts:1150,voltage:230,pins:'3-pin',modules:1,
 plate:'2M',combos:['5A_SW'],sys:'UPS',ctrl:'5A Switch',
 brands:{Legrand:'Myrius 6731 44',Schneider:'Unica Pure',Havells:'Coral',Anchor:'Roma'},
-plan:{w:16,h:16},sym:'⊠',is:'IS 1293'},
+plan:{w:16,h:16},sym:'⊠',is:'IS 1293',desc:'5A single socket point',
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Power',sysType:'balanced',apparent:1353}},
 'S5A_2':{name:'5A Socket Twin',cat:'General',rating:'5A',watts:2300,voltage:230,pins:'3-pin×2',modules:2,
 plate:'4M',combos:['15A_SW'],sys:'RAW',ctrl:'15A Switch',
 brands:{Legrand:'Allzy 681123',Schneider:'Vivace',Havells:'REO'},
-plan:{w:22,h:16},sym:'⊠⊠',is:'IS 1293'},
+plan:{w:22,h:16},sym:'⊠⊠',is:'IS 1293',desc:'5A twin socket point',
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Power',sysType:'balanced',apparent:2706}},
 'S6A':{name:'6A Universal Socket',cat:'General',rating:'6A',watts:1380,voltage:230,pins:'2/3-pin',modules:2,
 plate:'2M',combos:['6A_SW'],sys:'UPS',ctrl:'6A Switch',
 brands:{Legrand:'K4139IN',Schneider:'ZENcelo',Havells:'Pearlz'},
-plan:{w:18,h:16},sym:'⊡',is:'IS 1293'},
+plan:{w:18,h:16},sym:'⊡',is:'IS 1293',desc:'6A universal socket',
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Power',sysType:'balanced',apparent:1624}},
 'S15A':{name:'15A Socket',cat:'General',rating:'15A',watts:3450,voltage:230,pins:'3-pin',modules:2,
 plate:'4M',combos:['15A_SW'],sys:'RAW',ctrl:'15A Switch',
 brands:{Legrand:'Myrius 15A',Schneider:'Unica',Havells:'Coral'},
-plan:{w:20,h:18},sym:'⊞',is:'IS 1293'},
+plan:{w:20,h:18},sym:'⊞',is:'IS 1293',desc:'15A power socket',
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Power',sysType:'unbalanced',apparent:4059}},
 'S16A':{name:'16A Socket',cat:'General',rating:'16A',watts:3680,voltage:230,pins:'3-pin',modules:2,
 plate:'4M',combos:['16A_SW','16A_DP_MCB'],sys:'KIT',ctrl:'16A Switch',
 brands:{Legrand:'Arteor 5735 10',Schneider:'AvatarOn',Havells:'Coral'},
-plan:{w:22,h:18},sym:'⊞',is:'IS 1293'},
+plan:{w:22,h:18},sym:'⊞',is:'IS 1293',desc:'16A power socket',
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Power',sysType:'unbalanced',apparent:4329}},
 'S16A_2':{name:'16A Socket Twin',cat:'General',rating:'16A',watts:7360,voltage:230,pins:'3-pin×2',modules:4,
 plate:'6M',combos:['20A_DP_MCB'],sys:'KIT',ctrl:'20A DP MCB',
 brands:{Legrand:'Arteor',Schneider:'Unica'},
-plan:{w:30,h:18},sym:'⊞⊞',is:'IS 1293'},
+plan:{w:30,h:18},sym:'⊞⊞',is:'IS 1293',desc:'16A twin socket',
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Power',sysType:'unbalanced',apparent:8659}},
 'S25A':{name:'25A Socket',cat:'General',rating:'25A',watts:5750,voltage:230,pins:'3-pin',modules:2,
 plate:'4M',combos:['25A_DP_MCB'],sys:'HVAC',ctrl:'25A DP MCB',
 brands:{Legrand:'Arteor 5736 66',Schneider:'Asfora'},
-plan:{w:24,h:20},sym:'⬚',is:'IS 1293'},
+plan:{w:24,h:20},sym:'⬚',is:'IS 1293',desc:'25A heavy duty socket',
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Motor',sysType:'unbalanced',apparent:6765}},
 // ═══ CATEGORY: KITCHEN — Pantry, Cafeteria, Wet Kitchen ═══
 'KIT_MW':{name:'Microwave (15A)',cat:'Kitchen',rating:'15A',watts:1500,voltage:230,pins:'3-pin',modules:2,
 plate:'4M',combos:['16A_SW'],sys:'KIT',ctrl:'16A Switch',equip:'Microwave',
@@ -667,7 +678,100 @@ plan:{w:22,h:16},sym:'⊞⊠',is:'IS 1293',desc:'Data + power combo'},
   plan:{w:16,h:16},sym:'⊙KNX',is:'KNX EN 50090 / DALI IEC 62386 / EN 15232',
   specs:{detection:'High-sensitivity PIR presence',range:'Ø7m presence / Ø12m motion',angle:'360°',
     bus:'KNX + DALI gateway',lux:'0-2000 Lux',ets:'Full ETS config',scenes:'Up to 8',channels:'2 ch + HVAC + CLC'},
-  desc:'KNX bus-powered presence detector. ETS configurable for advanced scenes + HVAC + constant light. EN 15232 Class A'}
+  desc:'KNX bus-powered presence detector. ETS configurable for advanced scenes + HVAC + constant light. EN 15232 Class A'},
+
+// ═══ CATEGORY: IT EQUIPMENT — Laptop, Desktop, Mobile, Monitor ═══
+'IT_LAPTOP':{name:'Laptop Charging Socket',cat:'IT Equipment',rating:'5A',watts:90,voltage:230,pins:'3-pin',modules:2,
+plate:'2M',combos:['5A_SW'],sys:'UPS',ctrl:'5A Switch',equip:'Laptop',defaultLoad:90,_diversity:0.7,
+conn:{voltage:230,poles:1,pf:0.95,loadClass:'IT',sysType:'balanced',apparent:95},
+brands:{Legrand:'Myrius',Schneider:'Unica'},plan:{w:16,h:16},sym:'\u2328',is:'IS 1293',
+desc:'Laptop charging point (65-90W typical, diversity 0.7)'},
+'IT_DESKTOP':{name:'Desktop Computer Socket',cat:'IT Equipment',rating:'5A',watts:400,voltage:230,pins:'3-pin',modules:2,
+plate:'4M',combos:['5A_SW'],sys:'UPS',ctrl:'5A Switch',equip:'Desktop PC',defaultLoad:400,_diversity:0.8,
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'IT',sysType:'balanced',apparent:471},
+brands:{Legrand:'Myrius',Schneider:'Unica'},plan:{w:18,h:16},sym:'\uD83D\uDDA5',is:'IS 1293',
+desc:'Desktop computer point (300-400W typical, diversity 0.8)'},
+'IT_MONITOR':{name:'Monitor Socket',cat:'IT Equipment',rating:'5A',watts:50,voltage:230,pins:'3-pin',modules:1,
+plate:'2M',combos:['5A_SW'],sys:'UPS',ctrl:'5A Switch',equip:'Monitor',defaultLoad:50,_diversity:0.8,
+conn:{voltage:230,poles:1,pf:0.9,loadClass:'IT',sysType:'balanced',apparent:56},
+brands:{Legrand:'Myrius',Schneider:'Unica'},plan:{w:14,h:14},sym:'MN',is:'IS 1293',
+desc:'LED monitor (30-60W typical, diversity 0.8)'},
+'IT_MOBILE':{name:'Mobile Charging Socket',cat:'IT Equipment',rating:'5A',watts:25,voltage:230,pins:'3-pin',modules:1,
+plate:'1M',combos:[],sys:'RAW',ctrl:'None',equip:'Mobile Phone',defaultLoad:25,_diversity:0.5,
+conn:{voltage:230,poles:1,pf:0.95,loadClass:'IT',sysType:'balanced',apparent:26},
+brands:{Legrand:'Arteor USB-C',Schneider:'Unica USB'},plan:{w:12,h:12},sym:'MB',is:'IEC 62680',
+desc:'Mobile charging point (15-25W typical, diversity 0.5)'},
+
+// ═══ CATEGORY: CLEANING EQUIPMENT ═══
+'CLN_VACUUM':{name:'Vacuum Cleaner Socket',cat:'Cleaning',rating:'15A',watts:1200,voltage:230,pins:'3-pin',modules:2,
+plate:'4M',combos:['15A_SW'],sys:'UTL',ctrl:'15A Switch',equip:'Vacuum Cleaner',defaultLoad:1200,_diversity:0.3,
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Utility',sysType:'balanced',apparent:1412},
+brands:{Legrand:'Myrius IP44',Schneider:'Mureva'},plan:{w:20,h:18},sym:'VC',is:'IS 1293',
+desc:'Vacuum cleaner (1000-1400W, diversity 0.3)'},
+'CLN_SCRUB':{name:'Floor Scrubber Socket',cat:'Cleaning',rating:'16A',watts:1800,voltage:230,pins:'3-pin',modules:2,
+plate:'4M',combos:['16A_SW'],sys:'UTL',ctrl:'16A Switch',equip:'Floor Scrubber',defaultLoad:1800,_diversity:0.3,
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Utility',sysType:'balanced',apparent:2118},
+brands:{Legrand:'P17 IP44'},plan:{w:22,h:18},sym:'FS',is:'IS 1293',
+desc:'Floor scrubber/polisher (1500-1800W, diversity 0.3)'},
+'CLN_PRESS':{name:'Pressure Washer Socket',cat:'Cleaning',rating:'15A',watts:1500,voltage:230,pins:'3-pin',modules:2,
+plate:'4M',combos:['15A_SW'],sys:'UTL',ctrl:'15A Switch',equip:'Pressure Washer',defaultLoad:1500,_diversity:0.2,
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Utility',sysType:'balanced',apparent:1765},
+brands:{Legrand:'P17 IP44'},plan:{w:22,h:18},sym:'PW',is:'IS 1293',
+desc:'Pressure washer (1200-1500W, diversity 0.2)'},
+
+// ═══ CATEGORY: UTILITIES — Water Dispenser, Coffee, Vending, Microwave ═══
+'UTL_WDISP':{name:'Water Dispenser Socket',cat:'Utilities',rating:'15A',watts:500,voltage:230,pins:'3-pin',modules:2,
+plate:'4M',combos:['15A_SW'],sys:'UTL',ctrl:'15A Switch',equip:'Water Dispenser',defaultLoad:500,_diversity:0.6,
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Utility',sysType:'balanced',apparent:588},
+brands:{Legrand:'Myrius'},plan:{w:20,h:18},sym:'WD',is:'IS 1293',
+desc:'Hot/cold water dispenser (400-600W, diversity 0.6)'},
+'UTL_COFFEE':{name:'Coffee Machine Socket',cat:'Utilities',rating:'15A',watts:1200,voltage:230,pins:'3-pin',modules:2,
+plate:'4M',combos:['16A_SW'],sys:'UTL',ctrl:'16A Switch',equip:'Coffee Machine',defaultLoad:1200,_diversity:0.6,
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Utility',sysType:'balanced',apparent:1412},
+brands:{Legrand:'Arteor'},plan:{w:22,h:18},sym:'CF',is:'IS 1293',
+desc:'Coffee machine (800-1500W, diversity 0.6)'},
+'UTL_VEND':{name:'Vending Machine Socket',cat:'Utilities',rating:'15A',watts:400,voltage:230,pins:'3-pin',modules:2,
+plate:'4M',combos:['15A_SW'],sys:'UTL',ctrl:'15A Switch',equip:'Vending Machine',defaultLoad:400,_diversity:0.7,
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Utility',sysType:'balanced',apparent:471},
+brands:{Legrand:'Myrius'},plan:{w:20,h:18},sym:'VN',is:'IS 1293',
+desc:'Snack/beverage vending machine (300-500W, diversity 0.7)'},
+'UTL_MICROWAVE':{name:'Microwave Socket',cat:'Utilities',rating:'15A',watts:1200,voltage:230,pins:'3-pin',modules:2,
+plate:'4M',combos:['16A_SW'],sys:'UTL',ctrl:'16A Switch',equip:'Microwave',defaultLoad:1200,_diversity:0.5,
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Utility',sysType:'balanced',apparent:1412},
+brands:{Legrand:'Myrius'},plan:{w:22,h:18},sym:'MW',is:'IS 1293',
+desc:'Microwave oven (800-1200W, diversity 0.5)'},
+
+// ═══ CATEGORY: OFFICE EQUIPMENT — Printer, Copier, Shredder, Projector, Scanner, TV ═══
+'EQ_PRINTER':{name:'Printer Socket',cat:'Office Equipment',rating:'5A',watts:500,voltage:230,pins:'3-pin',modules:2,
+plate:'4M',combos:['5A_SW'],sys:'UPS',ctrl:'5A Switch',equip:'Printer',defaultLoad:500,_diversity:0.5,
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'IT',sysType:'balanced',apparent:588},
+brands:{Legrand:'Myrius'},plan:{w:18,h:16},sym:'PR',is:'IS 1293',
+desc:'Laser/inkjet printer (300-600W, diversity 0.5)'},
+'EQ_COPIER':{name:'Copier/MFP Socket',cat:'Office Equipment',rating:'15A',watts:1500,voltage:230,pins:'3-pin',modules:2,
+plate:'4M',combos:['16A_SW'],sys:'RAW',ctrl:'16A Switch',equip:'Copier/MFP',defaultLoad:1500,_diversity:0.5,
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'IT',sysType:'balanced',apparent:1765},
+brands:{Legrand:'Arteor'},plan:{w:22,h:18},sym:'CP',is:'IS 1293',
+desc:'Multifunction copier (1000-1800W, diversity 0.5)'},
+'EQ_SHRED':{name:'Shredder Socket',cat:'Office Equipment',rating:'5A',watts:400,voltage:230,pins:'3-pin',modules:2,
+plate:'4M',combos:['5A_SW'],sys:'RAW',ctrl:'5A Switch',equip:'Shredder',defaultLoad:400,_diversity:0.3,
+conn:{voltage:230,poles:1,pf:0.85,loadClass:'Office',sysType:'balanced',apparent:471},
+brands:{Legrand:'Myrius'},plan:{w:18,h:16},sym:'SH',is:'IS 1293',
+desc:'Paper shredder (300-500W, diversity 0.3)'},
+'EQ_PROJ':{name:'Projector Socket',cat:'Office Equipment',rating:'5A',watts:350,voltage:230,pins:'3-pin',modules:2,
+plate:'2M',combos:['5A_SW'],sys:'UPS',ctrl:'5A Switch',equip:'Projector',defaultLoad:350,_diversity:0.4,mount:'ceiling',height_mm:2700,
+conn:{voltage:230,poles:1,pf:0.9,loadClass:'AV',sysType:'balanced',apparent:389},
+brands:{Legrand:'Myrius'},plan:{w:16,h:16},sym:'PJ',is:'IS 1293',
+desc:'LCD/DLP projector (250-400W, diversity 0.4)'},
+'EQ_SCANNER':{name:'Scanner Socket',cat:'Office Equipment',rating:'5A',watts:50,voltage:230,pins:'3-pin',modules:1,
+plate:'2M',combos:['5A_SW'],sys:'UPS',ctrl:'5A Switch',equip:'Scanner',defaultLoad:50,_diversity:0.3,
+conn:{voltage:230,poles:1,pf:0.9,loadClass:'IT',sysType:'balanced',apparent:56},
+brands:{Legrand:'Myrius'},plan:{w:14,h:14},sym:'SC',is:'IS 1293',
+desc:'Flatbed scanner (30-60W, diversity 0.3)'},
+'EQ_TV':{name:'TV/Display Socket',cat:'Office Equipment',rating:'5A',watts:150,voltage:230,pins:'3-pin',modules:2,
+plate:'2M',combos:['5A_SW'],sys:'RAW',ctrl:'5A Switch',equip:'TV/Display',defaultLoad:150,_diversity:0.8,mount:'wall',height_mm:1200,
+conn:{voltage:230,poles:1,pf:0.9,loadClass:'AV',sysType:'balanced',apparent:167},
+brands:{Legrand:'Myrius'},plan:{w:16,h:16},sym:'TV',is:'IS 1293',
+desc:'LED TV/Display (80-200W, diversity 0.8)'}
 };
 
 // ─── SWITCH DATABASE ───
@@ -1642,12 +1746,15 @@ h+='<div style="font-size:0.6rem;opacity:0.85;">UPS/RAW/LTG circuits isolated | 
 h+='<div><button onclick="autoLoopCircuits();showCircuitManager();" style="padding:4px 10px;background:#4CAF50;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.65rem;font-weight:700;margin-right:4px">\uD83D\uDD04 Re-Loop</button>';
 h+='<button onclick="document.getElementById(\'cktMgrPop\').remove();showCircuitReassignManager();" style="padding:4px 10px;background:#0D47A1;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.65rem;font-weight:700;margin-right:4px">\u{1F500} Reassign DB\u2194DB</button>';
 h+='<button onclick="applyDiversityAuto()" style="padding:4px 10px;background:#FF9800;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.65rem;font-weight:700;margin-right:4px">\uD83C\uDFB2 Auto Diversity</button>';
+h+='<button onclick="exportCircuitSchedulePDF()" style="padding:4px 10px;background:#B71C1C;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.65rem;font-weight:700;margin-right:4px">\uD83D\uDCC4 PDF</button>';
+h+='<button onclick="exportCircuitScheduleXLSX()" style="padding:4px 10px;background:#1B5E20;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.65rem;font-weight:700;margin-right:4px">\uD83D\uDCCA Excel</button>';
 h+='<button onclick="document.getElementById(\'cktMgrPop\').remove()" style="background:none;border:2px solid rgba(255,255,255,0.5);color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:1rem;">\u2715</button></div></div>';
 h+='<div style="padding:12px;overflow-y:auto;max-height:calc(92vh - 60px);">';
 
-// Summary
+// Summary + Primary/Secondary classification
 var totalW=0,totalDiv=0;
 var dbGroups={};
+var _totalDBPrimary=0,_totalSWPrimary=0,_totalSecondary=0;
 EL_CIRCUITS.forEach(function(c){
 totalW+=c.totalWatts;
 totalDiv+=c.totalWatts*(c._diversity||1.0);
@@ -1655,12 +1762,33 @@ if(!dbGroups[c.dbTag])dbGroups[c.dbTag]={sys:c.sys,watts:0,divWatts:0,ckts:[]};
 dbGroups[c.dbTag].watts+=c.totalWatts;
 dbGroups[c.dbTag].divWatts+=c.totalWatts*(c._diversity||1.0);
 dbGroups[c.dbTag].ckts.push(c);
+// Classify: first socket = Primary, rest = Secondary
+var isLightCkt=false;
+if(c.sockets&&c.sockets.length>0){
+  var firstSkId=c.sockets[0];
+  var firstSk=EL_SOCKETS.find(function(s){return s.id===firstSkId||s.id===parseInt(firstSkId);});
+  if(firstSk&&LIGHT_DB[firstSk.skType])isLightCkt=true;
+}
+c._isLightCkt=isLightCkt;
+c._dbPrimary=isLightCkt?0:1;
+c._swPrimary=isLightCkt?1:0;
+c._secondary=Math.max(0,(c.sockets?c.sockets.length:0)-1);
+_totalDBPrimary+=c._dbPrimary;
+_totalSWPrimary+=c._swPrimary;
+_totalSecondary+=c._secondary;
 });
 h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">';
 h+='<div style="background:#E8EAF6;border-left:3px solid #1A237E;border-radius:4px;padding:6px 10px;"><div style="font-size:0.55rem;color:#666;">Total Circuits</div><div style="font-weight:700;color:#1A237E;">'+EL_CIRCUITS.length+'</div></div>';
 h+='<div style="background:#E8EAF6;border-left:3px solid #1A237E;border-radius:4px;padding:6px 10px;"><div style="font-size:0.55rem;color:#666;">Connected Load</div><div style="font-weight:700;color:#1A237E;">'+(totalW/1000).toFixed(1)+' kW</div></div>';
 h+='<div style="background:#FFF3E0;border-left:3px solid #FF9800;border-radius:4px;padding:6px 10px;"><div style="font-size:0.55rem;color:#666;">After Diversity</div><div style="font-weight:700;color:#FF9800;">'+(totalDiv/1000).toFixed(1)+' kW</div></div>';
 h+='<div style="background:#E8F5E9;border-left:3px solid #4CAF50;border-radius:4px;padding:6px 10px;"><div style="font-size:0.55rem;color:#666;">DBs</div><div style="font-weight:700;color:#4CAF50;">'+Object.keys(dbGroups).length+'</div></div>';
+h+='</div>';
+// Primary/Secondary summary cards
+h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">';
+h+='<div style="background:#E3F2FD;border-left:3px solid #0D47A1;border-radius:4px;padding:6px 10px;"><div style="font-size:0.55rem;color:#666;">DB-Controlled Primary</div><div style="font-weight:700;color:#0D47A1;">'+_totalDBPrimary+' pts</div><div style="font-size:0.48rem;color:#999">Direct from DB (power)</div></div>';
+h+='<div style="background:#FFF3E0;border-left:3px solid #E65100;border-radius:4px;padding:6px 10px;"><div style="font-size:0.55rem;color:#666;">Switch-Controlled Primary</div><div style="font-weight:700;color:#E65100;">'+_totalSWPrimary+' pts</div><div style="font-size:0.48rem;color:#999">Switch \u2192 first fixture (lighting)</div></div>';
+h+='<div style="background:#F3E5F5;border-left:3px solid #6A1B9A;border-radius:4px;padding:6px 10px;"><div style="font-size:0.55rem;color:#666;">Secondary Points</div><div style="font-weight:700;color:#6A1B9A;">'+_totalSecondary+' pts</div><div style="font-size:0.48rem;color:#999">Daisy-chain (socket\u2192socket)</div></div>';
+h+='<div style="background:#ECEFF1;border-left:3px solid #455A64;border-radius:4px;padding:6px 10px;"><div style="font-size:0.55rem;color:#666;">Total Points</div><div style="font-weight:700;color:#455A64;">'+(_totalDBPrimary+_totalSWPrimary+_totalSecondary)+' pts</div></div>';
 h+='</div>';
 
 // Circuit table per DB
@@ -1671,7 +1799,10 @@ h+='<div style="margin-top:8px;font-weight:700;font-size:0.8rem;color:'+sysInfo.
 h+='<table style="width:100%;border-collapse:collapse;font-size:0.63rem;margin-top:4px;">';
 h+='<thead><tr style="background:'+sysInfo.col+';color:#fff;">';
 h+='<th style="padding:4px;border:1px solid #666;">Circuit</th><th style="padding:4px;border:1px solid #666;">Phase</th>';
-h+='<th style="padding:4px;border:1px solid #666;">Points</th><th style="padding:4px;border:1px solid #666;">Load (W)</th>';
+h+='<th style="padding:4px;border:1px solid #666;" title="DB-Controlled Primary">Pri(DB)</th>';
+h+='<th style="padding:4px;border:1px solid #666;" title="Switch-Controlled Primary">Pri(SW)</th>';
+h+='<th style="padding:4px;border:1px solid #666;" title="Secondary (daisy-chain)">Sec</th>';
+h+='<th style="padding:4px;border:1px solid #666;">Total</th><th style="padding:4px;border:1px solid #666;">Load (W)</th>';
 h+='<th style="padding:4px;border:1px solid #666;">Wire</th><th style="padding:4px;border:1px solid #666;">MCB</th>';
 h+='<th style="padding:4px;border:1px solid #666;">Diversity</th><th style="padding:4px;border:1px solid #666;">After Div (W)</th>';
 h+='<th style="padding:4px;border:1px solid #666;">Move to DB</th>';
@@ -1680,9 +1811,13 @@ grp.ckts.forEach(function(c,i){
 var rule=CIRCUIT_RULES[c.wire==='FR_1.5'?'lighting':'ups_5A']||{};
 var bg=i%2===0?'#f9f9f9':'#fff';
 var div=c._diversity||1.0;
+var priDB=c._dbPrimary||0,priSW=c._swPrimary||0,sec=c._secondary||0;
 h+='<tr style="background:'+bg+';">';
 h+='<td style="padding:3px 4px;border:1px solid #ddd;font-weight:600;">'+c.loopTag+'</td>';
 h+='<td style="padding:3px 4px;border:1px solid #ddd;text-align:center;">'+c.phase+'</td>';
+h+='<td style="padding:3px 4px;border:1px solid #ddd;text-align:center;color:#0D47A1;font-weight:700;">'+priDB+'</td>';
+h+='<td style="padding:3px 4px;border:1px solid #ddd;text-align:center;color:#E65100;font-weight:700;">'+priSW+'</td>';
+h+='<td style="padding:3px 4px;border:1px solid #ddd;text-align:center;color:#6A1B9A;font-weight:700;">'+sec+'</td>';
 h+='<td style="padding:3px 4px;border:1px solid #ddd;text-align:center;">'+c.sockets.length+'</td>';
 h+='<td style="padding:3px 4px;border:1px solid #ddd;text-align:center;font-weight:700;">'+c.totalWatts+'</td>';
 h+='<td style="padding:3px 4px;border:1px solid #ddd;">'+((CABLE_DB[c.wire]||{}).name||c.wire)+'</td>';
@@ -1697,6 +1832,84 @@ h+='</tbody></table>';
 });
 h+='</div>';
 m.innerHTML=h;document.body.appendChild(m);
+}
+
+// ═══ CIRCUIT SCHEDULE EXPORT — PDF (jsPDF + autoTable) ═══
+function exportCircuitSchedulePDF(){
+if(typeof jspdf==='undefined'&&typeof window.jspdf==='undefined'){alert('jsPDF not loaded');return;}
+var jsPDF2=(window.jspdf||jspdf).jsPDF;var doc=new jsPDF2('landscape');
+var pName=typeof PROJECT_NAME!=='undefined'?PROJECT_NAME:(typeof _projName!=='undefined'?_projName:'');
+var rev=typeof _boqRevision!=='undefined'?_boqRevision:'R0';
+// Header
+doc.setFontSize(12);doc.setTextColor(13,71,161);doc.text('MAARS TECH ENGINEERS',14,10);
+doc.setFontSize(8);doc.setTextColor(80,80,80);doc.text(new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),283,10,{align:'right'});
+doc.setFontSize(11);doc.setTextColor(0,0,0);doc.text('Circuit Schedule'+(pName?' — '+pName:''),14,17);
+doc.setFontSize(7);doc.setTextColor(120,120,120);doc.text('Rev: '+rev,14,22);
+// Build data grouped by DB
+var dbGrp={};
+EL_CIRCUITS.forEach(function(c){
+  if(!dbGrp[c.dbTag])dbGrp[c.dbTag]={sys:c.sys,ckts:[]};
+  dbGrp[c.dbTag].ckts.push(c);
+});
+var body=[];var grandW=0,grandDiv=0;
+var dbKeys=Object.keys(dbGrp);
+dbKeys.forEach(function(dbTag,di){
+  var grp=dbGrp[dbTag];var sysInfo=ELEC_SYS[grp.sys]||{name:grp.sys};
+  var dbW=0,dbDiv=0;
+  grp.ckts.forEach(function(c){
+    var div=c._diversity||1.0;
+    body.push([dbTag,c.loopTag||'',c.phase||'',sysInfo.name||c.sys||'',c.sockets?c.sockets.length:0,c.totalWatts||0,(MCB_DB[c.mcb]||{}).name||c.mcb||'',(CABLE_DB[c.wire]||{}).name||c.wire||'',c.conduit||'',div.toFixed(2),Math.round((c.totalWatts||0)*div)]);
+    dbW+=c.totalWatts||0;dbDiv+=(c.totalWatts||0)*div;
+  });
+  // Subtotal row
+  body.push([{content:dbTag+' Subtotal ('+grp.ckts.length+' ckts)',colSpan:5,styles:{fontStyle:'bold',fillColor:[232,234,246]}},'',{content:dbW,styles:{fontStyle:'bold',fillColor:[232,234,246]}},'','','',{content:Math.round(dbDiv),styles:{fontStyle:'bold',fillColor:[232,234,246]}}]);
+  grandW+=dbW;grandDiv+=dbDiv;
+});
+// Grand total
+body.push([{content:'GRAND TOTAL ('+EL_CIRCUITS.length+' circuits)',colSpan:5,styles:{fontStyle:'bold',fillColor:[200,230,201]}},'',{content:grandW,styles:{fontStyle:'bold',fillColor:[200,230,201]}},'','','',{content:Math.round(grandDiv),styles:{fontStyle:'bold',fillColor:[200,230,201]}}]);
+doc.autoTable({startY:24,head:[['DB','Circuit','Ph','System','Pts','Load (W)','MCB','Wire','Conduit','Diversity','After Div (W)']],body:body,theme:'striped',headStyles:{fillColor:[13,71,161],fontSize:5.5},styles:{fontSize:5,cellPadding:1.5},columnStyles:{0:{cellWidth:20},4:{halign:'center'},5:{halign:'right'},10:{halign:'right'}}});
+// Footer on all pages
+var pgCnt=doc.internal.getNumberOfPages();for(var pg=1;pg<=pgCnt;pg++){doc.setPage(pg);doc.setFontSize(6);doc.setTextColor(120,120,120);doc.text('Developed by MAARS TECH ENGINEERS | MEP Design Studio V9.22 | '+new Date().toLocaleDateString('en-IN'),148,doc.internal.pageSize.getHeight()-5,{align:'center'});doc.text('Page '+pg+'/'+pgCnt,283,doc.internal.pageSize.getHeight()-5,{align:'right'});}
+doc.save('Circuit_Schedule_'+new Date().toISOString().slice(0,10)+'.pdf');
+}
+
+// ═══ CIRCUIT SCHEDULE EXPORT — Excel (SheetJS) ═══
+function exportCircuitScheduleXLSX(){
+if(typeof XLSX==='undefined'){alert('SheetJS (XLSX) not loaded');return;}
+var pName=typeof PROJECT_NAME!=='undefined'?PROJECT_NAME:(typeof _projName!=='undefined'?_projName:'');
+var rev=typeof _boqRevision!=='undefined'?_boqRevision:'R0';
+var rows=[];
+rows.push(['MAARS TECH ENGINEERS']);
+rows.push(['Circuit Schedule'+(pName?' — '+pName:'')]);
+rows.push(['Rev: '+rev,'','Date: '+new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric'})]);
+rows.push([]);
+rows.push(['DB','Circuit','Phase','System','Points','Load (W)','MCB','Wire','Conduit','Diversity','After Div (W)']);
+var dbGrp={};
+EL_CIRCUITS.forEach(function(c){
+  if(!dbGrp[c.dbTag])dbGrp[c.dbTag]={sys:c.sys,ckts:[]};
+  dbGrp[c.dbTag].ckts.push(c);
+});
+var grandW=0,grandDiv=0;
+Object.keys(dbGrp).forEach(function(dbTag){
+  var grp=dbGrp[dbTag];var sysInfo=ELEC_SYS[grp.sys]||{name:grp.sys};
+  var dbW=0,dbDiv=0;
+  grp.ckts.forEach(function(c){
+    var div=c._diversity||1.0;
+    rows.push([dbTag,c.loopTag||'',c.phase||'',sysInfo.name||c.sys||'',c.sockets?c.sockets.length:0,c.totalWatts||0,(MCB_DB[c.mcb]||{}).name||c.mcb||'',(CABLE_DB[c.wire]||{}).name||c.wire||'',c.conduit||'',div,Math.round((c.totalWatts||0)*div)]);
+    dbW+=c.totalWatts||0;dbDiv+=(c.totalWatts||0)*div;
+  });
+  rows.push([dbTag+' Subtotal','','','',grp.ckts.length,dbW,'','','','',Math.round(dbDiv)]);
+  grandW+=dbW;grandDiv+=dbDiv;
+});
+rows.push([]);
+rows.push(['GRAND TOTAL','','','',EL_CIRCUITS.length,grandW,'','','','',Math.round(grandDiv)]);
+rows.push([]);
+rows.push(['Developed by MAARS TECH ENGINEERS | MEP Design Studio V9.22']);
+var ws=XLSX.utils.aoa_to_sheet(rows);
+ws['!cols']=[{wch:14},{wch:18},{wch:6},{wch:14},{wch:6},{wch:10},{wch:10},{wch:16},{wch:12},{wch:8},{wch:12}];
+var wb=XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb,ws,'Circuit Schedule');
+XLSX.writeFile(wb,'Circuit_Schedule_'+new Date().toISOString().slice(0,10)+'.xlsx');
 }
 
 // Update diversity for a circuit
@@ -2506,6 +2719,8 @@ if(c.sys==='LTG')c._diversity=divFacs.lighting||0.9;
 else if(c.sys==='UPS')c._diversity=divFacs.ups||0.8;
 else if(c.sys==='RAW')c._diversity=divFacs.power||0.7;
 else if(c.sys==='HVAC')c._diversity=divFacs.hvac||0.8;
+else if(c.sys==='UTL')c._diversity=divFacs.power||0.6;
+else if(c.sys==='KIT')c._diversity=divFacs.power||0.6;
 else c._diversity=divFacs.power||0.7;
 });
 draw();
@@ -3535,6 +3750,8 @@ if(category==='Floor Box')return SOCKET_DB[k].cat==='Floor Box'||SOCKET_DB[k].ca
 if(category==='Ceiling Fan')return SOCKET_DB[k].cat==='Ceiling Fan'||SOCKET_DB[k].cat==='Exhaust Fan';
 if(category==='General')return SOCKET_DB[k].cat==='General'||SOCKET_DB[k].cat==='Industrial';
 if(category==='Outdoor')return SOCKET_DB[k].cat==='Outdoor'||SOCKET_DB[k].cat==='ODU';
+if(category==='Office')return SOCKET_DB[k].cat==='Office'||SOCKET_DB[k].cat==='IT Equipment'||SOCKET_DB[k].cat==='Office Equipment';
+if(category==='Utility')return SOCKET_DB[k].cat==='Utility'||SOCKET_DB[k].cat==='Cleaning'||SOCKET_DB[k].cat==='Utilities';
 return SOCKET_DB[k].cat===category;
 });
 if(entries.length===0){
@@ -3690,7 +3907,8 @@ h+='<button onclick="this.parentElement.parentElement.remove()" style="backgroun
 h+='<div style="padding:10px">';
 // Group by type
 var groups={SPN:[],TPN:[],ETPN:[]};
-Object.keys(DB_DB).forEach(function(k){var db=DB_DB[k];if(groups[db.type])groups[db.type].push(k);});
+var _ALLOWED_DBS={SPN:['SPN_4','SPN_6','SPN_8','SPN_12'],TPN:['TPN_4','TPN_6','TPN_8','TPN_12','TPN_16'],ETPN:['ETPN_4','ETPN_6','ETPN_8','ETPN_12','ETPN_16']};
+Object.keys(DB_DB).forEach(function(k){var db=DB_DB[k];if(groups[db.type]&&_ALLOWED_DBS[db.type]&&_ALLOWED_DBS[db.type].indexOf(k)>=0)groups[db.type].push(k);});
 ['SPN','TPN','ETPN'].forEach(function(tp){
 var tpCol=tp==='SPN'?'#1565C0':tp==='TPN'?'#1A237E':'#311B92';
 h+='<div style="font-weight:700;font-size:0.75rem;color:'+tpCol+';margin:8px 0 4px;border-bottom:1px solid '+tpCol+'44;padding-bottom:3px">'+tp+' ('+(tp==='SPN'?'Single Phase':'Three Phase')+')</div>';
@@ -4398,7 +4616,7 @@ if(dbInfo&&(dbInfo.type==='TPN'||dbInfo.type==='ETPN')){
 var ways=dbInfo?.ways||4;
 var rowTop=-hh+frm+incH+8/zm;
 var rowH=(hh*2-frm*2-incH-10/zm);
-var mcbRows=Math.min(ways,8);
+var mcbRows=Math.min(ways,16);
 var mcbRH=Math.min(rowH/mcbRows,3/zm);
 cx.strokeStyle='#444';cx.lineWidth=0.4/zm;
 for(var mi=0;mi<mcbRows;mi++){
@@ -4407,6 +4625,8 @@ for(var mi=0;mi<mcbRows;mi++){
   // MCB trip symbol (small line inside each)
   cx.beginPath();cx.moveTo(-hw+frm*2+1/zm,my+mcbRH/2);cx.lineTo(-hw+frm*2+(hw*2-frm*4)*0.3,my+mcbRH/2);cx.stroke();
 }
+// Legrand series label
+if(lgd&&lgd.series){cx.font=(2.5/zm)+'px JetBrains Mono';cx.fillStyle='#888';cx.textAlign='center';cx.textBaseline='bottom';cx.fillText(lgd.series,0,hh-frm);}
 // ── Selection highlight ──
 if(window._selDB===db){cx.strokeStyle='#E91E63';cx.lineWidth=2.5/zm;cx.setLineDash([4/zm,2/zm]);
 cx.strokeRect(-hw-3/zm,-hh-3/zm,hw*2+6/zm,hh*2+6/zm);cx.setLineDash([]);}
@@ -4751,13 +4971,22 @@ cx.beginPath();cx.moveTo(dx,hh-1.5/zm);cx.lineTo(dx,hh+0.5/zm);cx.stroke();}}
 // System color line at top
 cx.fillStyle=cadCol;cx.fillRect(-hw,-hh,pw,1/zm);
 }
-// Tag label — REMOVED: Use annotations instead (clean drawing)
+// ── TAG ID — small text below socket ──
+if(sk.tag){
+  if(sk._angle){cx.rotate(-sk._angle);}
+  var _tagFs=Math.max(2.5,3.5/zm);
+  cx.font='bold '+_tagFs+'px "JetBrains Mono"';
+  cx.textAlign='center';cx.textBaseline='top';
+  cx.fillStyle='rgba(0,0,0,0.55)';
+  cx.fillText(sk.tag,0,Math.max(hw,hh)+1/zm);
+  if(sk._angle){cx.rotate(sk._angle);}
+}
 // ── TINY UNIQUE SOCKET NUMBER — small text below socket ──
 if(sk._uNum){
   var _unFs=Math.max(2.5,3.2/zm);
   cx.font='bold '+_unFs+'px JetBrains Mono';cx.textAlign='center';cx.textBaseline='top';
   cx.fillStyle='rgba(0,0,0,0.55)';
-  cx.fillText(sk._uNum,0,Math.max(hw,hh)+1.5/zm);
+  cx.fillText(sk._uNum,0,Math.max(hw,hh)+1/zm+(sk.tag?(_tagFs+1/zm):0));
 }
 // All socket text (tag, watts, circuit, system badge, elevation) disabled
 // Special realistic overlays for specific categories
@@ -5011,29 +5240,55 @@ if(pts.length===1){
     var _hr1dx=_hr1Db.x-pts[0].x,_hr1dy=_hr1Db.y-pts[0].y;
     var _hr1Dist=Math.sqrt(_hr1dx*_hr1dx+_hr1dy*_hr1dy);
     if(_hr1Dist>5){
-      var _hr1Mx=(pts[0].x+_hr1Db.x)/2,_hr1My=(pts[0].y+_hr1Db.y)/2;
-      var _hr1ArcH=Math.max(_hr1Dist*0.3,10/zm);if(_hr1ArcH>40/zm)_hr1ArcH=40/zm;
-      var _hr1Cpx=_hr1Mx,_hr1Cpy=_hr1My-_hr1ArcH;
       cx.save();
       cx.strokeStyle=_phC;cx.lineWidth=2/zm;cx.setLineDash([4/zm,3/zm]);cx.globalAlpha=0.85;
-      cx.beginPath();cx.moveTo(pts[0].x,pts[0].y);cx.quadraticCurveTo(_hr1Cpx,_hr1Cpy,_hr1Db.x,_hr1Db.y);cx.stroke();
+      // Max home run stub length: 1.2m
+      var _hrMaxPx=1.2*ppm; // 1200mm in pixels
+      var _hrUx=_hr1dx/_hr1Dist,_hrUy=_hr1dy/_hr1Dist;
+      if(ckt._homeRunWaypoints&&ckt._homeRunWaypoints.length>0){
+        // Waypoint polyline: socket → waypoints (clipped to 1.2m total)
+        var _hrRemain=_hrMaxPx;var _hrPrev={x:pts[0].x,y:pts[0].y};
+        cx.beginPath();cx.moveTo(pts[0].x,pts[0].y);
+        var _hrAllPts=[];ckt._homeRunWaypoints.forEach(function(w){_hrAllPts.push({x:w.x,y:w.y});});
+        _hrAllPts.push({x:_hr1Db.x,y:_hr1Db.y});
+        for(var _wi=0;_wi<_hrAllPts.length&&_hrRemain>0;_wi++){
+          var _wdx=_hrAllPts[_wi].x-_hrPrev.x,_wdy=_hrAllPts[_wi].y-_hrPrev.y;
+          var _wdist=Math.sqrt(_wdx*_wdx+_wdy*_wdy);
+          if(_wdist<=_hrRemain){cx.lineTo(_hrAllPts[_wi].x,_hrAllPts[_wi].y);_hrRemain-=_wdist;_hrPrev=_hrAllPts[_wi];}
+          else{var _wt=_hrRemain/_wdist;cx.lineTo(_hrPrev.x+_wdx*_wt,_hrPrev.y+_wdy*_wt);_hrRemain=0;}
+        }
+        cx.stroke();
+      }else{
+        // Straight stub toward DB, max 1.2m
+        var _hrLen=Math.min(_hr1Dist,_hrMaxPx);
+        var _hrEndX=pts[0].x+_hrUx*_hrLen,_hrEndY=pts[0].y+_hrUy*_hrLen;
+        cx.beginPath();cx.moveTo(pts[0].x,pts[0].y);cx.lineTo(_hrEndX,_hrEndY);cx.stroke();
+      }
       cx.setLineDash([]);
-      // Diamond at DB end
+      // Arrowhead at end of stub pointing toward DB
+      var _hrALen=Math.min(_hr1Dist,_hrMaxPx);
+      var _hrAX=pts[0].x+_hrUx*_hrALen,_hrAY=pts[0].y+_hrUy*_hrALen;
       cx.fillStyle=_phC;cx.globalAlpha=1.0;
-      cx.beginPath();cx.moveTo(_hr1Db.x,_hr1Db.y-3/zm);cx.lineTo(_hr1Db.x+3/zm,_hr1Db.y);cx.lineTo(_hr1Db.x,_hr1Db.y+3/zm);cx.lineTo(_hr1Db.x-3/zm,_hr1Db.y);cx.closePath();cx.fill();
+      var _hrAS=4/zm; // arrow size
+      cx.beginPath();cx.moveTo(_hrAX,_hrAY);
+      cx.lineTo(_hrAX-_hrUx*_hrAS*2+_hrUy*_hrAS,_hrAY-_hrUy*_hrAS*2-_hrUx*_hrAS);
+      cx.lineTo(_hrAX-_hrUx*_hrAS*2-_hrUy*_hrAS,_hrAY-_hrUy*_hrAS*2+_hrUx*_hrAS);
+      cx.closePath();cx.fill();
       cx.restore();
     }
   }
   // Tag near socket
   if(_cktTag){
+  var _tOff1=ckt._tagOffset||{dx:0,dy:0};
   var _fs1=Math.max(3.5,4.5/zm);
   cx.font='bold '+_fs1+'px "JetBrains Mono"';cx.textAlign='left';cx.textBaseline='middle';
   var _tw1=cx.measureText(_cktTag).width;
-  var _tx1=pts[0].x+14/zm,_ty1=pts[0].y-12/zm;
+  var _tx1=pts[0].x+14/zm+_tOff1.dx,_ty1=pts[0].y-12/zm+_tOff1.dy;
   cx.fillStyle=_phC;cx.beginPath();cx.arc(_tx1-5/zm,_ty1,3/zm,0,Math.PI*2);cx.fill();
   cx.fillStyle='rgba(255,255,255,0.95)';cx.fillRect(_tx1-2/zm,_ty1-_fs1/2-2/zm,_tw1+5/zm,_fs1+4/zm);
   cx.strokeStyle=_phC;cx.lineWidth=0.8/zm;cx.strokeRect(_tx1-2/zm,_ty1-_fs1/2-2/zm,_tw1+5/zm,_fs1+4/zm);
   cx.fillStyle=_phC;cx.fillText(_cktTag,_tx1,_ty1);
+  ckt._tagBounds={x:_tx1-2/zm,y:_ty1-_fs1/2-2/zm,w:_tw1+5/zm,h:_fs1+4/zm};
   }
   return;
 }
@@ -5069,33 +5324,58 @@ if(_hrDb){
     var _cd=Math.sqrt(Math.pow(pts[_ci].x-_hrDb.x,2)+Math.pow(pts[_ci].y-_hrDb.y,2));
     if(_cd<_closeDist){_closeDist=_cd;_closest=pts[_ci];}
   }
-  // Draw home run arc from closest socket to DB
+  // Draw home run stub: max 1.2m toward DB
   var _hrdx=_hrDb.x-_closest.x,_hrdy=_hrDb.y-_closest.y;
   var _hrDist=Math.sqrt(_hrdx*_hrdx+_hrdy*_hrdy);
   if(_hrDist>5){
-    var _hrMx=(_closest.x+_hrDb.x)/2,_hrMy=(_closest.y+_hrDb.y)/2;
-    var _hrArcH=Math.max(_hrDist*0.3,10/zm);if(_hrArcH>40/zm)_hrArcH=40/zm;
-    var _hrCpx=_hrMx,_hrCpy=_hrMy-_hrArcH;
     cx.save();
     cx.strokeStyle=_phC;cx.lineWidth=2/zm;cx.setLineDash([4/zm,3/zm]);cx.globalAlpha=0.85;
-    cx.beginPath();cx.moveTo(_closest.x,_closest.y);cx.quadraticCurveTo(_hrCpx,_hrCpy,_hrDb.x,_hrDb.y);cx.stroke();
+    var _hr2MaxPx=1.2*ppm;
+    var _hr2Ux=_hrdx/_hrDist,_hr2Uy=_hrdy/_hrDist;
+    if(ckt._homeRunWaypoints&&ckt._homeRunWaypoints.length>0){
+      var _hr2Remain=_hr2MaxPx;var _hr2Prev={x:_closest.x,y:_closest.y};
+      cx.beginPath();cx.moveTo(_closest.x,_closest.y);
+      var _hr2AllPts=[];ckt._homeRunWaypoints.forEach(function(w){_hr2AllPts.push({x:w.x,y:w.y});});
+      _hr2AllPts.push({x:_hrDb.x,y:_hrDb.y});
+      for(var _wj=0;_wj<_hr2AllPts.length&&_hr2Remain>0;_wj++){
+        var _w2dx=_hr2AllPts[_wj].x-_hr2Prev.x,_w2dy=_hr2AllPts[_wj].y-_hr2Prev.y;
+        var _w2dist=Math.sqrt(_w2dx*_w2dx+_w2dy*_w2dy);
+        if(_w2dist<=_hr2Remain){cx.lineTo(_hr2AllPts[_wj].x,_hr2AllPts[_wj].y);_hr2Remain-=_w2dist;_hr2Prev=_hr2AllPts[_wj];}
+        else{var _w2t=_hr2Remain/_w2dist;cx.lineTo(_hr2Prev.x+_w2dx*_w2t,_hr2Prev.y+_w2dy*_w2t);_hr2Remain=0;}
+      }
+      cx.stroke();
+      _arcMids.push({x:_closest.x+_hr2Ux*Math.min(_hrDist,_hr2MaxPx)*0.5,y:_closest.y+_hr2Uy*Math.min(_hrDist,_hr2MaxPx)*0.5});
+    }else{
+      var _hr2Len=Math.min(_hrDist,_hr2MaxPx);
+      var _hr2EndX=_closest.x+_hr2Ux*_hr2Len,_hr2EndY=_closest.y+_hr2Uy*_hr2Len;
+      cx.beginPath();cx.moveTo(_closest.x,_closest.y);cx.lineTo(_hr2EndX,_hr2EndY);cx.stroke();
+      _arcMids.push({x:(_closest.x+_hr2EndX)/2,y:(_closest.y+_hr2EndY)/2-6/zm});
+    }
     cx.setLineDash([]);
-    // Small diamond at DB end
+    // Arrowhead at end of stub pointing toward DB
+    var _hr2ALen=Math.min(_hrDist,_hr2MaxPx);
+    var _hr2AX=_closest.x+_hr2Ux*_hr2ALen,_hr2AY=_closest.y+_hr2Uy*_hr2ALen;
     cx.fillStyle=_phC;cx.globalAlpha=1.0;
-    cx.beginPath();cx.moveTo(_hrDb.x,_hrDb.y-3/zm);cx.lineTo(_hrDb.x+3/zm,_hrDb.y);cx.lineTo(_hrDb.x,_hrDb.y+3/zm);cx.lineTo(_hrDb.x-3/zm,_hrDb.y);cx.closePath();cx.fill();
+    var _hr2AS=4/zm;
+    cx.beginPath();cx.moveTo(_hr2AX,_hr2AY);
+    cx.lineTo(_hr2AX-_hr2Ux*_hr2AS*2+_hr2Uy*_hr2AS,_hr2AY-_hr2Uy*_hr2AS*2-_hr2Ux*_hr2AS);
+    cx.lineTo(_hr2AX-_hr2Ux*_hr2AS*2-_hr2Uy*_hr2AS,_hr2AY-_hr2Uy*_hr2AS*2+_hr2Ux*_hr2AS);
+    cx.closePath();cx.fill();
     cx.restore();
-    _arcMids.push({x:0.25*_closest.x+0.5*_hrCpx+0.25*_hrDb.x,y:0.25*_closest.y+0.5*_hrCpy+0.25*_hrDb.y});
   }
 }
 // Tag on arc peak
 if(_cktTag&&_arcMids.length>0){
+  var _tOff=ckt._tagOffset||{dx:0,dy:0};
   var _midArc=_arcMids[Math.floor(_arcMids.length/2)];
   var _fs=Math.max(3.5,5/zm);
   cx.font='bold '+_fs+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='bottom';
   var _tw=cx.measureText(_cktTag).width;
-  cx.fillStyle='rgba(255,255,255,0.96)';cx.fillRect(_midArc.x-_tw/2-3/zm,_midArc.y-_fs-4/zm,_tw+6/zm,_fs+5/zm);
-  cx.strokeStyle=_phC;cx.lineWidth=0.8/zm;cx.strokeRect(_midArc.x-_tw/2-3/zm,_midArc.y-_fs-4/zm,_tw+6/zm,_fs+5/zm);
-  cx.fillStyle=_phC;cx.fillText(_cktTag,_midArc.x,_midArc.y-1/zm);
+  var _tagX=_midArc.x+_tOff.dx,_tagY=_midArc.y+_tOff.dy;
+  cx.fillStyle='rgba(255,255,255,0.96)';cx.fillRect(_tagX-_tw/2-3/zm,_tagY-_fs-4/zm,_tw+6/zm,_fs+5/zm);
+  cx.strokeStyle=_phC;cx.lineWidth=0.8/zm;cx.strokeRect(_tagX-_tw/2-3/zm,_tagY-_fs-4/zm,_tw+6/zm,_fs+5/zm);
+  cx.fillStyle=_phC;cx.fillText(_cktTag,_tagX,_tagY-1/zm);
+  ckt._tagBounds={x:_tagX-_tw/2-3/zm,y:_tagY-_fs-4/zm,w:_tw+6/zm,h:_fs+5/zm};
 }
 });
 // Circuit creation selection highlights
@@ -5985,7 +6265,8 @@ function showDBSchedule(){
 var pop=document.createElement('div');
 pop.style.cssText='position:fixed;top:2%;left:2%;width:96%;height:96%;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.4);z-index:10001;overflow-y:auto;padding:0;';
 var h='<div style="background:linear-gradient(135deg,#1A237E,#283593);color:#fff;padding:12px 16px;border-radius:12px 12px 0 0;display:flex;justify-content:space-between;align-items:center;">';
-h+='<span style="font-weight:700;font-size:0.95rem;">⚡ Distribution Board Schedule — Branch Panel Format</span>';
+var _dbSchRev=typeof _boqRevision!=='undefined'?_boqRevision:'R0';
+h+='<span style="font-weight:700;font-size:0.95rem;">⚡ Distribution Board Schedule — Branch Panel Format <span style="font-size:0.65rem;opacity:0.8;margin-left:8px">Rev: '+_dbSchRev+'</span></span>';
 h+='<div><button onclick="autoLoopCircuits();this.parentElement.parentElement.parentElement.remove();showDBSchedule();" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:0.7rem;margin-right:4px;">🔄 Re-Loop</button>';
 h+='<button onclick="autoBalancePhases();this.parentElement.parentElement.parentElement.remove();showDBSchedule();" style="background:#FF9800;color:#fff;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:0.7rem;font-weight:700;margin-right:4px;">⚖ Auto-Balance</button>';
 h+='<button onclick="showCableCapacityCalc()" style="background:#795548;color:#fff;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:0.7rem;margin-right:4px;">📐 Cable Guide</button>';
@@ -6052,173 +6333,302 @@ h+='</div>';
 // Notes section
 h+='<div style="background:#fafafa;padding:4px 12px;border-bottom:1px solid #eee;font-size:0.6rem;color:#666"><b>Notes:</b> '+(db._notes||'')+'</div>';
 
-// Phase balance bar
+// Incomer details block
+var lgdInfo=dbInfo?.legrand;
+h+='<div style="padding:6px 12px;background:#ECEFF1;border-bottom:1px solid #ccc;font-size:0.6rem;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">';
+h+='<div><b>Incomer:</b> '+(dbInfo?.incomerType||'MCCB')+' '+(dbInfo?.incomerRating||db._incRating||'100A')+'</div>';
+h+='<div><b>Busbar:</b> '+(dbInfo?.phase==='3P'?'R-Y-B-N':'L-N')+' + E</div>';
+h+='<div><b>Series:</b> '+(lgdInfo?.series||'Legrand')+'</div>';
+h+='<div><b>Enclosure:</b> '+(lgdInfo?(lgdInfo.w+'×'+lgdInfo.h+'×'+lgdInfo.d+' mm'):'Standard')+'</div>';
+h+='</div>';
+
+// Phase balance visualization
 var phTotal=phaseLoad.A+phaseLoad.B+phaseLoad.C;
+var vPhase=voltage>300?voltage/1.732:voltage;
+var phAmps={A:vPhase>0?phaseLoad.A/vPhase:0,B:vPhase>0?phaseLoad.B/vPhase:0,C:vPhase>0?phaseLoad.C/vPhase:0};
+var avgLoad=phTotal>0?phTotal/3:0;
+var maxDev=Math.max(Math.abs(phaseLoad.A-avgLoad),Math.abs(phaseLoad.B-avgLoad),Math.abs(phaseLoad.C-avgLoad));
+var imbalPct=avgLoad>0?((maxDev/avgLoad)*100).toFixed(1):0;
+var imbCol=imbalPct<10?'#4CAF50':imbalPct<20?'#FF9800':'#F44336';
+
+h+='<div style="padding:6px 12px;border-bottom:1px solid #ccc">';
+h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;font-size:0.6rem;margin-bottom:4px">';
+h+='<div style="background:#FFEBEE;padding:4px 8px;border-radius:4px;text-align:center"><b style="color:#C62828">Phase A (R)</b><br>'+phaseLoad.A+' W | '+phAmps.A.toFixed(1)+' A</div>';
+h+='<div style="background:#FFFDE7;padding:4px 8px;border-radius:4px;text-align:center"><b style="color:#F57F17">Phase B (Y)</b><br>'+phaseLoad.B+' W | '+phAmps.B.toFixed(1)+' A</div>';
+h+='<div style="background:#E3F2FD;padding:4px 8px;border-radius:4px;text-align:center"><b style="color:#1565C0">Phase C (B)</b><br>'+phaseLoad.C+' W | '+phAmps.C.toFixed(1)+' A</div>';
+h+='<div style="background:#f5f5f5;padding:4px 8px;border-radius:4px;text-align:center"><b style="color:'+imbCol+'">Imbalance</b><br><span style="font-size:1rem;font-weight:700;color:'+imbCol+'">'+imbalPct+'%</span></div>';
+h+='</div>';
+// Visual bar
 if(phTotal>0){
-h+='<div style="display:flex;height:6px;margin:0">';
+h+='<div style="display:flex;height:6px;border-radius:3px;overflow:hidden">';
 h+='<div style="width:'+(phaseLoad.A/phTotal*100)+'%;background:#F44336" title="A(R): '+phaseLoad.A+'W"></div>';
 h+='<div style="width:'+(phaseLoad.B/phTotal*100)+'%;background:#FFC107" title="B(Y): '+phaseLoad.B+'W"></div>';
 h+='<div style="width:'+(phaseLoad.C/phTotal*100)+'%;background:#2196F3" title="C(B): '+phaseLoad.C+'W"></div>';
 h+='</div>';
 }
+h+='</div>';
 
-// Branch Panel Circuit Table — dual column layout (Revit-style)
-var halfWays=Math.ceil(totalWays/2);
-h+='<div style="padding:8px;font-size:0.62rem">';
-h+='<table style="width:100%;border-collapse:collapse;border:1px solid #999">';
-
-// Header row
-h+='<tr style="background:#e0e0e0;font-weight:700;text-align:center;border-bottom:2px solid #999">';
-h+='<td style="padding:3px;border:1px solid #999;width:3%">CKT</td>';
-h+='<td style="padding:3px;border:1px solid #999;width:18%">Circuit Description</td>';
-h+='<td style="padding:3px;border:1px solid #999;width:4%">Trip</td>';
-h+='<td style="padding:3px;border:1px solid #999;width:4%">Poles</td>';
-h+='<td style="padding:3px;border:1px solid #999;width:8%;background:#FFCDD2;color:#C62828">A (R)</td>';
-h+='<td style="padding:3px;border:1px solid #999;width:8%;background:#FFF9C4;color:#F57F17">B (Y)</td>';
-h+='<td style="padding:3px;border:1px solid #999;width:8%;background:#BBDEFB;color:#1565C0">C (B)</td>';
-h+='<td style="padding:3px;border:1px solid #999;width:4%">Poles</td>';
-h+='<td style="padding:3px;border:1px solid #999;width:4%">Trip</td>';
-h+='<td style="padding:3px;border:1px solid #999;width:18%">Circuit Description</td>';
-h+='<td style="padding:3px;border:1px solid #999;width:3%">CKT</td>';
+// Professional single-row-per-circuit table
+h+='<div style="padding:8px;font-size:0.6rem">';
+h+='<table style="width:100%;border-collapse:collapse;border:2px solid #1A237E">';
+h+='<tr style="background:#1A237E;color:#fff;font-weight:700;text-align:center">';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:3%">Ckt</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:22%">Circuit Description</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:4%">Phase</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:4%">Poles</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:5%">MCB (A)</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:7%">Wire Size</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:7%">Conn. Load</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:4%">DF%</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:7%">After Div.</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:8%;background:#C62828">A(R) VA</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:8%;background:#F57F17">B(Y) VA</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:8%;background:#1565C0">C(B) VA</td>';
+h+='<td style="padding:4px 3px;border:1px solid #283593;width:13%">Remarks</td>';
 h+='</tr>';
 
-// Circuit rows — left column is odd, right column is even
-for(var row=0;row<halfWays;row++){
-var leftCktNo=row*2+1;
-var rightCktNo=row*2+2;
-var leftCkt=ckts.find(function(c){return c.cktNo===leftCktNo;});
-var rightCkt=ckts.find(function(c){return c.cktNo===rightCktNo;});
+// Per-circuit rows
+var subPhLoad={A:0,B:0,C:0};var subConn=0;var subDiv=0;
+ckts.forEach(function(c,ci){
+var ph=c.phase==='R'?'A':c.phase==='Y'?'B':'C';
+var phCol=c.phase==='R'?'#C62828':c.phase==='Y'?'#F57F17':'#1565C0';
+var mcbInfo=MCB_DB[c.mcb];var mcbName=mcbInfo?mcbInfo.name:(c.mcb||'');
+var wireInfo=CABLE_DB[c.wire];var wireName=wireInfo?wireInfo.name:(c.wire||'');
+var df=c._diversity||1.0;var dfPct=Math.round(df*100);
+var afterDiv=Math.round((c.totalWatts||0)*df);
+// Build description from socket types
+var typeCounts={};
+(c.sockets||[]).forEach(function(sid){
+var sk=EL_SOCKETS.find(function(s){return s.id==sid;});
+if(sk){var info=SOCKET_DB[sk.skType]||LIGHT_DB[sk.skType];var nm=info?info.desc:(sk.skType||'Socket');if(!typeCounts[nm])typeCounts[nm]=0;typeCounts[nm]++;}
+});
+var descParts=[];Object.keys(typeCounts).forEach(function(nm){descParts.push(typeCounts[nm]+'× '+nm);});
+var desc=c.loopTag+' — '+(descParts.length>0?descParts.join(', '):(c.sockets||[]).length+' pts');
 
-// Phase cell values
-var lA='',lB='',lC='',rA='',rB='',rC='';
-if(leftCkt){
-var lPh=leftCkt.phase==='R'?'A':leftCkt.phase==='Y'?'B':'C';
-if(lPh==='A')lA=leftCkt.totalWatts+' VA';
-if(lPh==='B')lB=leftCkt.totalWatts+' VA';
-if(lPh==='C')lC=leftCkt.totalWatts+' VA';
-}
-if(rightCkt){
-var rPh=rightCkt.phase==='R'?'A':rightCkt.phase==='Y'?'B':'C';
-if(rPh==='A')rA=rightCkt.totalWatts+' VA';
-if(rPh==='B')rB=rightCkt.totalWatts+' VA';
-if(rPh==='C')rC=rightCkt.totalWatts+' VA';
-}
+var pAV='',pBV='',pCV='';
+if(ph==='A'){pAV=afterDiv;subPhLoad.A+=afterDiv;}
+if(ph==='B'){pBV=afterDiv;subPhLoad.B+=afterDiv;}
+if(ph==='C'){pCV=afterDiv;subPhLoad.C+=afterDiv;}
+subConn+=(c.totalWatts||0);subDiv+=afterDiv;
 
-var rowBg=row%2===0?'#fff':'#fafafa';
+var rowBg=ci%2===0?'#fff':'#F5F5F5';
 h+='<tr style="background:'+rowBg+'">';
-h+='<td style="padding:2px 3px;border:1px solid #ccc;text-align:center;font-weight:700">'+leftCktNo+'</td>';
-h+='<td style="padding:2px 3px;border:1px solid #ccc">'+(leftCkt?leftCkt.loopTag+' ('+leftCkt.sockets.length+'pts)':'')+'</td>';
-h+='<td style="padding:2px 3px;border:1px solid #ccc;text-align:center">'+(leftCkt?(leftCkt.mcb||'10A'):'')+'</td>';
-h+='<td style="padding:2px 3px;border:1px solid #ccc;text-align:center">'+(leftCkt?'1':'')+'</td>';
-// Phase columns (shared busbar in center)
-h+='<td style="padding:2px 3px;border:1px solid #ccc;text-align:center;background:'+(lA?'#FFEBEE':'#fafafa')+';font-weight:'+(lA?'700':'400')+'">'+lA+'</td>';
-h+='<td style="padding:2px 3px;border:1px solid #ccc;text-align:center;background:'+(lB||rB?'#FFFDE7':'#fafafa')+';font-weight:'+(lB||rB?'700':'400')+'">'+(lB||rB)+'</td>';
-h+='<td style="padding:2px 3px;border:1px solid #ccc;text-align:center;background:'+(rC?'#E3F2FD':'#fafafa')+';font-weight:'+(rC?'700':'400')+'">'+rC+'</td>';
-h+='<td style="padding:2px 3px;border:1px solid #ccc;text-align:center">'+(rightCkt?'1':'')+'</td>';
-h+='<td style="padding:2px 3px;border:1px solid #ccc;text-align:center">'+(rightCkt?(rightCkt.mcb||'10A'):'')+'</td>';
-h+='<td style="padding:2px 3px;border:1px solid #ccc">'+(rightCkt?rightCkt.loopTag+' ('+rightCkt.sockets.length+'pts)':'')+'</td>';
-h+='<td style="padding:2px 3px;border:1px solid #ccc;text-align:center;font-weight:700">'+rightCktNo+'</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;text-align:center;font-weight:700">'+(c.cktNo||ci+1)+'</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px" title="'+desc+'">'+desc+'</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;text-align:center;font-weight:700;color:'+phCol+'">'+c.phase+'</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;text-align:center">1</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;text-align:center">'+mcbName+'</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;text-align:center;font-size:0.55rem">'+wireName+'</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;text-align:right">'+(c.totalWatts||0)+' W</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;text-align:center">'+dfPct+'%</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;text-align:right">'+afterDiv+' W</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;text-align:center;background:'+(pAV?'#FFEBEE':'#fafafa')+';font-weight:'+(pAV?'700':'400')+'">'+(pAV||'')+'</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;text-align:center;background:'+(pBV?'#FFFDE7':'#fafafa')+';font-weight:'+(pBV?'700':'400')+'">'+(pBV||'')+'</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;text-align:center;background:'+(pCV?'#E3F2FD':'#fafafa')+';font-weight:'+(pCV?'700':'400')+'">'+(pCV||'')+'</td>';
+h+='<td style="padding:3px;border:1px solid #ccc;font-size:0.55rem">'+(c._remarks||'')+'</td>';
 h+='</tr>';
+});
+
+// Spare ways rows
+for(var sp=ckts.length;sp<totalWays;sp++){
+h+='<tr style="background:#FAFAFA"><td style="padding:3px;border:1px solid #ccc;text-align:center;color:#bbb">'+(sp+1)+'</td>';
+h+='<td colspan="12" style="padding:3px;border:1px solid #ccc;color:#bbb;font-style:italic;text-align:center">— Spare —</td></tr>';
 }
 
-// Total Load row
-h+='<tr style="background:#e0e0e0;font-weight:700;border-top:2px solid #999">';
-h+='<td colspan="4" style="padding:3px;border:1px solid #999;text-align:right">Total Load:</td>';
-h+='<td style="padding:3px;border:1px solid #999;text-align:center;color:#C62828">'+phaseLoad.A+' VA</td>';
-h+='<td style="padding:3px;border:1px solid #999;text-align:center;color:#F57F17">'+phaseLoad.B+' VA</td>';
-h+='<td style="padding:3px;border:1px solid #999;text-align:center;color:#1565C0">'+phaseLoad.C+' VA</td>';
-h+='<td colspan="4" style="padding:3px;border:1px solid #999"></td></tr>';
+// Subtotals row
+h+='<tr style="background:#E8EAF6;font-weight:700;border-top:2px solid #1A237E">';
+h+='<td colspan="6" style="padding:4px;border:1px solid #999;text-align:right">Subtotal — '+db.tag+':</td>';
+h+='<td style="padding:4px;border:1px solid #999;text-align:right">'+subConn+' W</td>';
+h+='<td style="padding:4px;border:1px solid #999"></td>';
+h+='<td style="padding:4px;border:1px solid #999;text-align:right">'+subDiv+' W</td>';
+h+='<td style="padding:4px;border:1px solid #999;text-align:center;color:#C62828">'+subPhLoad.A+'</td>';
+h+='<td style="padding:4px;border:1px solid #999;text-align:center;color:#F57F17">'+subPhLoad.B+'</td>';
+h+='<td style="padding:4px;border:1px solid #999;text-align:center;color:#1565C0">'+subPhLoad.C+'</td>';
+h+='<td style="padding:4px;border:1px solid #999"></td></tr>';
 
 // Total Amps row
-var vPhase=voltage>300?voltage/1.732:voltage;// Phase voltage
-h+='<tr style="background:#e0e0e0;font-weight:700">';
-h+='<td colspan="4" style="padding:3px;border:1px solid #999;text-align:right">Total Amps:</td>';
-h+='<td style="padding:3px;border:1px solid #999;text-align:center;color:#C62828">'+(vPhase>0?(phaseLoad.A/vPhase).toFixed(1):0)+' A</td>';
-h+='<td style="padding:3px;border:1px solid #999;text-align:center;color:#F57F17">'+(vPhase>0?(phaseLoad.B/vPhase).toFixed(1):0)+' A</td>';
-h+='<td style="padding:3px;border:1px solid #999;text-align:center;color:#1565C0">'+(vPhase>0?(phaseLoad.C/vPhase).toFixed(1):0)+' A</td>';
-h+='<td colspan="4" style="padding:3px;border:1px solid #999"></td></tr>';
-
+h+='<tr style="background:#E8EAF6;font-weight:700">';
+h+='<td colspan="6" style="padding:4px;border:1px solid #999;text-align:right">Total Current (A):</td>';
+h+='<td colspan="2" style="padding:4px;border:1px solid #999"></td>';
+h+='<td style="padding:4px;border:1px solid #999"></td>';
+h+='<td style="padding:4px;border:1px solid #999;text-align:center;color:#C62828">'+(vPhase>0?(subPhLoad.A/vPhase).toFixed(1):'0')+' A</td>';
+h+='<td style="padding:4px;border:1px solid #999;text-align:center;color:#F57F17">'+(vPhase>0?(subPhLoad.B/vPhase).toFixed(1):'0')+' A</td>';
+h+='<td style="padding:4px;border:1px solid #999;text-align:center;color:#1565C0">'+(vPhase>0?(subPhLoad.C/vPhase).toFixed(1):'0')+' A</td>';
+h+='<td style="padding:4px;border:1px solid #999"></td></tr>';
 h+='</table>';
 
 // Spare ways indicator
 if(spareWays>0){
-h+='<div style="margin-top:6px;font-size:0.6rem;color:#666">'+
-'<span style="color:#4CAF50;font-weight:700">'+spareWays+' spare way'+(spareWays>1?'s':'')+' available</span> out of '+totalWays+' total';
+h+='<div style="margin-top:4px;font-size:0.6rem;color:#666">';
+h+='<span style="color:#4CAF50;font-weight:700">'+spareWays+' spare way'+(spareWays>1?'s':'')+' available</span> out of '+totalWays+' total';
 h+='</div>';
 }
-h+='</div>';// end padding
+h+='</div>';
 
-// Legend section
+// Demand analysis section
 h+='<div style="padding:4px 12px 8px;background:#f5f5f5;border-top:1px solid #eee;font-size:0.6rem">';
-h+='<b>Legend:</b> ';
+h+='<b>Load Classification &amp; Demand Analysis:</b>';
 h+='<table style="width:100%;border-collapse:collapse;margin-top:4px">';
-h+='<tr style="background:#e8e8e8;font-weight:700"><td style="padding:2px 4px;border:1px solid #ccc;width:25%">Load Classification</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc;width:20%">Connected Load</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc;width:15%">Demand Factor</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc;width:20%">Estimated Demand</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc;width:20%">Panel Totals</td></tr>';
-// Group circuits by load classification
+h+='<tr style="background:#e8e8e8;font-weight:700">';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;width:25%">Load Class</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;width:10%">Circuits</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;width:18%">Connected Load</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;width:12%">Demand Factor</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;width:18%">Estimated Demand</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;width:17%">% of Total</td></tr>';
 var loadGroups={};
 ckts.forEach(function(c){
 var cls=c.loadClass||'Power';
 if(!loadGroups[cls])loadGroups[cls]={conn:0,demand:0,count:0};
 loadGroups[cls].conn+=(c.totalWatts||0);
+loadGroups[cls].demand+=Math.round((c.totalWatts||0)*(c._diversity||1.0));
 loadGroups[cls].count++;
-});
-Object.keys(loadGroups).forEach(function(cls){
-var g=loadGroups[cls];
-var df=cls==='Lighting'?0.8:cls==='HVAC'?0.9:cls==='Motor'?0.75:0.8;
-g.demand=Math.round(g.conn*df);
-h+='<tr><td style="padding:2px 4px;border:1px solid #ccc">'+cls+'</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc">'+g.conn+' VA</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc">'+(df*100)+'%</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc">'+g.demand+' VA</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc"></td></tr>';
 });
 var totalConn=ckts.reduce(function(s,c){return s+(c.totalWatts||0);},0);
 var totalDemand=Object.values(loadGroups).reduce(function(s,g){return s+g.demand;},0);
+Object.keys(loadGroups).forEach(function(cls){
+var g=loadGroups[cls];
+var pctOfTotal=totalConn>0?((g.conn/totalConn)*100).toFixed(1):'0';
+h+='<tr><td style="padding:2px 4px;border:1px solid #ccc">'+cls+'</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;text-align:center">'+g.count+'</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;text-align:right">'+g.conn+' VA</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;text-align:center">'+(g.conn>0?Math.round(g.demand/g.conn*100):0)+'%</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;text-align:right">'+g.demand+' VA</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;text-align:center">'+pctOfTotal+'%</td></tr>';
+});
 h+='<tr style="background:#e8e8e8;font-weight:700">';
-h+='<td colspan="4" style="padding:2px 4px;border:1px solid #ccc;text-align:right">Total Conn. Load:</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc">'+totalConn+' VA</td></tr>';
-h+='<tr style="background:#e8e8e8;font-weight:700">';
-h+='<td colspan="4" style="padding:2px 4px;border:1px solid #ccc;text-align:right">Total Est. Demand:</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc">'+totalDemand+' VA</td></tr>';
-h+='<tr style="font-weight:700">';
-h+='<td colspan="4" style="padding:2px 4px;border:1px solid #ccc;text-align:right">Total Conn. Current:</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc">'+(vPhase>0?(totalConn/(vPhase*1.732)).toFixed(1):0)+' A</td></tr>';
-h+='<tr style="font-weight:700">';
-h+='<td colspan="4" style="padding:2px 4px;border:1px solid #ccc;text-align:right">Total Est. Demand Current:</td>';
-h+='<td style="padding:2px 4px;border:1px solid #ccc">'+(vPhase>0?(totalDemand/(vPhase*1.732)).toFixed(1):0)+' A</td></tr>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc">Total</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;text-align:center">'+ckts.length+'</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;text-align:right">'+totalConn+' VA</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;text-align:center">'+(totalConn>0?Math.round(totalDemand/totalConn*100):0)+'%</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;text-align:right">'+totalDemand+' VA</td>';
+h+='<td style="padding:2px 4px;border:1px solid #ccc;text-align:center">100%</td></tr>';
 h+='</table></div>';
 
 h+='</div>';// end db panel
 });
 
 h+='</div>';// end main padding
+
+// Footer with branding and references
+h+='<div style="background:#1A237E;color:#fff;padding:10px 16px;border-radius:0 0 12px 12px;display:flex;justify-content:space-between;align-items:center;font-size:0.6rem">';
+h+='<div><b>Developed by MAARS TECH ENGINEERS</b> — MEP Design Studio V9.22</div>';
+h+='<div style="opacity:0.8">Ref: IS 732:2019 | NBC 2016 | IEC 60309 | IS 694 | IS 9537 &nbsp;|&nbsp; Rev: '+_dbSchRev+' &nbsp;|&nbsp; '+new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+'</div>';
+h+='</div>';
+
 pop.innerHTML=h;
 document.body.appendChild(pop);
 }
 
 function exportDBSchedulePDF(){
-var w=window.open('','_blank','width=900,height=700');
-w.document.write('<html><head><title>DB Schedule — MAARS TECH ENGINEERS</title><style>body{font-family:Arial;padding:20px;font-size:11px}h1{color:#1A237E;font-size:16px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #ccc;padding:4px 6px;font-size:10px}th{background:#1A237E;color:#fff}.phase-R{background:#FFEBEE}.phase-Y{background:#FFFDE7}.phase-B{background:#E3F2FD}@media print{button{display:none}}</style></head><body>');
-w.document.write('<h1>⚡ Distribution Board Schedule</h1><p>Project: MAARS TECH ENGINEERS | Date: '+new Date().toLocaleDateString('en-IN')+'</p>');
-EL_DBS.forEach(function(db){
-var sysInfo=ELEC_SYS[db.sys];
+if(typeof jspdf==='undefined'&&typeof window.jspdf==='undefined'){showToast('jsPDF not loaded','red');return;}
+var jsPDF=(window.jspdf&&window.jspdf.jsPDF)||jspdf.jsPDF;
+var doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3'});
+var pageW=doc.internal.pageSize.getWidth();
+var pageH=doc.internal.pageSize.getHeight();
+var rev=typeof _boqRevision!=='undefined'?_boqRevision:'R0';
+var dateStr=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+var projName=typeof _projName!=='undefined'?_projName:'MEP Project';
+
+function addHeader(pg){
+doc.setFillColor(26,35,126);doc.rect(0,0,pageW,18,'F');
+doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(255,255,255);
+doc.text('MAARS TECH ENGINEERS',10,8);
+doc.setFontSize(9);doc.setFont('helvetica','normal');
+doc.text('Distribution Board Schedule',10,14);
+doc.setFontSize(7);doc.text(projName+' | Rev: '+rev+' | '+dateStr,pageW-10,8,{align:'right'});
+doc.text('Page '+pg,pageW-10,14,{align:'right'});
+}
+function addFooter(){
+var y=pageH-6;
+doc.setDrawColor(26,35,126);doc.setLineWidth(0.5);doc.line(10,y-2,pageW-10,y-2);
+doc.setFontSize(6);doc.setTextColor(100,100,100);doc.setFont('helvetica','normal');
+doc.text('Ref: IS 732:2019 | NBC 2016 | IEC 60309 | IS 694 | IS 9537',10,y);
+doc.text('Developed by MAARS TECH ENGINEERS | MEP Design Studio V9.22',pageW-10,y,{align:'right'});
+}
+
+var pageNum=1;
+EL_DBS.forEach(function(db,dbi){
+if(dbi>0)doc.addPage('a3','landscape');
+pageNum=dbi+1;addHeader(pageNum);addFooter();
+
+var sysInfo=ELEC_SYS[db.sys];var dbInfo=DB_DB[db.dbType];
 var ckts=EL_CIRCUITS.filter(function(c){return c.dbId==db.id;});
-var phaseLoad={R:0,Y:0,B:0};
-ckts.forEach(function(c){phaseLoad[c.phase]=(phaseLoad[c.phase]||0)+c.totalWatts;});
-w.document.write('<h2 style="color:'+sysInfo?.col+'">'+db.tag+' — '+sysInfo?.name+'</h2>');
-w.document.write('<p>Phase Balance: R='+phaseLoad.R+'W | Y='+phaseLoad.Y+'W | B='+phaseLoad.B+'W | Total='+(phaseLoad.R+phaseLoad.Y+phaseLoad.B)+'W</p>');
-w.document.write('<table><tr><th>Ckt</th><th>Phase</th><th>Loop</th><th>Points</th><th>Watts</th><th>MCB</th><th>Wire</th></tr>');
-ckts.forEach(function(c){
-w.document.write('<tr class="phase-'+c.phase+'"><td>'+c.cktNo+'</td><td>'+c.phase+'</td><td>'+c.loopTag+'</td><td>'+c.sockets.length+'</td><td>'+c.totalWatts+'</td><td>'+(MCB_DB[c.mcb]?.name||c.mcb)+'</td><td>'+(CABLE_DB[c.wire]?.name||c.wire)+'</td></tr>');
+var totalWays=dbInfo?.ways||12;var voltage=dbInfo?.voltage||415;
+var vPhase=voltage>300?voltage/1.732:voltage;
+var phLoad={A:0,B:0,C:0};
+ckts.forEach(function(c){var ph=c.phase==='R'?'A':c.phase==='Y'?'B':'C';phLoad[ph]+=(c.totalWatts||0);});
+var lgd=dbInfo?.legrand;
+
+// DB title
+doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(26,35,126);
+doc.text('Branch Panel: '+db.tag+' — '+(sysInfo?.name||db.sys),10,26);
+// Incomer info line
+doc.setFontSize(7);doc.setFont('helvetica','normal');doc.setTextColor(80,80,80);
+var incLine='Incomer: '+(dbInfo?.incomerType||'MCCB')+' '+(dbInfo?.incomerRating||'100A');
+incLine+='  |  Busbar: '+(dbInfo?.phase==='3P'?'R-Y-B-N':'L-N')+'+E';
+incLine+='  |  Series: '+(lgd?.series||'Legrand');
+incLine+='  |  Enclosure: '+(lgd?(lgd.w+'×'+lgd.h+'×'+lgd.d+'mm'):'Standard');
+incLine+='  |  Ways: '+totalWays+'  |  Used: '+ckts.length+'  |  Spare: '+(totalWays-ckts.length);
+doc.text(incLine,10,31);
+
+// Phase balance summary
+var avgL=(phLoad.A+phLoad.B+phLoad.C)/3;var maxD=Math.max(Math.abs(phLoad.A-avgL),Math.abs(phLoad.B-avgL),Math.abs(phLoad.C-avgL));
+var imbPct=avgL>0?((maxD/avgL)*100).toFixed(1):'0';
+doc.setFontSize(7);doc.setFont('helvetica','bold');
+doc.text('Phase Balance:',10,36);
+doc.setTextColor(198,40,40);doc.text('A(R): '+phLoad.A+'W / '+(vPhase>0?(phLoad.A/vPhase).toFixed(1):'0')+'A',45,36);
+doc.setTextColor(245,127,23);doc.text('B(Y): '+phLoad.B+'W / '+(vPhase>0?(phLoad.B/vPhase).toFixed(1):'0')+'A',105,36);
+doc.setTextColor(21,101,192);doc.text('C(B): '+phLoad.C+'W / '+(vPhase>0?(phLoad.C/vPhase).toFixed(1):'0')+'A',165,36);
+var imbC=imbPct<10?[76,175,80]:imbPct<20?[255,152,0]:[244,67,54];
+doc.setTextColor(imbC[0],imbC[1],imbC[2]);doc.text('Imbalance: '+imbPct+'%',225,36);
+doc.setTextColor(0,0,0);
+
+// Circuit table
+var rows=[];
+ckts.forEach(function(c,ci){
+var ph=c.phase==='R'?'A':c.phase==='Y'?'B':'C';
+var mcbInfo=MCB_DB[c.mcb];var wireInfo=CABLE_DB[c.wire];
+var df=c._diversity||1.0;var afterDiv=Math.round((c.totalWatts||0)*df);
+var typeCounts={};
+(c.sockets||[]).forEach(function(sid){var sk=EL_SOCKETS.find(function(s){return s.id==sid;});if(sk){var info=SOCKET_DB[sk.skType]||LIGHT_DB[sk.skType];var nm=info?info.desc:(sk.skType||'Socket');if(!typeCounts[nm])typeCounts[nm]=0;typeCounts[nm]++;}});
+var descParts=[];Object.keys(typeCounts).forEach(function(nm){descParts.push(typeCounts[nm]+'× '+nm);});
+var desc=c.loopTag+' — '+(descParts.length>0?descParts.join(', '):(c.sockets||[]).length+' pts');
+rows.push([(c.cktNo||ci+1),desc,c.phase,'1',mcbInfo?mcbInfo.name:(c.mcb||''),(wireInfo?wireInfo.name:(c.wire||'')),(c.totalWatts||0)+' W',Math.round(df*100)+'%',afterDiv+' W',ph==='A'?afterDiv:'',ph==='B'?afterDiv:'',ph==='C'?afterDiv:'',c._remarks||'']);
 });
-w.document.write('</table>');
+// Spare rows
+for(var sp=ckts.length;sp<totalWays;sp++){rows.push([(sp+1),'— Spare —','','','','','','','','','','','']);}
+
+doc.autoTable({
+startY:39,margin:{left:10,right:10},
+head:[['Ckt','Circuit Description','Ph','P','MCB','Wire','Conn.Load','DF%','After Div','A(R) VA','B(Y) VA','C(B) VA','Remarks']],
+body:rows,
+styles:{fontSize:6.5,cellPadding:1.5,lineColor:[200,200,200],lineWidth:0.2},
+headStyles:{fillColor:[26,35,126],textColor:[255,255,255],fontStyle:'bold',fontSize:6.5,halign:'center'},
+columnStyles:{
+0:{halign:'center',cellWidth:8},1:{cellWidth:55},2:{halign:'center',cellWidth:8},3:{halign:'center',cellWidth:7},
+4:{halign:'center',cellWidth:14},5:{halign:'center',cellWidth:20},6:{halign:'right',cellWidth:18},
+7:{halign:'center',cellWidth:10},8:{halign:'right',cellWidth:18},
+9:{halign:'center',cellWidth:18,fillColor:[255,235,238]},
+10:{halign:'center',cellWidth:18,fillColor:[255,253,231]},
+11:{halign:'center',cellWidth:18,fillColor:[227,242,253]},
+12:{cellWidth:30}
+},
+didParseCell:function(data){
+if(data.section==='body'&&data.row.raw[1]==='— Spare —'){data.cell.styles.textColor=[180,180,180];data.cell.styles.fontStyle='italic';}
+}
 });
-w.document.write('<p style="font-size:9px;color:#999;margin-top:20px">Ref: IS 732:2019 | NBC 2016 | IEC 60309 | IS 694 | IS 9537</p>');
-w.document.write('<button onclick="window.print()">🖨 Print</button></body></html>');
-w.document.close();
+
+// Subtotals after table
+var finalY=doc.lastAutoTable.finalY+3;
+doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(26,35,126);
+var subConn=ckts.reduce(function(s,c){return s+(c.totalWatts||0);},0);
+var subDiv=ckts.reduce(function(s,c){return s+Math.round((c.totalWatts||0)*(c._diversity||1.0));},0);
+doc.text('Total Connected: '+subConn+' W  |  After Diversity: '+subDiv+' W  |  Current: '+(vPhase>0?((phLoad.A+phLoad.B+phLoad.C)/(vPhase*1.732)).toFixed(1):'0')+' A',10,finalY);
+});
+
+doc.save('DB_Schedule_'+dateStr.replace(/\s/g,'_')+'.pdf');
+showToast('DB Schedule PDF exported','green');
 }
 
 // ─── CANVAS CLICK HANDLER for Electrical Tools ═══
@@ -6268,15 +6678,23 @@ var lvSpPx=(tool.placeSpacing||3000)/1000*ppm;
 var lvDir=tool.placeDir||'right';
 var lvDxOff=lvDir==='right'?lvSpPx:lvDir==='left'?-lvSpPx:0;
 var lvDyOff=lvDir==='down'?lvSpPx:lvDir==='up'?-lvSpPx:0;
+// Ceiling grid snap for LV device placement
+var _lvBaseX=p.x,_lvBaseY=p.y;
+if(typeof _ceilGrid!=='undefined'&&_ceilGrid&&typeof _ceilGridSnapEnabled!=='undefined'&&_ceilGridSnapEnabled){
+  var _cgs2=ceilGridSnap(_lvBaseX,_lvBaseY);var _cgocc2=ceilGridOccupied(_cgs2.col,_cgs2.row);
+  if(_cgocc2)document.getElementById('cMode').textContent='\u26A0 Cell occupied by '+(_cgocc2.tag||_cgocc2.type);
+  _lvBaseX=_cgs2.x;_lvBaseY=_cgs2.y;
+}
 for(var li=0;li<lvQty;li++){
   var lvD={id:Date.now()+li,devType:tool.s,cat:lvInfo.cat,
-    x:p.x+li*lvDxOff,y:p.y+li*lvDyOff,
+    x:_lvBaseX+li*lvDxOff,y:_lvBaseY+li*lvDyOff,
     tag:(lvSys?.abbr||'LV')+'-'+String(lvIdCounter++).padStart(3,'0'),
     watts:lvInfo.watts,elev:tool.elev||'',_angle:0,
     _aboveCeiling:tool._aboveCeiling||false,
     _coverageCode:tool._coverageCode||'IS',
     _location:tool._aboveCeiling?'above_fc':''};
   LV_DEVICES.push(lvD);
+  if(typeof ceilGridRegister==='function'&&typeof _ceilGrid!=='undefined'&&_ceilGrid)ceilGridRegister(lvD.x,lvD.y,lvD.id,'LV:'+lvD.devType,lvD.tag);
 }
 draw();
 var lvPlMsg=lvQty>1?lvQty+'\u00D7 '+lvInfo.name+' in line ('+lvDir+')':lvInfo.name;
@@ -6341,9 +6759,16 @@ var dir=tool.placeDir||'right';
 var dxOff=dir==='right'?spacingPx:dir==='left'?-spacingPx:0;
 var dyOff=dir==='down'?spacingPx:dir==='up'?-spacingPx:0;
 var _lastSk=null;
+// Ceiling grid snap for electrical placement
+var _elBaseX=p.x,_elBaseY=p.y;
+if(typeof _ceilGrid!=='undefined'&&_ceilGrid&&typeof _ceilGridSnapEnabled!=='undefined'&&_ceilGridSnapEnabled){
+  var _cgs=ceilGridSnap(_elBaseX,_elBaseY);var _cgocc=ceilGridOccupied(_cgs.col,_cgs.row);
+  if(_cgocc)document.getElementById('cMode').textContent='\u26A0 Cell occupied by '+(_cgocc.tag||_cgocc.type);
+  _elBaseX=_cgs.x;_elBaseY=_cgs.y;
+}
 for(var qi=0;qi<placeQty;qi++){
-var baseX=p.x+qi*dxOff;
-var baseY=p.y+qi*dyOff;
+var baseX=_elBaseX+qi*dxOff;
+var baseY=_elBaseY+qi*dyOff;
 for(var wi=0;wi<wsCount;wi++){
 var sk={id:Date.now()+qi*100+wi+Math.random()*10|0,skType:tool.s,x:baseX+(wi*40/zm),y:baseY,
 tag:ELEC_SYS[sysKey].dbPrefix.substring(0,3)+'-'+String(elIdCounter++).padStart(3,'0'),
@@ -6353,8 +6778,10 @@ sys:sysKey,_angle:0,_circuit:null,_phase:null,_dbTag:null,
 elev_mm:tool.elev||info.height_mm||300,
 _pf:cn.pf||0.85,_voltage:cn.voltage||230,_poles:cn.poles||1,
 _loadType:cn.sysType||'balanced',_loadClass:cn.loadClass||info.cat||'Socket',
-_apparent:cn.apparent||Math.round((info.perWS?info.wsLoad:(info.defaultLoad||100))/(cn.pf||0.85))};
+_apparent:cn.apparent||Math.round((info.perWS?info.wsLoad:(info.defaultLoad||100))/(cn.pf||0.85)),
+_diversity:info._diversity||1.0};
 EL_SOCKETS.push(sk);
+if(typeof ceilGridRegister==='function'&&typeof _ceilGrid!=='undefined'&&_ceilGrid)ceilGridRegister(sk.x,sk.y,sk.id,'EL:'+sk.skType,sk.tag);
 _lastSk=sk;
 }}
 try{draw();}catch(drawErr){console.error('draw() error after socket placement:',drawErr);}
@@ -6515,8 +6942,23 @@ var ltSpPx=(tool.placeSpacing||1500)/1000*ppm;
 var ltDir=tool.placeDir||'right';
 var ltDxOff=ltDir==='right'?ltSpPx:ltDir==='left'?-ltSpPx:0;
 var ltDyOff=ltDir==='down'?ltSpPx:ltDir==='up'?-ltSpPx:0;
+// Ceiling grid snap for light placement (critical for 2x2 panel lights)
+var _ltBaseX=p.x,_ltBaseY=p.y;
+if(typeof _ceilGrid!=='undefined'&&_ceilGrid&&typeof _ceilGridSnapEnabled!=='undefined'&&_ceilGridSnapEnabled){
+  // Check if multi-cell light (e.g. 600x1200 in 600x600 grid)
+  var _ltWmm=ltInfo._w||ltInfo.width_mm||600,_ltHmm=ltInfo._h||ltInfo.height_mm||600;
+  var _ltWpx=_ltWmm/1000*ppm,_ltHpx=_ltHmm/1000*ppm;
+  if(_ltWpx>_ceilGrid.tileW*1.2||_ltHpx>_ceilGrid.tileH*1.2){
+    var _cgsm=ceilGridSnapMulti(_ltBaseX,_ltBaseY,_ltWpx,_ltHpx);
+    _ltBaseX=_cgsm.x;_ltBaseY=_cgsm.y;
+  }else{
+    var _cgs3=ceilGridSnap(_ltBaseX,_ltBaseY);var _cgocc3=ceilGridOccupied(_cgs3.col,_cgs3.row);
+    if(_cgocc3)document.getElementById('cMode').textContent='\u26A0 Cell occupied by '+(_cgocc3.tag||_cgocc3.type);
+    _ltBaseX=_cgs3.x;_ltBaseY=_cgs3.y;
+  }
+}
 for(var lqi=0;lqi<ltQty;lqi++){
-var lt={id:Date.now()+lqi*10+(Math.random()*10|0),skType:tool.s,x:p.x+lqi*ltDxOff,y:p.y+lqi*ltDyOff,
+var lt={id:Date.now()+lqi*10+(Math.random()*10|0),skType:tool.s,x:_ltBaseX+lqi*ltDxOff,y:_ltBaseY+lqi*ltDyOff,
 tag:'LT-'+String(elIdCounter++).padStart(3,'0'),
 watts:ltInfo.watts,sys:ltInfo.sys||'LTG',_angle:0,_circuit:null,_phase:null,_isLight:true,
 elev_mm:defLtElev,
@@ -6524,6 +6966,7 @@ _pf:cn.pf||0.9,_voltage:cn.voltage||230,_poles:cn.poles||1,
 _loadType:cn.sysType||'balanced',_loadClass:cn.loadClass||'Lighting',
 _apparent:cn.apparent||Math.round(ltInfo.watts/(cn.pf||0.9))};
 EL_SOCKETS.push(lt);
+if(typeof ceilGridRegister==='function'&&typeof _ceilGrid!=='undefined'&&_ceilGrid)ceilGridRegister(lt.x,lt.y,lt.id,'LT:'+lt.skType,lt.tag);
 }
 try{draw();}catch(drawErr){console.error('draw() error after light placement:',drawErr);}
 var ltPlMsg=ltQty>1?ltQty+'\u00D7 '+ltInfo.name+' in line ('+ltDir+')':ltInfo.name;
@@ -7546,6 +7989,18 @@ var bx=midArc.x-tw/2-3/zm,by=midArc.y-fs-4/zm,bw=tw+6/zm,bh=fs+5/zm;
 cx.fillStyle='rgba(255,255,255,0.96)';cx.fillRect(bx,by,bw,bh);
 cx.strokeStyle=_phC;cx.lineWidth=0.8/zm;cx.strokeRect(bx,by,bw,bh);
 cx.fillStyle=_phC;cx.fillText(cktTag,midArc.x,midArc.y-1/zm);
+// ── CABLE SPEC label below circuit tag ──
+var cblInf=CABLE_DB[ckt.wire];
+if(cblInf){
+var cblTxt=cblInf.name+' '+cblInf.material+' '+cblInf.insulation;
+var cfs2=Math.max(2.2,3.2/zm);
+cx.font=cfs2+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='top';
+var ctw2=cx.measureText(cblTxt).width;
+var cLY=midArc.y+1/zm;
+cx.fillStyle='rgba(255,255,255,0.85)';cx.fillRect(midArc.x-ctw2/2-2/zm,cLY,ctw2+4/zm,cfs2+3/zm);
+cx.strokeStyle=_phC;cx.lineWidth=0.4/zm;cx.strokeRect(midArc.x-ctw2/2-2/zm,cLY,ctw2+4/zm,cfs2+3/zm);
+cx.fillStyle=_phC;cx.globalAlpha=0.75;cx.fillText(cblTxt,midArc.x,cLY+1/zm);cx.globalAlpha=1;
+}
 }
 });
 // ── Draw multi-select highlights for circuit creation mode ──
@@ -7564,6 +8019,7 @@ var _circuitSelectMode=false;
 var _circuitSelectedSockets=[];
 var _circuitWireStyle='arc'; // 'arc' or 'chamfer'
 var _circuitCounter=(typeof _circuitCounter!=='undefined')?_circuitCounter:1;
+var _expandingCircuit=null; // For expand-circuit mode
 
 // ── Toggle wire style globally ──
 function toggleCircuitWireStyle(style){
@@ -7604,9 +8060,22 @@ return true;
 
 // ── Step 2: Confirm selection → show DB panel picker ──
 function confirmCircuitSelection(){
-if(!_circuitSelectMode||_circuitSelectedSockets.length<2){
-alert('Select at least 2 sockets to create a circuit.');return;
+if(!_circuitSelectMode||_circuitSelectedSockets.length<1){
+alert('Select at least 1 socket.');return;
 }
+// ── EXPAND MODE: update existing circuit instead of creating new ──
+if(_expandingCircuit){
+svU();var exCkt=_expandingCircuit;
+// Clear old socket assignments
+exCkt.sockets.forEach(function(sid){var sk=EL_SOCKETS.find(function(s){return s.id==sid;});if(sk){sk._circuit=null;sk._phase=null;sk._dbTag=null;}});
+exCkt.sockets=_circuitSelectedSockets.slice();
+exCkt.totalWatts=0;
+exCkt.sockets.forEach(function(sid){var sk=EL_SOCKETS.find(function(s){return s.id==sid;});if(sk){exCkt.totalWatts+=sk.watts||100;sk._circuit=exCkt.loopTag;sk._phase=exCkt.phase;sk._dbTag=exCkt.dbTag;}});
+_circuitSelectMode=false;_circuitSelectedSockets=[];_expandingCircuit=null;
+draw();document.getElementById('cMode').textContent='\u2705 Circuit '+exCkt.loopTag+' expanded \u2014 '+exCkt.sockets.length+' sockets, '+exCkt.totalWatts+'W';
+return;
+}
+if(_circuitSelectedSockets.length<2){alert('Select at least 2 sockets to create a circuit.');return;}
 // Show DB panel selection popup
 var pop=document.createElement('div');pop.id='circuitDBPicker';
 pop.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:999999;background:#fff;border:2px solid #1A237E;border-radius:10px;padding:0;box-shadow:0 8px 24px rgba(0,0,0,0.3);font-family:Outfit;min-width:420px;max-height:80vh;overflow-y:auto;';
@@ -7688,15 +8157,17 @@ phase=suggest;if(document.getElementById('cktPhase'))document.getElementById('ck
 }
 svU();
 var wireStyle=_circuitWireStyle;
-// Calculate total watts
-var totalW=0;
+// Calculate total watts and weighted diversity
+var totalW=0;var totalDivW=0;
 _circuitSelectedSockets.forEach(function(sid){
 var sk=EL_SOCKETS.find(function(s){return s.id==sid;});
 if(sk){
 var info=SOCKET_DB[sk.skType]||LIGHT_DB[sk.skType];
-totalW+=sk.watts||(info?.defaultLoad)||100;
+var w=sk.watts||(info?.defaultLoad)||100;
+totalW+=w;totalDivW+=w*(sk._diversity||info?._diversity||1.0);
 }
 });
+var cktDiversity=totalW>0?parseFloat((totalDivW/totalW).toFixed(3)):1.0;
 // ── REVIT-STYLE CIRCUIT NUMBER: R1, R2, Y1, Y2, B1, B2 ──
 var dbCkts=EL_CIRCUITS.filter(function(c){return c.dbId==db.id;});
 var phaseCkts=dbCkts.filter(function(c){return c.phase===phase;});
@@ -7717,6 +8188,7 @@ wire:'FR_2.5',
 conduit:'CD_20',
 wireStyle:wireStyle,
 loopTag:loopTag,
+_diversity:cktDiversity,
 // Home run waypoints for stretchable routing (empty = straight line)
 _homeRunWaypoints:[]
 };
@@ -7740,8 +8212,86 @@ function cancelCircuitCreation(){
 document.getElementById('circuitDBPicker')?.remove();
 _circuitSelectMode=false;
 _circuitSelectedSockets=[];
+_expandingCircuit=null;
 draw();
 document.getElementById('cMode').textContent='Select';
+}
+
+// ═══ CIRCUIT SOCKET MANAGEMENT — Add/Remove/Move/Expand ═══
+function ctxAddSocketToCircuit(){
+hideCtx();var sk=window._ctxElecSocket;if(!sk)return;
+if(sk._circuit){alert('Socket '+sk.tag+' is already in circuit '+sk._circuit);return;}
+var pop=document.createElement('div');pop.id='addToCktPop';
+pop.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:999999;background:#fff;border:2px solid #2E7D32;border-radius:10px;padding:0;box-shadow:0 8px 24px rgba(0,0,0,0.3);font-family:Outfit;min-width:420px;max-height:70vh;overflow-y:auto;';
+var h='<div style="background:linear-gradient(135deg,#2E7D32,#388E3C);color:#fff;padding:10px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center">';
+h+='<span style="font-weight:700;font-size:0.85rem">\u2795 Add '+sk.tag+' to Circuit</span>';
+h+='<button onclick="document.getElementById(\'addToCktPop\').remove()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-weight:700">\u2715</button></div>';
+h+='<div style="padding:12px">';
+var dbGrp={};
+EL_CIRCUITS.forEach(function(c){if(!dbGrp[c.dbTag])dbGrp[c.dbTag]=[];dbGrp[c.dbTag].push(c);});
+Object.keys(dbGrp).forEach(function(dbTag){
+var grp=dbGrp[dbTag];var sysInfo=ELEC_SYS[grp[0].sys]||{col:'#333',name:grp[0].sys};
+h+='<div style="font-weight:700;font-size:0.72rem;color:'+sysInfo.col+';margin:8px 0 4px">\uD83D\uDD32 '+dbTag+' \u2014 '+sysInfo.name+'</div>';
+grp.forEach(function(c){
+var matchSys=c.sys===(sk.sys||'UTL');
+h+='<div onclick="svU();_addSocketToCkt(\''+sk.id+'\',\''+c.id+'\');document.getElementById(\'addToCktPop\').remove();" style="cursor:pointer;padding:6px 8px;margin-bottom:3px;border:2px solid '+(matchSys?'#4CAF50':'#eee')+';border-radius:6px;background:'+(matchSys?'#E8F5E9':'#fafafa')+'" onmouseover="this.style.background=\'#C8E6C9\'" onmouseout="this.style.background=\''+(matchSys?'#E8F5E9':'#fafafa')+'\'">';
+h+='<div style="font-weight:700;font-size:0.72rem;color:#333">'+c.loopTag+' <span style="color:'+({R:'#C62828',Y:'#F57F17',B:'#1565C0'}[c.phase]||'#333')+'">'+c.phase+'</span></div>';
+h+='<div style="font-size:0.6rem;color:#666">'+c.sockets.length+' pts | '+c.totalWatts+'W | MCB '+(MCB_DB[c.mcb]?.name||c.mcb)+'</div>';
+h+='</div>';
+});
+});
+h+='</div>';pop.innerHTML=h;document.body.appendChild(pop);
+}
+
+function _addSocketToCkt(skId,cktId){
+var sk=EL_SOCKETS.find(function(s){return s.id==skId;});
+var ckt=EL_CIRCUITS.find(function(c){return c.id===cktId;});
+if(!sk||!ckt)return;
+ckt.sockets.push(sk.id);ckt.totalWatts+=sk.watts||100;
+sk._circuit=ckt.loopTag;sk._phase=ckt.phase;sk._dbTag=ckt.dbTag;
+draw();document.getElementById('cMode').textContent='\u2705 Added '+sk.tag+' to '+ckt.loopTag;
+}
+
+function ctxRemoveSocketFromCircuit(){
+hideCtx();var sk=window._ctxElecSocket;if(!sk||!sk._circuit)return;
+svU();
+var ckt=EL_CIRCUITS.find(function(c){return c.loopTag===sk._circuit;});
+if(ckt){
+ckt.sockets=ckt.sockets.filter(function(sid){return String(sid)!==String(sk.id);});
+ckt.totalWatts=0;ckt.sockets.forEach(function(sid){var s2=EL_SOCKETS.find(function(s){return s.id==sid;});if(s2)ckt.totalWatts+=s2.watts||100;});
+if(ckt.sockets.length===0&&confirm('Circuit '+ckt.loopTag+' is now empty. Delete it?')){
+EL_CIRCUITS=EL_CIRCUITS.filter(function(c){return c.id!==ckt.id;});
+}
+}
+var oldTag=sk._circuit;sk._circuit=null;sk._phase=null;sk._dbTag=null;
+draw();document.getElementById('cMode').textContent='\u2716 Removed '+sk.tag+' from '+oldTag;
+}
+
+function ctxMoveSocketToCircuit(){
+hideCtx();var sk=window._ctxElecSocket;if(!sk||!sk._circuit)return;
+// Remove from current circuit first
+var oldCkt=EL_CIRCUITS.find(function(c){return c.loopTag===sk._circuit;});
+if(oldCkt){
+svU();oldCkt.sockets=oldCkt.sockets.filter(function(sid){return String(sid)!==String(sk.id);});
+oldCkt.totalWatts=0;oldCkt.sockets.forEach(function(sid){var s2=EL_SOCKETS.find(function(s){return s.id==sid;});if(s2)oldCkt.totalWatts+=s2.watts||100;});
+if(oldCkt.sockets.length===0){EL_CIRCUITS=EL_CIRCUITS.filter(function(c){return c.id!==oldCkt.id;});}
+}
+sk._circuit=null;sk._phase=null;sk._dbTag=null;
+draw();
+// Now show Add popup
+window._ctxElecSocket=sk;
+ctxAddSocketToCircuit();
+}
+
+function ctxExpandCircuit(){
+hideCtx();var sk=window._ctxElecSocket;if(!sk||!sk._circuit)return;
+var ckt=EL_CIRCUITS.find(function(c){return c.loopTag===sk._circuit;});
+if(!ckt)return;
+_expandingCircuit=ckt;
+_circuitSelectMode=true;
+_circuitSelectedSockets=ckt.sockets.slice();
+draw();
+document.getElementById('cMode').textContent='\u26A1 EXPAND CIRCUIT: '+ckt.loopTag+' ('+ckt.sockets.length+' sockets) | Ctrl+Click more sockets, Enter to confirm | ESC to cancel';
 }
 
 // ── Edit selected circuit ──
@@ -9717,6 +10267,51 @@ var MF_PRESETS={
 'Outdoor Sheltered':0.60,'Outdoor Exposed':0.50,'Clean Room':0.85,'Hospital':0.75,'Residential':0.75
 };
 
+// ═══ BUILDING ORIENTATION — Daylight Factor Multipliers ═══
+var ORIENTATION_DAYLIGHT={
+'North':{mult:0.6,desc:'Least direct sunlight, most uniform diffuse light',extLux:8000},
+'North-East':{mult:0.7,desc:'Morning sun, moderate daylight',extLux:12000},
+'East':{mult:0.85,desc:'Strong morning sunlight, moderate afternoon',extLux:20000},
+'South-East':{mult:0.9,desc:'Good morning + moderate afternoon sun',extLux:25000},
+'South':{mult:1.0,desc:'Maximum direct sunlight exposure (Northern hemisphere)',extLux:35000},
+'South-West':{mult:0.95,desc:'Strong afternoon sun, good total exposure',extLux:30000},
+'West':{mult:0.85,desc:'Strong afternoon/evening sun',extLux:20000},
+'North-West':{mult:0.7,desc:'Evening sun, moderate daylight',extLux:12000},
+'No Exterior Wall':{mult:0.0,desc:'Interior room — no daylight contribution',extLux:0}
+};
+
+// ═══ VENETIAN BLIND TRANSMITTANCE ═══
+var BLIND_TRANSMITTANCE={
+'None':{factor:1.0,desc:'No blinds — full daylight transmittance'},
+'Venetian Aluminium 25mm (Open)':{factor:0.55,desc:'25mm aluminium slats — open position'},
+'Venetian Aluminium 25mm (45°)':{factor:0.30,desc:'25mm aluminium slats — 45° angle'},
+'Venetian Aluminium 25mm (Closed)':{factor:0.05,desc:'25mm aluminium slats — fully closed'},
+'Venetian Aluminium 50mm (Open)':{factor:0.50,desc:'50mm aluminium slats — open position'},
+'Venetian Aluminium 50mm (45°)':{factor:0.25,desc:'50mm aluminium slats — 45° angle'},
+'Venetian Aluminium 50mm (Closed)':{factor:0.05,desc:'50mm aluminium slats — fully closed'},
+'Venetian Wood 50mm (Open)':{factor:0.45,desc:'50mm wooden slats — open position'},
+'Venetian Wood 50mm (45°)':{factor:0.22,desc:'50mm wooden slats — 45° angle'},
+'Venetian Wood 50mm (Closed)':{factor:0.03,desc:'50mm wooden slats — fully closed'},
+'Roller Blind (Light Fabric)':{factor:0.40,desc:'Light-filtering roller blind'},
+'Roller Blind (Medium Fabric)':{factor:0.20,desc:'Semi-opaque roller blind'},
+'Roller Blind (Blackout)':{factor:0.02,desc:'Blackout roller blind'},
+'Vertical Blind (Open)':{factor:0.50,desc:'Vertical fabric blinds — open'},
+'Vertical Blind (45°)':{factor:0.25,desc:'Vertical fabric blinds — 45°'},
+'Vertical Blind (Closed)':{factor:0.05,desc:'Vertical fabric blinds — closed'},
+'Curtain (Sheer/Voile)':{factor:0.55,desc:'Sheer curtain — light filtering'},
+'Curtain (Medium)':{factor:0.25,desc:'Medium weight curtain'},
+'Curtain (Heavy/Blackout)':{factor:0.03,desc:'Heavy blackout curtain'},
+'External Louver':{factor:0.35,desc:'External fixed louver/brise-soleil'}
+};
+
+// ═══ FLOOR CAVITY INDEX (as alternative to Room Index) ═══
+// Floor Cavity Ratio for luminaire-to-floor calculations
+function calcFloorIndex(L,W,hm){
+  // Floor Cavity Index = (L × W) / (Hm × (L + W)) — same as Room Index
+  // Also known as Room Ratio or Floor Index in some standards
+  return (L*W)/(hm*(L+W));
+}
+
 // ═══ SELECT ALL LIGHTS IN ZONE ═══
 function selectAllLightsInZone(){
   if(!selZone){
@@ -10048,6 +10643,29 @@ function openLuxCalculator(){
   h+=luxInput('luxGlazingRatio','Glazing %',Math.round(surf.glazingRatio*100),0,80,1);
   h+='</div>';
 
+  // ── ORIENTATION & DAYLIGHT CONTROL ──
+  h+='<div style="font-weight:700;font-size:0.78rem;color:#0D47A1;margin-bottom:6px;border-bottom:1px solid #90CAF9;padding-bottom:4px">\uD83E\uDDED Orientation & Daylight Control</div>';
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">';
+  // Orientation selector
+  h+='<div><label style="font-size:0.68rem;font-weight:600">Building Orientation</label>';
+  h+='<select id="luxOrientation" onchange="luxUpdateOrientation()" style="width:100%;padding:5px;border:1px solid #90CAF9;border-radius:4px;font-size:0.68rem">';
+  Object.keys(ORIENTATION_DAYLIGHT).forEach(function(k){
+    h+='<option value="'+k+'"'+(k==='South'?' selected':'')+'>'+k+' (\u00D7'+ORIENTATION_DAYLIGHT[k].mult+')</option>';
+  });
+  h+='</select>';
+  h+='<div id="luxOrientDesc" style="font-size:0.55rem;color:#666;margin-top:2px">'+ORIENTATION_DAYLIGHT['South'].desc+'</div></div>';
+  // Venetian blind selector
+  h+='<div><label style="font-size:0.68rem;font-weight:600">Window Treatment / Blinds</label>';
+  h+='<select id="luxBlindType" style="width:100%;padding:5px;border:1px solid #FFB74D;border-radius:4px;font-size:0.68rem">';
+  Object.keys(BLIND_TRANSMITTANCE).forEach(function(k){
+    h+='<option value="'+k+'"'+(k==='None'?' selected':'')+'>'+k+' (T='+BLIND_TRANSMITTANCE[k].factor+')</option>';
+  });
+  h+='</select>';
+  h+='<div style="font-size:0.55rem;color:#666;margin-top:2px">Daylight transmittance factor through blinds</div></div>';
+  // External illuminance
+  h+=luxInput('luxExtIllum','Ext. Illuminance (lux)',35000,0,120000,1000);
+  h+='</div>';
+
   // ── MAINTENANCE & ENVIRONMENT ──
   h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">';
   h+='<div><label style="font-size:0.68rem;font-weight:600">Environment</label>';
@@ -10137,6 +10755,15 @@ function luxApplyMF(){
   if(mf)document.getElementById('luxMF').value=mf;
 }
 
+function luxUpdateOrientation(){
+  var ori=document.getElementById('luxOrientation').value;
+  var od=ORIENTATION_DAYLIGHT[ori];
+  if(od){
+    document.getElementById('luxOrientDesc').textContent=od.desc;
+    document.getElementById('luxExtIllum').value=od.extLux;
+  }
+}
+
 function luxUpdateFixtureInfo(){
   var sel=document.getElementById('luxFixtureType').value;
   var info=LIGHT_DB[sel];
@@ -10185,8 +10812,19 @@ function calculateLux(){
   var CU=getCU(RI,rc,effWallRef,rf);
   var avgLux=Math.round((totalLm*CU*MF)/floorArea);
 
-  // Daylight contribution from glazing (simplified)
-  var daylightLux=glazRatio>0?Math.round(glazRatio*300*0.3):0; // ~300 lux exterior × DF
+  // Floor Index (same as Room Index but explicitly named)
+  var floorIndex=calcFloorIndex(L,W,hm);
+
+  // Daylight contribution — enhanced with orientation and blinds
+  var oriKey=document.getElementById('luxOrientation')?document.getElementById('luxOrientation').value:'South';
+  var ori=ORIENTATION_DAYLIGHT[oriKey]||{mult:1.0,extLux:35000};
+  var blindKey=document.getElementById('luxBlindType')?document.getElementById('luxBlindType').value:'None';
+  var blind=BLIND_TRANSMITTANCE[blindKey]||{factor:1.0};
+  var extIllum=parseFloat(document.getElementById('luxExtIllum')?.value)||ori.extLux;
+  // Daylight Factor = glazingRatio × VLT × blind transmittance × 0.3 (avg DF)
+  var vltAvg=0.4; // average VLT of glazing
+  var dayDF=glazRatio*vltAvg*blind.factor*0.3;
+  var daylightLux=glazRatio>0?Math.round(extIllum*dayDF*ori.mult):0;
   var effectiveLux=Math.round(avgLux*divF)+daylightLux;
 
   var spacingEst=Math.sqrt(floorArea/Math.max(nFix,1));
@@ -10251,10 +10889,14 @@ function calculateLux(){
   r+='<table style="width:100%;border-collapse:collapse;font-size:0.62rem;margin-top:6px">';
   [['Room',L+'m \u00D7 '+W+'m \u00D7 '+H+'m','Input'],['Floor Area',floorArea.toFixed(1)+' m\u00B2','L\u00D7W'],
    ['Mount Height (Hm)',hm.toFixed(2)+'m','H-WP'],['Room Index (K)',RI.toFixed(3),'(L\u00D7W)/(Hm\u00D7(L+W))'],
+   ['Floor Index',floorIndex.toFixed(3),'Same as RI per IS 3646'],
    ['RCR',RCR.toFixed(2),'5\u00D7Hm(L+W)/(L\u00D7W)'],['CU',CU.toFixed(3),'IES lookup'],
    ['MF',MF,'Maintenance'],['Total \u03A6',totalLm.toLocaleString()+' lm',nFix+' fixtures'],
    ['Avg Lux','<b>'+avgLux+' lx</b>','(n\u00D7\u03A6\u00D7CU\u00D7MF)/A'],
-   ['Daylight','+'+daylightLux+' lx','Glazing '+Math.round(glazRatio*100)+'%'],
+   ['Orientation',oriKey,'Mult: \u00D7'+ori.mult],
+   ['Blinds/Treatment',blindKey,'T='+blind.factor],
+   ['Ext. Illuminance',extIllum+' lux','At facade'],
+   ['Daylight','+'+daylightLux+' lx','DF='+((dayDF*100).toFixed(1))+'% \u00D7 Ext \u00D7 Orient'],
    ['Effective','<b style="color:'+statusCol+'">'+effectiveLux+' lx</b>','Final'],
    ['LPD',lpd.toFixed(1)+' W/m\u00B2','ECBC: 9-12 W/m\u00B2'],
    ['Fixtures Needed',nRequired,'For '+reqLux+' lux']
@@ -11311,6 +11953,19 @@ if(t==='DL'){
   cx.fillRect(-hw,-hh,pw,ph);cx.strokeRect(-hw,-hh,pw,ph);
 }
 // ──── NO TEXT — use annotations (clean plan view) ────
+// ── MSC BADGE — Multi-color ring + icon for MSC-placed lights ──
+if(lt._msc){
+  var _mscR2=Math.max(pw,ph)/2+4/zm;
+  cx.lineWidth=2/zm;cx.globalAlpha=0.8;
+  var _mscCols=['#E91E63','#FF9800','#4CAF50','#2196F3','#9C27B0'];
+  var _mscStep=Math.PI*2/5;
+  for(var _mi=0;_mi<5;_mi++){cx.strokeStyle=_mscCols[_mi];cx.beginPath();cx.arc(0,0,_mscR2,_mi*_mscStep-Math.PI/2,(_mi+1)*_mscStep-Math.PI/2);cx.stroke();}
+  // MSC diamond badge
+  var _bdS=3.5/zm;
+  cx.fillStyle='#E65100';cx.beginPath();cx.moveTo(hw+2/zm,-hh-2/zm-_bdS);cx.lineTo(hw+2/zm+_bdS,-hh-2/zm);cx.lineTo(hw+2/zm,-hh-2/zm+_bdS);cx.lineTo(hw+2/zm-_bdS,-hh-2/zm);cx.closePath();cx.fill();
+  cx.fillStyle='#fff';cx.font='bold '+(3.5/zm)+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('M',hw+2/zm,-hh-2/zm);
+  cx.globalAlpha=1;
+}
 cx.restore();
 });
 }

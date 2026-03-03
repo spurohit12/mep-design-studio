@@ -507,8 +507,8 @@ else if(f.tp==='elbow45'||f.tp==='bend45LR'){
   cx.beginPath();cx.arc(0,0,r*1.3,0,Math.PI/4);
   cx.lineTo(Math.cos(Math.PI/4)*r*0.5,Math.sin(Math.PI/4)*r*0.5);
   cx.arc(0,0,r*0.5,Math.PI/4,0,true);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle=col;cx.font=Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
-  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('45°',0,-r*0.3);
+  if(showAllLabels){cx.fillStyle=col;cx.font=Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('45°',0,-r*0.3);}
 }
 // ═══ 22.5° / 11.25° BENDS ═══
 else if(f.tp==='bend2245'||f.tp==='bend1130'){
@@ -517,9 +517,9 @@ else if(f.tp==='bend2245'||f.tp==='bend1130'){
   cx.beginPath();cx.arc(0,0,r*1.2,0,sweepAng);
   cx.lineTo(Math.cos(sweepAng)*r*0.6,Math.sin(sweepAng)*r*0.6);
   cx.arc(0,0,r*0.6,sweepAng,0,true);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle=col;cx.font=Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  if(showAllLabels){cx.fillStyle=col;cx.font=Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
   cx.textAlign='center';cx.textBaseline='middle';
-  cx.fillText(f.tp==='bend2245'?'22½°':'11¼°',0,-r*0.2);
+  cx.fillText(f.tp==='bend2245'?'22½°':'11¼°',0,-r*0.2);}
 }
 // ═══ TEE — T-shape with branch stub ═══
 else if(f.tp==='tee'||f.tp==='sweepTee'){
@@ -536,8 +536,8 @@ else if(f.tp==='tee'||f.tp==='sweepTee'){
   }else{
     cx.fillRect(-r*0.4,r*0.3,r*0.8,r*1.2);cx.strokeRect(-r*0.4,r*0.3,r*0.8,r*1.2);
   }
-  cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
-  cx.textAlign='center';cx.textBaseline='middle';cx.fillText(isSweep?'ST':'T',0,0);
+  if(showAllLabels){cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  cx.textAlign='center';cx.textBaseline='middle';cx.fillText(isSweep?'ST':'T',0,0);}
 }
 // ═══ Y-JOINT — 45° branch with sweep ═══
 else if(f.tp==='yJoint'||f.tp==='reducingY'||f.tp==='comboYTee'){
@@ -551,9 +551,9 @@ else if(f.tp==='yJoint'||f.tp==='reducingY'||f.tp==='comboYTee'){
   cx.lineTo(r*1.2,r*1.5);cx.lineTo(r*1.2+brW,r*1.5-brW*0.3);
   cx.lineTo(brW,r*0.4);cx.closePath();cx.fill();cx.stroke();
   // Labels
-  cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  if(showAllLabels){cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
   cx.textAlign='center';cx.textBaseline='middle';
-  cx.fillText(f.tp==='comboYTee'?'CY':'Y',0,0);
+  cx.fillText(f.tp==='comboYTee'?'CY':'Y',0,0);}
   if(f.tp==='comboYTee'){
     // Extra 1/8 bend at branch end
     cx.beginPath();cx.arc(r*1.2,r*1.5,r*0.5,0,Math.PI/4);cx.stroke();
@@ -568,16 +568,16 @@ else if(f.tp==='doubleY'){
   cx.beginPath();cx.moveTo(0,-r*0.4);cx.lineTo(r*1.1,-r*1.3);cx.lineTo(r*1.5,-r*1.1);cx.lineTo(r*0.4,-r*0.4);cx.closePath();cx.fill();cx.stroke();
   // Lower branch
   cx.beginPath();cx.moveTo(0,r*0.4);cx.lineTo(r*1.1,r*1.3);cx.lineTo(r*1.5,r*1.1);cx.lineTo(r*0.4,r*0.4);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
-  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('YY',0,0);
+  if(showAllLabels){cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('YY',0,0);}
 }
 // ═══ CROSS / 4-WAY ═══
 else if(f.tp==='cross'){
   cx.fillStyle='rgba(255,255,255,0)';
   cx.fillRect(-r*1.5,-r*0.4,r*3,r*0.8);cx.strokeRect(-r*1.5,-r*0.4,r*3,r*0.8);
   cx.fillRect(-r*0.4,-r*1.5,r*0.8,r*3);cx.strokeRect(-r*0.4,-r*1.5,r*0.8,r*3);
-  cx.fillStyle=col;cx.font='bold '+Math.max(5,6/zm)+'px JetBrains Mono';
-  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('+',0,1/zm);
+  if(showAllLabels){cx.fillStyle=col;cx.font='bold '+Math.max(5,6/zm)+'px JetBrains Mono';
+  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('+',0,1/zm);}
 }
 // ═══ REDUCER — Clean CAD-style tapered symbol ═══
 else if(f.tp==='reducer'){
@@ -605,11 +605,11 @@ else if(f.tp==='reducer'){
   cx.beginPath();cx.moveTo(-rLen*1.2,0);cx.lineTo(rLen*1.2,0);cx.stroke();
   cx.setLineDash([]);
   // Size labels — clean and minimal
-  cx.font=Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  if(showAllLabels){cx.font=Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
   cx.fillStyle=col;cx.textAlign='center';cx.textBaseline='bottom';
   var fromLbl='Ø'+fromSz;var toLbl='Ø'+toSz;
   cx.fillText(fromLbl,-rLen,-bigH-1.5/zm);
-  cx.fillText(toLbl,rLen,-smallH-1.5/zm);
+  cx.fillText(toLbl,rLen,-smallH-1.5/zm);}
 }
 // ═══ P-TRAP — U-bend with inlet/outlet ═══
 else if(f.tp==='pTrap'){
@@ -621,8 +621,8 @@ else if(f.tp==='pTrap'){
   // Water seal level
   cx.strokeStyle='#2196F3';cx.lineWidth=lwMed();cx.setLineDash([2/zm,2/zm]);
   cx.beginPath();cx.moveTo(-r*0.6,r*0.2);cx.lineTo(r*0.6,r*0.2);cx.stroke();cx.setLineDash([]);
-  cx.fillStyle=col;cx.font=Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
-  cx.textAlign='center';cx.textBaseline='bottom';cx.fillText('P',0,-2/zm);
+  if(showAllLabels){cx.fillStyle=col;cx.font=Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  cx.textAlign='center';cx.textBaseline='bottom';cx.fillText('P',0,-2/zm);}
 }
 // ═══ S-TRAP — S-bend ═══
 else if(f.tp==='sTrap'){
@@ -631,8 +631,8 @@ else if(f.tp==='sTrap'){
   cx.arc(-r*0.5,0,r*0.8,-Math.PI/2,Math.PI/2,false);
   cx.arc(r*0.5,r*0.8,r*0.8,Math.PI*1.5,Math.PI/2,true);cx.stroke();
   cx.fillStyle='#2196F3';cx.globalAlpha=0.2;cx.fillRect(-r*0.3,-r*0.1,r*0.6,r*0.4);cx.globalAlpha=1;
-  cx.fillStyle=col;cx.font=Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
-  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('S',r*0.8,-r*0.3);
+  if(showAllLabels){cx.fillStyle=col;cx.font=Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('S',r*0.8,-r*0.3);}
 }
 // ═══ FLOOR TRAP — Square with X pattern ═══
 else if(f.tp==='floorTrap'||f.tp==='nhaniTrap'||f.tp==='nhaniTrap3'||f.tp==='nhaniTrap4'||f.tp==='multiTrap'){
@@ -653,9 +653,9 @@ else if(f.tp==='floorTrap'||f.tp==='nhaniTrap'||f.tp==='nhaniTrap3'||f.tp==='nha
       cx.arc(Math.cos(mia)*r*0.7,Math.sin(mia)*r*0.7,2/zm,0,Math.PI*2);cx.fill();
     }
   }
-  cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  if(showAllLabels){cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
   cx.textAlign='center';cx.textBaseline='middle';
-  cx.fillText(f.tp==='nhaniTrap'?'NT':(f.tp==='nhaniTrap3'?'NT3':(f.tp==='nhaniTrap4'?'NT4':(f.tp==='multiTrap'?'MT':'FT'))),0,r*1.3);
+  cx.fillText(f.tp==='nhaniTrap'?'NT':(f.tp==='nhaniTrap3'?'NT3':(f.tp==='nhaniTrap4'?'NT4':(f.tp==='multiTrap'?'MT':'FT'))),0,r*1.3);}
 }
 // ═══ GULLY TRAP — Circle with grid ═══
 else if(f.tp==='gullyTrap'||f.tp==='backInlet'){
@@ -664,9 +664,9 @@ else if(f.tp==='gullyTrap'||f.tp==='backInlet'){
   // Grid pattern
   cx.lineWidth=lwMed();
   cx.beginPath();cx.moveTo(-r*0.5,0);cx.lineTo(r*0.5,0);cx.moveTo(0,-r*0.5);cx.lineTo(0,r*0.5);cx.stroke();
-  cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  if(showAllLabels){cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
   cx.textAlign='center';cx.textBaseline='middle';
-  cx.fillText(f.tp==='backInlet'?'BIG':'GT',0,r*1.3);
+  cx.fillText(f.tp==='backInlet'?'BIG':'GT',0,r*1.3);}
 }
 // ═══ CLEANOUT / INSPECTION ═══
 else if(f.tp==='cleanout'||f.tp==='doubleClean'||f.tp==='inspPiece'||f.tp==='doorBend'){
@@ -679,18 +679,18 @@ else if(f.tp==='cleanout'||f.tp==='doubleClean'||f.tp==='inspPiece'||f.tp==='doo
   if(f.tp==='doubleClean'){
     cx.beginPath();cx.moveTo(0,-r*0.8);cx.lineTo(0,r*0.8);cx.stroke();
   }
-  cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  if(showAllLabels){cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
   cx.textAlign='center';cx.textBaseline='middle';
   var lbl=f.tp==='doubleClean'?'DC':(f.tp==='inspPiece'?'IP':(f.tp==='doorBend'?'DB':'CO'));
-  cx.fillText(lbl,0,r*1.2);
+  cx.fillText(lbl,0,r*1.2);}
 }
 // ═══ VENT COWL ═══
 else if(f.tp==='cowl'||f.tp==='ventCowl'){
   cx.fillStyle='#fff';cx.strokeStyle=col;cx.lineWidth=lwMed();
   // Mushroom cap shape
   cx.beginPath();cx.arc(0,-r*0.3,r*0.8,Math.PI,0);cx.lineTo(r*0.4,r*0.8);cx.lineTo(-r*0.4,r*0.8);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
-  cx.textAlign='center';cx.textBaseline='top';cx.fillText('VC',0,r);
+  if(showAllLabels){cx.fillStyle=col;cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';
+  cx.textAlign='center';cx.textBaseline='top';cx.fillText('VC',0,r);}
 }
 // ═══ BOTTLE TRAP ═══
 else if(f.tp==='bottleTrap'){
@@ -780,7 +780,16 @@ cx.beginPath();cx.moveTo(0,-w*0.4);cx.lineTo(0,-w);cx.stroke();
 }else{
 cx.strokeRect(-w*0.5,-h*0.5,w,h);
 }
-// Label — REMOVED: Use annotations instead (clean drawing)
+// ── TAG ID — small text below fixture ──
+if(fx.tag){
+  if(fx._angle){cx.rotate(-fx._angle);}
+  var _tagFs=Math.max(2.5,3.5/zm);
+  cx.font='bold '+_tagFs+'px "JetBrains Mono"';
+  cx.textAlign='center';cx.textBaseline='top';
+  cx.fillStyle='rgba(0,0,0,0.55)';
+  cx.fillText(fx.tag,0,Math.max(w,h)+2/zm);
+  if(fx._angle){cx.rotate(fx._angle);}
+}
 // Connectors
 if(info.connectors){
 info.connectors.forEach((c,i)=>{
@@ -836,6 +845,19 @@ cx.lineTo(vx,vy+2/zm);cx.lineTo(vx-1.5/zm,vy);cx.closePath();cx.stroke();
 });
 }
 // ═══ ALL FIXTURE TEXT REMOVED — Use annotations instead ═══
+// ── MSC BADGE — Multi-color ring for MSC-placed fixtures ──
+if(fx._msc){
+  var _mscW=(info.plan.w/2)*mm2px(1)*10,_mscH=(info.plan.h/2)*mm2px(1)*10;
+  var _mscR2=Math.max(_mscW,_mscH)+5/zm;
+  cx.save();cx.lineWidth=2/zm;cx.globalAlpha=0.8;
+  var _mscCols=['#E91E63','#FF9800','#4CAF50','#2196F3','#9C27B0'];
+  var _mscStep=Math.PI*2/5;
+  for(var _mi=0;_mi<5;_mi++){cx.strokeStyle=_mscCols[_mi];cx.beginPath();cx.arc(fx.x,fx.y,_mscR2,_mi*_mscStep-Math.PI/2,(_mi+1)*_mscStep-Math.PI/2);cx.stroke();}
+  var _bdS=3.5/zm,_bdX=fx.x+_mscW+2/zm,_bdY=fx.y-_mscH-2/zm;
+  cx.fillStyle='#E65100';cx.beginPath();cx.moveTo(_bdX,_bdY-_bdS);cx.lineTo(_bdX+_bdS,_bdY);cx.lineTo(_bdX,_bdY+_bdS);cx.lineTo(_bdX-_bdS,_bdY);cx.closePath();cx.fill();
+  cx.fillStyle='#fff';cx.font='bold '+(3.5/zm)+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('M',_bdX,_bdY);
+  cx.globalAlpha=1;cx.restore();
+}
 }
 
 // Place fixture
@@ -950,9 +972,16 @@ cx.fillStyle='#fff';cx.strokeStyle=col;cx.lineWidth=2/zm;
 cx.beginPath();cx.arc(0,0,r*0.7,0,Math.PI*2);cx.fill();cx.stroke();
 }
 
-// Labels — REMOVED: Use annotations instead (clean drawing)
-// var spkFs=getMepFs('sprinkler');var spkSub=getMepSub('sprinkler');
-// All sprinkler text (tag, EL, drop/rise, finish) disabled — use 📝 Annotate
+// ── TAG ID — small text below sprinkler ──
+if(fx.tag&&!isVeryZoomed){
+  if(fx._angle){cx.rotate(-fx._angle);}
+  var _tagFs=Math.max(2.5,3.5/zm);
+  cx.font='bold '+_tagFs+'px "JetBrains Mono"';
+  cx.textAlign='center';cx.textBaseline='top';
+  cx.fillStyle='rgba(0,0,0,0.55)';
+  cx.fillText(fx.tag,0,r+2/zm);
+  if(fx._angle){cx.rotate(fx._angle);}
+}
 
 // Escutcheon indicator
 if(fx._escutcheon&&fx._escutcheon!=='None'){
@@ -1018,6 +1047,19 @@ if(_hasConn){
   cx.fillStyle='#fff';cx.font='bold '+fsPx(5)+'px Outfit';
   cx.textAlign='center';cx.textBaseline='middle';
   cx.fillText('✕',r+5/zm,-r-3/zm);
+}
+
+// ── MSC BADGE — Multi-color ring for MSC-placed sprinklers ──
+if(fx._msc){
+  var _mscR2=r+8/zm;
+  cx.lineWidth=2/zm;cx.globalAlpha=0.8;
+  var _mscCols=['#E91E63','#FF9800','#4CAF50','#2196F3','#9C27B0'];
+  var _mscStep=Math.PI*2/5;
+  for(var _mi=0;_mi<5;_mi++){cx.strokeStyle=_mscCols[_mi];cx.beginPath();cx.arc(0,0,_mscR2,_mi*_mscStep-Math.PI/2,(_mi+1)*_mscStep-Math.PI/2);cx.stroke();}
+  var _bdS=3.5/zm;
+  cx.fillStyle='#E65100';cx.beginPath();cx.moveTo(r+3/zm,-r-5/zm-_bdS);cx.lineTo(r+3/zm+_bdS,-r-5/zm);cx.lineTo(r+3/zm,-r-5/zm+_bdS);cx.lineTo(r+3/zm-_bdS,-r-5/zm);cx.closePath();cx.fill();
+  cx.fillStyle='#fff';cx.font='bold '+(3.5/zm)+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('M',r+3/zm,-r-5/zm);
+  cx.globalAlpha=1;
 }
 
 cx.restore();
@@ -1119,8 +1161,114 @@ _flexidrop:dropType});
 return {pipe:bestPipe.tag,drop:dropTag,flexidrop:dropType,dist:Math.round(distMm)};
 }
 
+// ═══ FIRE CALCULATION METHOD SELECTION MODAL ═══
+function showFireCalcMethodModal(){
+var old=document.getElementById('fireCalcMethodModal');if(old)old.remove();
+var sprinklers=PX.filter(function(fx){var info=PLUMB_FIX[fx.fxType];return info&&info._isSprinkler;});
+var firePipes=PP.filter(function(p){return p.sys==='FSM'||p.sys==='FSB'||p.sys==='FSD';});
+var hz=FIRE_HAZARD[currentFireHazard]||{name:'Ordinary I'};
+
+var m=document.createElement('div');m.id='fireCalcMethodModal';
+m.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:100003;display:flex;align-items:center;justify-content:center;';
+var h='<div style="background:#fff;border-radius:14px;box-shadow:0 12px 50px rgba(0,0,0,0.5);width:92%;max-width:900px;max-height:92vh;overflow-y:auto;">';
+
+// Header
+h+='<div style="background:linear-gradient(135deg,#B71C1C,#D50000);color:#fff;padding:16px 20px;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center">';
+h+='<div><div style="font-weight:700;font-size:1.1rem">🔥 Fire Sprinkler Hydraulic Calculation</div>';
+h+='<div style="font-size:0.65rem;opacity:0.9">Select calculation method — IS:15105 | NFPA 13 | NBC 2016 Part-IV</div></div>';
+h+='<button onclick="document.getElementById(\'fireCalcMethodModal\').remove()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer;font-weight:700;font-size:1rem">✕</button>';
+h+='</div>';
+
+h+='<div style="padding:16px 20px">';
+
+// System summary
+h+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">';
+h+='<div style="background:#FFEBEE;border-radius:8px;padding:10px;text-align:center;border-left:4px solid #D50000"><div style="font-size:0.6rem;color:#999">Sprinklers</div><div style="font-weight:700;font-size:1.2rem;color:#D50000">'+sprinklers.length+'</div></div>';
+h+='<div style="background:#FFEBEE;border-radius:8px;padding:10px;text-align:center;border-left:4px solid #E65100"><div style="font-size:0.6rem;color:#999">Fire Pipes</div><div style="font-weight:700;font-size:1.2rem;color:#E65100">'+firePipes.length+'</div></div>';
+h+='<div style="background:#FFF3E0;border-radius:8px;padding:10px;text-align:center;border-left:4px solid #F57F17"><div style="font-size:0.6rem;color:#999">Hazard Class</div><div style="font-weight:700;font-size:0.85rem;color:#E65100">'+hz.name+'</div></div>';
+h+='<div style="background:#E3F2FD;border-radius:8px;padding:10px;text-align:center;border-left:4px solid #1565C0"><div style="font-size:0.6rem;color:#999">Design Area</div><div style="font-weight:700;font-size:0.85rem;color:#1565C0">'+(hz.designArea||'—')+' m²</div></div>';
+h+='</div>';
+
+// 4 Method Cards
+var methods=[
+{n:1,name:'Four Point Method',std:'IS:15105',color:'#D50000',icon:'④',
+desc:'Hydraulic calculation from the 4 most remote sprinklers. Determines flow and pressure demand from the worst-case scenario.',
+steps:['Select 4 most remote sprinklers','Calculate flow at each (Q = K√P)','Sum flows + pipe friction losses','Add hose allowance','Determine total system demand']},
+{n:2,name:'Area/Density Method',std:'NFPA 13',color:'#1565C0',icon:'◆',
+desc:'Design based on density/area curves. Most widely used international method for fire sprinkler system design.',
+steps:['Determine occupancy hazard class','Read density from NFPA 13 curve','Calculate design area','Q = Area × Density','Add hose stream + safety factor']},
+{n:3,name:'Pipe Schedule Method',std:'NBC 2016',color:'#2E7D32',icon:'▤',
+desc:'Simplified pipe sizing from pre-determined tables. Suitable for light and ordinary hazard occupancies only.',
+steps:['Count sprinklers per branch line','Size pipes from NBC schedule table','Verify water supply adequacy']},
+{n:4,name:'Hydraulic Remote Area',std:'Full Analysis',color:'#6A1B9A',icon:'◉',
+desc:'Complete hydraulic analysis of the entire most remote area. Most accurate method with full Hazen-Williams friction loss calculation.',
+steps:['Identify hydraulically most remote area','Calculate all sprinklers in area','Trace critical path to water supply','Sum all friction losses (H-W)','Determine pump/tank requirement']}
+];
+
+h+='<div style="font-weight:700;font-size:0.85rem;color:#333;margin-bottom:10px;border-bottom:2px solid #D50000;padding-bottom:6px">Select Calculation Method</div>';
+h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">';
+
+methods.forEach(function(mt){
+h+='<div style="background:#fff;border:2px solid '+mt.color+'22;border-radius:10px;padding:14px;transition:all 0.2s;cursor:pointer" onmouseenter="this.style.borderColor=\''+mt.color+'\';this.style.boxShadow=\'0 4px 16px '+mt.color+'33\'" onmouseleave="this.style.borderColor=\''+mt.color+'22\';this.style.boxShadow=\'none\'">';
+h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
+h+='<div style="font-weight:700;font-size:0.9rem;color:'+mt.color+'">'+mt.icon+' Method '+mt.n+': '+mt.name+'</div>';
+h+='<span style="background:'+mt.color+'15;color:'+mt.color+';padding:2px 8px;border-radius:10px;font-size:0.6rem;font-weight:700">'+mt.std+'</span></div>';
+h+='<div style="font-size:0.68rem;color:#555;margin-bottom:8px;line-height:1.4">'+mt.desc+'</div>';
+h+='<div style="font-size:0.6rem;color:#888;margin-bottom:10px">';
+mt.steps.forEach(function(s,i){h+='<div style="padding:1px 0">'+((i+1))+'. '+s+'</div>';});
+h+='</div>';
+h+='<button onclick="document.getElementById(\'fireCalcMethodModal\').remove();calcFireSystem('+mt.n+')" style="width:100%;padding:10px;background:linear-gradient(135deg,'+mt.color+','+mt.color+'cc);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:0.78rem;cursor:pointer;font-family:Outfit;letter-spacing:0.5px">⚡ Calculate — '+mt.name+'</button>';
+h+='</div>';
+});
+
+h+='</div>';
+
+// Quick calc all button
+h+='<div style="text-align:center;margin-bottom:10px">';
+h+='<button onclick="document.getElementById(\'fireCalcMethodModal\').remove();showFirePipeCalc()" style="padding:10px 30px;background:linear-gradient(135deg,#37474F,#263238);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:0.75rem;cursor:pointer;font-family:Outfit">📊 Open Full Sizing Panel (Auto-Size + Hydraulics)</button>';
+h+='</div>';
+
+h+='<div style="font-size:0.52rem;color:#888;text-align:center;padding:6px;background:#fafafa;border-radius:4px">References: IS:15105 | NFPA 13 | NBC 2016 Part-IV | Hazen-Williams | Developed by MAARS TECH ENGINEERS</div>';
+h+='</div></div>';
+
+m.innerHTML=h;document.body.appendChild(m);
+// Click backdrop to close
+m.addEventListener('click',function(e){if(e.target===m)m.remove();});
+}
+
 // ═══ FIRE HYDRAULIC CALCULATION ═══
-function calcFireSystem(){
+function calcFireSystem(method){
+// ═══ PRE-CHECK: Require defined source and source pressure ═══
+var _fireSrcs=PP.filter(function(p){return PIPE_SYS[p.sys]&&PIPE_SYS[p.sys].isFire&&(p._isSource||p._isInlet||p._sourceP||p._inletPressure);});
+if(typeof PIPE_SOURCES!=='undefined'){
+  PIPE_SOURCES.forEach(function(s){
+    if(s.sys==='FSM'||s.sys==='FSB'||s.sys==='FHM'){
+      var best=null,bestD=9999;
+      PP.forEach(function(fp){if(!PIPE_SYS[fp.sys]||!PIPE_SYS[fp.sys].isFire)return;
+        var d1=Math.sqrt((fp.start.x-s.x)**2+(fp.start.y-s.y)**2);
+        var d2=Math.sqrt((fp.end.x-s.x)**2+(fp.end.y-s.y)**2);
+        if(Math.min(d1,d2)<100&&Math.min(d1,d2)<bestD){bestD=Math.min(d1,d2);best=fp;}
+      });
+      if(best&&!_fireSrcs.some(function(e){return e.id===best.id;}))_fireSrcs.push(best);
+    }
+  });
+}
+if(_fireSrcs.length===0){
+  alert('⚠ No Fire Source Defined!\n\nYou must define a water source before running calculations.\n\nHow to set source:\n• 🔥⚙ Size Panel → Click "Set Source"\n• Right-click a fire main pipe → "Mark as Source"\n• Place a PIPE_SOURCE marker on the riser\n\nAlso set source pressure (bar) for accurate hydraulic analysis.');
+  return;
+}
+var _hasPressure=_fireSrcs.some(function(p){return p._sourceP||p._inletPressure;});
+if(!_hasPressure&&typeof PIPE_SOURCES!=='undefined'){
+  _hasPressure=PIPE_SOURCES.some(function(s){return s.pressure&&s.pressure>0;});
+}
+if(!_hasPressure){
+  var setPressure=prompt('⚠ Source Pressure Not Set!\n\nEnter source pressure (bar) at the fire riser/pump:\n\nTypical values:\n• Municipal supply: 2-4 bar\n• Fire pump: 7-10 bar\n• Gravity tank (10m head): ~1 bar','7');
+  if(setPressure===null)return;
+  var pVal=parseFloat(setPressure);
+  if(isNaN(pVal)||pVal<=0){alert('Invalid pressure value.');return;}
+  _fireSrcs[0]._sourceP=pVal;
+  _fireSrcs[0]._isSource=true;
+}
 // ═══ STEP 0: AUTO-SIZE PIPES BASED ON SPRINKLER COUNT (NBC2016/NFPA) ═══
 console.log('🔥 STEP 0: Auto-sizing pipes based on sprinkler count...');
 autoSizeFirePipes();
@@ -1159,7 +1307,7 @@ return info&&info._isSprinkler;
 if(sprinklers.length===0){alert('No sprinklers placed. Place sprinklers first.');return;}
 
 var hz=FIRE_HAZARD[currentFireHazard];
-var method=prompt('Select Calculation Method:\n1 = Four Point Method (IS:15105)\n2 = Area/Density Method (NFPA 13)\n3 = Pipe Schedule Method\n4 = Hydraulic Remote Area (Full)','1');
+if(!method){method=prompt('Select Calculation Method:\n1 = Four Point Method (IS:15105)\n2 = Area/Density Method (NFPA 13)\n3 = Pipe Schedule Method\n4 = Hydraulic Remote Area (Full)','1');}
 if(!method)return;
 
 var results={method:parseInt(method),hazard:hz,sprinklerCount:sprinklers.length,pipes:[],
@@ -3902,6 +4050,7 @@ m.innerHTML=h;document.body.appendChild(m);
 var _boqCompany='MAARS TECH ENGINEERS';
 var _boqDeveloper='Developed by MAARS TECH ENGINEERS';
 var _boqDate=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+var _boqRevision='R0';
 var _boqProject='';
 
 // ═══ GENERIC EXPORT HELPERS ═══
@@ -5173,8 +5322,11 @@ var _helpTabs=[
 {id:'helpEdit',label:'✏ Edit Commands',color:'#4A148C'},
 {id:'helpNav',label:'🖱 Select & Navigate',color:'#00695C'},
 {id:'helpHVAC',label:'🌀 HVAC',color:'#1565C0'},
+{id:'helpElec',label:'⚡ Electrical',color:'#FF6F00'},
 {id:'helpPlmb',label:'🔧 Plumbing',color:'#00838F'},
 {id:'helpFire',label:'🔥 Fire',color:'#D50000'},
+{id:'helpLV',label:'📡 LV/ELV',color:'#00695C'},
+{id:'helpArch',label:'🏛 Architecture',color:'#795548'},
 {id:'helpKeys',label:'⌨ Shortcuts',color:'#E65100'},
 {id:'helpAlign',label:'📐 Alignment',color:'#2E7D32'}
 ];
@@ -5188,7 +5340,7 @@ var m=document.createElement('div');m.id='helpMenuPop';
 m.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.4);z-index:100002;max-height:92vh;overflow:hidden;width:96%;max-width:980px;';
 var h='<div style="background:linear-gradient(135deg,#6A1B9A,#4A148C);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">';
 h+='<div><div style="font-weight:700;font-size:1rem;">📖 '+_boqCompany+' — Help & Commands</div>';
-h+='<div style="font-size:0.6rem;opacity:0.9;">HVAC / Plumbing / Fire Design Tool | V9.22 Build 42</div></div>';
+h+='<div style="font-size:0.6rem;opacity:0.9;">HVAC / Electrical / Plumbing / Fire / LV-ELV / Architecture | V9.22 Build 42</div></div>';
 h+='<div style="display:flex;gap:4px;">';
 h+='<button onclick="showEditCommandsPDF()" style="padding:4px 10px;background:#D50000;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.6rem;font-weight:700;">📄 Export PDF</button>';
 h+='<button onclick="document.getElementById(\'helpMenuPop\').remove()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;padding:4px 12px;border-radius:4px;cursor:pointer;font-weight:700;">✕</button></div></div>';
@@ -5216,9 +5368,12 @@ h+='<p style="font-size:0.7rem;line-height:1.7;">Click the <strong>📖 Help</st
 h+='<ul style="font-size:0.68rem;line-height:1.8;padding-left:18px;margin-top:4px;">';
 h+='<li><strong>✏ Edit Commands</strong> — All drawing edit operations: Align, Trim, Extend, Offset, Mirror, Rotate Free</li>';
 h+='<li><strong>🖱 Select & Navigate</strong> — Selection, zoom, pan, grid, measure, area, array copy</li>';
-h+='<li><strong>🌀 HVAC</strong> — Duct drawing, sizing, fitting placement, CFM auto-sizing, elevation</li>';
+h+='<li><strong>🌀 HVAC</strong> — Ducts, VAV, dampers, flex connect, AHU plenum, flat oval, equipment SA/RA</li>';
+h+='<li><strong>⚡ Electrical</strong> — Sockets, DB panels, circuits, auto-loop, lights, raceways, conduits, cable trays</li>';
 h+='<li><strong>🔧 Plumbing</strong> — Pipe drawing, fixture placement, valve insertion, riser tools</li>';
 h+='<li><strong>🔥 Fire</strong> — Sprinkler placement, editing, connecting, auto-placement, hazard</li>';
+h+='<li><strong>📡 LV/ELV</strong> — FAS, CCTV, access control, PA, WiFi, BMS, gas suppression, VESDA</li>';
+h+='<li><strong>🏛 Architecture</strong> — Walls, partitions, doors, windows, stairs, ceilings, roofs, finishes</li>';
 h+='<li><strong>⌨ Shortcuts</strong> — All keyboard shortcuts at a glance</li>';
 h+='<li><strong>📐 Alignment</strong> — Revit-style alignment guide system explanation</li></ul>';
 h+='<p style="font-size:0.68rem;margin-top:6px;">Click <strong>📄 Export PDF</strong> (top right) to generate a printable reference document.</p></div>';
@@ -5260,10 +5415,17 @@ h+='</tbody></table></div>';
 h+='<div id="helpHVAC" class="helpTabC" style="display:none;">';
 h+='<h3 style="color:#1565C0;font-size:0.9rem;margin:4px 0 8px;border-bottom:2px solid #1565C0;padding-bottom:4px;">🌀 HVAC Commands</h3>';
 h+=_helpTH(['Action','Access','How to Use','Description'],'#1565C0');
-[['Draw Duct','Select system → Click','Click start → end','Auto velocity, gauge, weight'],['Edit Size','Double-click','Enter W×H','Apply globally option'],['Edit Elevation','Right-click → 📐','Enter mm FFL','For coordination'],['Continue','Right-click → 🔧','Click continue','Same properties'],['Start From Here','Right-click → ➡','On existing duct','New duct from point'],['Add Fitting','Select → Click duct','Elbow/Tee → body','Auto-sizes to duct'],['Auto-Size CFM','Enter CFM','Auto-calculates','Velocity method'],['Label Drag','Drag label','Reposition','Without moving duct'],['Duct Schedule','📋 D.Sch','Toolbar','With remarks'],['HVAC BOQ','🌀HVAC','Toolbar','PDF/Excel/Save']].forEach(function(c){h+=_helpRow(c);});
+[['Draw Duct','Select system → Click','Click start → end','Auto velocity, gauge, weight'],['Flat Oval Duct','Shape → Oval','Click start → end','ASHRAE OD-series fittings'],['Edit Size','Double-click','Enter W×H','Apply globally option'],['Edit Elevation','Right-click → 📐','Enter mm FFL','For coordination'],['Continue','Right-click → 🔧','Click continue','Same properties'],['Start From Here','Right-click → ➡','On existing duct','New duct from point'],['Add Fitting','Select → Click duct','Elbow/Tee → body','Auto-sizes to duct'],['Auto-Size CFM','Enter CFM','Auto-calculates','Velocity method'],['VAV Rectangular','▭ Rect button','Select model → place','Auto-taper to duct'],['VAV Flat Oval','⬭ Oval button','Select model → place','Flat oval inlet/outlet'],['VAV PID-SL','▤ SL button','Select model → place','Round inlet + attenuator'],['VCD / Dampers','🎛 VCD buttons','Click on duct','OBD/PBD/Iris/Butterfly'],['Connect to Duct','Right-click terminal','〰 Connect to Duct','Max 1.0m flex duct'],['Connect All','Right-click → 〰','Connect All Terminals','Batch flex connect'],['Auto-Connect All','Right-click → 🎯','Auto-Connect HVAC','Snap all items to duct'],['AHU Plenum','Right-click → ⊟','Configure Plenum','Multi-port auto-size'],['Equipment SA/RA','Right-click equip','Start SA/RA Duct','Duct from equipment'],['Label Drag','Drag label','Reposition','Without moving duct'],['Duct Schedule','📋 D.Sch','Toolbar','With remarks'],['HVAC BOQ','🌀HVAC','Toolbar','PDF/Excel/Save']].forEach(function(c){h+=_helpRow(c);});
 h+='</tbody></table></div>';
 
-// ═══ TAB 4: PLUMBING ═══
+// ═══ TAB 4: ELECTRICAL ═══
+h+='<div id="helpElec" class="helpTabC" style="display:none;">';
+h+='<h3 style="color:#FF6F00;font-size:0.9rem;margin:4px 0 8px;border-bottom:2px solid #FF6F00;padding-bottom:4px;">⚡ Electrical Commands</h3>';
+h+=_helpTH(['Action','Access','How to Use','Description'],'#FF6F00');
+[['Place Socket','⚡ Socket button','Select type → Click canvas','UPS/Raw/Utility/Kitchen/HVAC'],['Place Light','💡 Light button','Select fixture → Click','LED/Emergency/Sensor types'],['Place DB Panel','🔧 DB button','Select SPN/TPN → Click','4 to 16-way boards'],['Draw Raceway','📌 Raceway button','Select size → Click-click','PVC IS:14772 50-400mm'],['Draw Conduit','📌 Conduit button','Select size → Click-click','PVC/GI 20-32mm IS:9537'],['Draw Cable Tray','📦 Cable Tray button','Select size → Click-click','20-100mm tray height'],['Place Conduit Fitting','⚙ Fitting button','Select → Click conduit','Tee/Cross/Elbow/Coupler'],['Auto-Loop Circuits','🔗 Auto-Loop button','Config → Execute','Group + assign to DBs'],['Selection Loop','Select → Press L','Select sockets → L','Create circuit from selection'],['Quick Loop','Select → Shift+L','Select sockets → Shift+L','Auto-assign nearest DB'],['Circuit Manager','📊 Circ.Mgr button','View/edit circuits','Phase/MCB/Wire/Conduit'],['Auto-Balance Phases','Circ.Mgr → Balance','Click Auto-Balance','Even R/Y/B distribution'],['M-Copy Sockets','⊞ MCopy / M key','Click socket → place copies','Multi-copy with preview'],['Edit Socket','Right-click → ✏','Modify load/watts/PF','Full property editor'],['DB Schedule/SLD','Right-click DB → 📋','View schedule','Single-line diagram'],['Floor Panel','⬚ Floor Panel','Select combo → Click','Workstation UPS+Raw+Data'],['Place Sensor','💡 Sensors tab','PIR/Occupancy/Daylight','Motion + BMS control'],['Place UPS','🟢 UPS button','Select kVA → Click','1-80 kVA models'],['Cable Capacity','📐 Cable Cap button','View fill % table','45% fill rule check'],['Electrical BOQ','⚡ELEC button','Toolbar','PDF/Excel/Save']].forEach(function(c){h+=_helpRow(c);});
+h+='</tbody></table></div>';
+
+// ═══ TAB 5: PLUMBING ═══
 h+='<div id="helpPlmb" class="helpTabC" style="display:none;">';
 h+='<h3 style="color:#00838F;font-size:0.9rem;margin:4px 0 8px;border-bottom:2px solid #00838F;padding-bottom:4px;">🔧 Plumbing Commands</h3>';
 h+=_helpTH(['Action','Access','How to Use','Description'],'#00838F');
@@ -5277,14 +5439,28 @@ h+=_helpTH(['Action','Access','How to Use','Description'],'#B71C1C');
 [['Place Sprinkler','▼SP / ▼QR / ▲UP','Click canvas','Does NOT auto-connect'],['Edit Sprinkler','Right-click → 🔧','Type/temp/elev/finish','Full property editor'],['Connect to Pipe','Right-click → 🔗','Auto-finds nearest','Creates drop pipe'],['Multi-Connect','🔗 Conn button','Select multiple','Batch connection'],['Auto-Place','Right-click area → 🔥','Config spacing/pattern','Grid/Stagger/Diamond'],['Hazard Class','Dropdown','Light to EH-II','Coverage + spacing'],['Coverage Info','Right-click → 📊','View compliance','IS:15105 / NFPA 13'],['Fire Valve','Valve buttons','Click pipe','UL listed'],['Array Copy','Right-click → 📐','Count + spacing','Branch layout'],['Move','M key / Right-click','Start → End','Red ghosts + alignment'],['Fire Pipe Sizing','🔥📐Size button','Auto-sizes + Hydraulic calc','NBC2016/IS:15105/NFPA13 schedule+H-W'],['Fire BOQ','🔥FIRE','Toolbar','PDF/Excel/Save'],['DXF Export All','📐 DXF All button','HVAC+Plumbing+Fire layout','Full layout export to AutoCAD DXF']].forEach(function(c){h+=_helpRow(c);});
 h+='</tbody></table></div>';
 
-// ═══ TAB 6: KEYBOARD SHORTCUTS ═══
+// ═══ TAB 7: LV / ELV ═══
+h+='<div id="helpLV" class="helpTabC" style="display:none;">';
+h+='<h3 style="color:#00695C;font-size:0.9rem;margin:4px 0 8px;border-bottom:2px solid #00695C;padding-bottom:4px;">📡 LV / ELV Commands</h3>';
+h+=_helpTH(['Action','Access','How to Use','Description'],'#00695C');
+[['FAS Devices','LV Menu → FAS','Select detector → Click','Smoke/Heat/Duct/Beam'],['HSSD / VESDA','LV Menu → HSSD','Select unit → Click','Aspirating detection'],['Gas Suppression','LV Menu → GAS_SUP','Select agent → Click','FM200/Novec/IG541/CO2'],['Modular Suppress.','LV Menu → MOD_SUP','Select module → Click','Modular fire suppression'],['Fire Extinguisher','LV Menu → FE','Select type → Click','Portable/Mobile'],['PA / VAIE','LV Menu → PA','Speaker/Amp → Click','EN 54-16 compliance'],['CCTV','LV Menu → CCTV','Dome/Bullet/PTZ → Click','Camera + NVR + POE'],['Access Control','LV Menu → ACS','Reader/Lock → Click','EN 60839 compliance'],['Structured Cabling','LV Menu → SCS','Patch/Rack → Click','TIA-568 standard'],['BMS / IBMS','LV Menu → BMS','Controller/DDC → Click','BACnet/Modbus'],['WiFi AP','LV Menu → WIFI','Select AP → Click','802.11 coverage'],['Nurse Call','LV Menu → NCS','Unit/Station → Click','Hospital nurse call'],['Intercom','LV Menu → ICOM','Unit/Gateway → Click','Intercom system'],['Water Leak','LV Menu → WLD','Sensor → Click','Water leak detection'],['Rodent Repellent','LV Menu → RODENT','Emitter → Click','Rodent repellent'],['Heat Sense Cable','LV Menu → HSC','Cable → Click','Linear heat detection'],['FAS Coverage','FAS Cov Toggle','Click toggle','Show detection circles'],['FAS Coverage Report','FAS Report button','Generate report','NBC spacing compliance'],['FAS Auto-Loop','FAS Loop button','Auto-connect to FACP','Nearest-neighbor chain'],['CCTV/WiFi Loop','Loop Manager','Auto-route by type','Address assignment'],['Gas Piping','Gas Pipe tool','Select agent → draw','DN20-100 piping'],['VESDA Conduit','VESDA Conduit tool','Select PVC → draw','Sampling holes @ 1m'],['LV BOQ','LV BOQ button','Toolbar','Device count + specs']].forEach(function(c){h+=_helpRow(c);});
+h+='</tbody></table></div>';
+
+// ═══ TAB 8: ARCHITECTURE ═══
+h+='<div id="helpArch" class="helpTabC" style="display:none;">';
+h+='<h3 style="color:#795548;font-size:0.9rem;margin:4px 0 8px;border-bottom:2px solid #795548;padding-bottom:4px;">🏛 Architecture Commands</h3>';
+h+=_helpTH(['Action','Access','How to Use','Description'],'#795548');
+[['Draw Wall','Wall button','Click 2 points','Structural wall IS:1905'],['Draw Partition','Partition button','Click 2 points','Lightweight internal'],['Draw Glazing','Glazing button','Click 2 points','Curtain wall IS:14900'],['Place Door','Door button','Click on wall','Auto-fits NBC/IS:4351'],['Place Window','Window button','Click on wall','Auto-fits NBC/IS:1361'],['Draw Staircase','Stair button','Config → draw','Straight/L/U/Spiral'],['Wall Opening','Opening button','Click on wall','Passages/Niches'],['Floor Opening','Floor Open button','Draw rectangle','Shaft/Stair cutout'],['Draw Floor Area','Floor Sketch button','Rect or Polygon','Floor plan area'],['Draw Ceiling','Ceiling Sketch button','Rect or Polygon','Ceiling layout + height'],['Draw False Ceiling','False Ceil button','Grid/Gypsum/Baffle','Tile pattern IS:2095'],['Draw Roof','Roof button','Select profile','Flat/Pitched/Hip/Gable'],['Roof Cutout','Roof Cutout button','Draw rectangle','Skylight/Vent opening'],['Offset Wall','Modify → Offset','Click wall → distance','Parallel offset copy'],['Mirror Wall','Modify → Mirror','Click wall → axis','Mirror across line'],['Trim/Extend Wall','Modify → Trim','Click boundary → wall','Trim at intersection'],['Split Wall','Modify → Split','Click point on wall','Split into segments'],['Auto-Join Walls','Modify → Join','Click 2 walls','Extend + join corner'],['Edit Wall Finish','Right-click → Finish','Paint/Wallpaper/Texture','Material schedule'],['Painting Area','Painting Area tool','Rect or Polygon','Paint schedule zones'],['Arch Schedule','Schedule button','Toolbar','Walls/Doors/Windows'],['Arch BOQ','BOQ button','Toolbar','Finishes + materials']].forEach(function(c){h+=_helpRow(c);});
+h+='</tbody></table></div>';
+
+// ═══ TAB 9: KEYBOARD SHORTCUTS ═══
 h+='<div id="helpKeys" class="helpTabC" style="display:none;">';
 h+='<h3 style="color:#E65100;font-size:0.9rem;margin:4px 0 8px;border-bottom:2px solid #E65100;padding-bottom:4px;">⌨ Keyboard Shortcuts</h3>';
 h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">';
 h+='<div style="background:#FFF3E0;border-radius:6px;padding:10px;"><h4 style="color:#E65100;font-size:0.75rem;margin-bottom:6px;">General</h4>';
-[['M','Move'],['R','Rotate 90°'],['Del','Delete'],['Ctrl+Z','Undo (50)'],['Ctrl+Y','Redo'],['Ctrl+C','Copy'],['Ctrl+V','Paste'],['ESC','Cancel']].forEach(function(s){h+='<div style="display:flex;justify-content:space-between;padding:2px 0;font-size:0.65rem;border-bottom:1px solid rgba(0,0,0,0.05);"><span style="background:#f5f5f5;padding:1px 6px;border-radius:3px;font-family:Consolas;font-weight:700;font-size:0.6rem;">'+s[0]+'</span><span>'+s[1]+'</span></div>';});
+[['M','Move'],['R','Rotate 90°'],['Del','Delete'],['Ctrl+Z','Undo (50)'],['Ctrl+Y','Redo'],['Ctrl+C','Copy'],['Ctrl+V','Paste'],['ESC','Cancel'],['L','Selection Loop'],['Shift+L','Quick Loop'],['O','ORTHO mode']].forEach(function(s){h+='<div style="display:flex;justify-content:space-between;padding:2px 0;font-size:0.65rem;border-bottom:1px solid rgba(0,0,0,0.05);"><span style="background:#f5f5f5;padding:1px 6px;border-radius:3px;font-family:Consolas;font-weight:700;font-size:0.6rem;">'+s[0]+'</span><span>'+s[1]+'</span></div>';});
 h+='</div><div style="background:#E3F2FD;border-radius:6px;padding:10px;"><h4 style="color:#1565C0;font-size:0.75rem;margin-bottom:6px;">Navigation</h4>';
-[['Space+Drag','Pan'],['+ / Scroll','Zoom In'],['- / Scroll','Zoom Out'],['F','Zoom Fit'],['G','Grid'],['Dbl-Click','Edit duct'],['Right-Click','Context menu']].forEach(function(s){h+='<div style="display:flex;justify-content:space-between;padding:2px 0;font-size:0.65rem;border-bottom:1px solid rgba(0,0,0,0.05);"><span style="background:#f5f5f5;padding:1px 6px;border-radius:3px;font-family:Consolas;font-weight:700;font-size:0.6rem;">'+s[0]+'</span><span>'+s[1]+'</span></div>';});
+[['Space+Drag','Pan'],['+ / Scroll','Zoom In'],['- / Scroll','Zoom Out'],['F','Zoom Fit'],['G','Grid'],['H','Hide selected'],['Shift+H','Show all'],['Ctrl+H','Toggle labels'],['E','Edit elevation'],['Dbl-Click','Edit duct'],['Right-Click','Context menu']].forEach(function(s){h+='<div style="display:flex;justify-content:space-between;padding:2px 0;font-size:0.65rem;border-bottom:1px solid rgba(0,0,0,0.05);"><span style="background:#f5f5f5;padding:1px 6px;border-radius:3px;font-family:Consolas;font-weight:700;font-size:0.6rem;">'+s[0]+'</span><span>'+s[1]+'</span></div>';});
 h+='</div></div></div>';
 
 // ═══ TAB 7: ALIGNMENT ═══
@@ -5321,14 +5497,14 @@ printWin.document.write('.footer{text-align:center;padding:12px;color:#666;font-
 printWin.document.write('@media print{body{padding:10px}.header{-webkit-print-color-adjust:exact;print-color-adjust:exact}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>');
 
 // HEADER
-printWin.document.write('<div class="header"><h1>'+_boqCompany+'</h1><p>HVAC / Plumbing / Fire Protection Design Tool — Complete Command Reference</p><p style="font-size:8pt;margin-top:4px;">Version 9.8 Build 41 | Generated: '+new Date().toLocaleString('en-IN')+'</p></div>');
+printWin.document.write('<div class="header"><h1>'+_boqCompany+'</h1><p>HVAC / Electrical / Plumbing / Fire / LV-ELV / Architecture — Complete Command Reference</p><p style="font-size:8pt;margin-top:4px;">Version 9.22 Build 42 | Generated: '+new Date().toLocaleString('en-IN')+'</p></div>');
 
 // HELP MENU REFERENCE CALLOUT
 printWin.document.write('<div style="background:linear-gradient(135deg,#F3E5F5,#EDE7F6);border:2px solid #6A1B9A;border-radius:8px;padding:14px;margin-bottom:14px;">');
 printWin.document.write('<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><span style="font-size:22pt;">📖</span><div><strong style="color:#4A148C;font-size:12pt;">All these commands are available in the interactive Help Menu</strong><br><span style="font-size:9pt;color:#666;">You can review and use every command listed below directly from within the application.</span></div></div>');
 printWin.document.write('<div style="background:#fff;border-radius:6px;padding:10px;font-size:9.5pt;line-height:1.6;">');
 printWin.document.write('<strong>How to open:</strong> Click the <strong style="background:#F3E5F5;padding:2px 8px;border-radius:4px;border:1px solid #CE93D8;">📖 Help</strong> button in the toolbar (located next to 🌀HVAC, 🔧PLMB, 🔥FIRE buttons).<br>');
-printWin.document.write('<strong>What you get:</strong> An interactive popup with <strong>8 tabbed sections</strong> — How to Use, Edit Commands, Select &amp; Navigate, HVAC, Plumbing, Fire, Shortcuts, Alignment.<br>');
+printWin.document.write('<strong>What you get:</strong> An interactive popup with <strong>11 tabbed sections</strong> — How to Use, Edit Commands, Select &amp; Navigate, HVAC, Electrical, Plumbing, Fire, LV/ELV, Architecture, Shortcuts, Alignment.<br>');
 printWin.document.write('<strong>How it works:</strong> The Help Menu stays open while you work on the canvas. Read the instructions, then execute the command directly. No need to close Help first.<br>');
 printWin.document.write('<strong>Export:</strong> Click <strong>📄 Export PDF</strong> inside the Help Menu to regenerate this document anytime.');
 printWin.document.write('</div></div>');
@@ -5387,21 +5563,54 @@ printWin.document.write('<div class="section"><h2>3. HVAC Specific Commands</h2>
 printWin.document.write('<table><tr><th>Action</th><th>Access</th><th>How to Use</th><th>Description</th></tr>');
 var hvacCmds=[
 ['Draw Duct','Select system + click canvas','Select duct type → Click start → Click end','Draws duct segment. Auto-calculates velocity, pressure drop, gauge, weight'],
+['Flat Oval Duct','Shape dropdown → Oval','Select Oval shape → Click start → Click end','ASHRAE OD-series fittings, auto-sizing for oval ducts with height constraint'],
 ['Edit Duct Size','Double-click duct','Double-click → Enter new W×H → Apply to all same size?','Changes duct dimensions. Option to apply globally to all ducts of same type and size'],
 ['Edit Duct Elevation','Right-click → 📐 Edit Elevation','Right-click duct → Enter new elevation','Changes duct elevation (FFL) for section/3D coordination'],
 ['Continue Duct','Right-click duct end → 🔧 Connect','Click fitting continuation button','Extends duct from endpoint, auto-continuing with same properties'],
-['Auto-Connect','Click near duct end','Place fitting near duct endpoint','System auto-detects nearby endpoints and creates connections'],
 ['Start Duct From Here','Right-click → ➡ Start Duct','Right-click any duct/item → Start Duct','Begins a new duct from the right-click location on an existing duct'],
 ['Add Fitting','Select fitting → Click on duct','Select elbow/tee/etc → Click duct body or endpoint','Inserts fitting at click point. Auto-sizes to match duct'],
 ['Auto-Size CFM','Enter CFM on duct','System auto-calculates size based on velocity limits','Duct auto-sizes when CFM is entered using velocity method for each system type'],
+['VAV Rectangular','▭ Rect toolbar button','Click button → Select model → Click canvas','Places rectangular VAV box with auto-taper transition to duct'],
+['VAV Flat Oval','⬭ Oval toolbar button','Click button → Select model → Click canvas','Places flat oval VAV with proper inlet/outlet connections'],
+['VAV PID-SL','▤ SL toolbar button','Click button → Select model → Click canvas','PID-SL with round inlet (Ø100-400) + attenuator, rectangular outlet'],
+['VCD / Dampers','🎛 VCD section in toolbar','Select damper type → Click on duct','OBD, PBD, Iris, Butterfly damper types with auto-sizing'],
+['Connect to Duct (Flex)','Right-click terminal → 〰','Right-click air terminal → Connect to Duct','Creates max 1.0m flexible duct from nearest duct to terminal'],
+['Connect All Terminals','Right-click → 〰 Connect All','Right-click → Connect All Terminals','Batch-connects all unconnected terminals via flex duct'],
+['Auto-Connect All HVAC','Right-click → 🎯 Auto-Connect','Right-click HVAC item → Auto-Connect All','Snaps all terminals, VAVs, dampers to nearest ducts'],
+['AHU Plenum','Right-click → ⊟ Configure','Right-click AHU Plenum → Configure → Auto-Size','Multi-port outlet config with CFM-based auto-sizing'],
+['Equipment SA/RA Duct','Right-click equipment → Start Duct','Right-click AHU/FCU → Start SA/RA Duct','Begins duct from equipment SA or RA connection point'],
 ['Label Drag','Click & Drag label','Click duct label → Drag to new position','Repositions duct label for clarity without moving the duct itself'],
 ['Duct Schedule','📋 D.Sch button','Click D.Sch in toolbar','Shows complete duct schedule with editable remarks column']
 ];
 hvacCmds.forEach(function(c){printWin.document.write('<tr><td style="font-weight:bold;">'+c[0]+'</td><td>'+c[1]+'</td><td>'+c[2]+'</td><td>'+c[3]+'</td></tr>');});
 printWin.document.write('</table></div>');
 
-// SECTION 4: PLUMBING EDIT COMMANDS
-printWin.document.write('<div class="section"><h2>4. Plumbing Specific Commands</h2>');
+// SECTION 4: ELECTRICAL COMMANDS
+printWin.document.write('<div class="section"><h2>4. Electrical Specific Commands</h2>');
+printWin.document.write('<table><tr><th>Action</th><th>Access</th><th>How to Use</th><th>Description</th></tr>');
+var elecCmds=[
+['Place Socket','⚡ Socket toolbar button','Select socket type → Click canvas to place','UPS, Raw, Utility, Kitchen, HVAC, Server, Outdoor, USB, Workstation combos'],
+['Place Light','💡 Light toolbar button','Select fixture type → Click canvas','LED downlights, emergency, sensor-integrated, decorative/pendant'],
+['Place DB Panel','🔧 DB toolbar button','Select SPN/TPN, ways, incomer → Click','4-16 way distribution boards with MCB/RCCB/MCCB incomers'],
+['Draw Raceway','📌 Raceway toolbar','Select size (50-400mm) → Click-click to draw','PVC raceways per IS:14772 with auto junction boxes'],
+['Draw Conduit','📌 Conduit toolbar','Select PVC/GI size → Click-click to draw','20-32mm conduits per IS:9537 with tee/cross fittings'],
+['Draw Cable Tray','📦 Cable Tray toolbar','Select tray size → Click-click to draw','20-100mm tray heights with cable capacity tracking'],
+['Auto-Loop Circuits','🔗 Auto-Loop button','Configure grouping + diversity → Execute','Groups sockets by proximity, assigns to DBs, respects load limits'],
+['Selection Loop','Select sockets → Press L','Select sockets → L key → Choose group → Create','Manual circuit creation from socket selection'],
+['Quick Loop','Select sockets → Shift+L','Select sockets → Shift+L → Auto-assign','Auto-creates circuits assigned to nearest DB'],
+['Circuit Manager','📊 Circuit Manager','View/Edit all circuits, phase, MCB, wire, conduit','Full circuit management with PDF/Excel export'],
+['Auto-Balance Phases','Circuit Mgr → Auto-Balance','Click Auto-Balance in Circuit Manager','Rebalances R/Y/B load distribution evenly'],
+['M-Copy Sockets','⊞ MCopy / M key','Click socket → Click placements','Multi-copy mode with dotted preview lines'],
+['DB Schedule/SLD','Right-click DB → Show SLD','Right-click DB → View Schedule/SLD','Single-line diagram with phase loads and imbalance'],
+['Place Sensor','💡 Sensors tab','Select PIR/Occupancy/Daylight → Click','Motion, presence, daylight sensors with BMS integration'],
+['Place UPS','🟢 UPS button','Select kVA rating → Click canvas','1-80 kVA UPS with battery backup configuration'],
+['Cable Capacity','📐 Cable Capacity button','View cable fill table','45% fill rule check per raceway/conduit size']
+];
+elecCmds.forEach(function(c){printWin.document.write('<tr><td style="font-weight:bold;">'+c[0]+'</td><td>'+c[1]+'</td><td>'+c[2]+'</td><td>'+c[3]+'</td></tr>');});
+printWin.document.write('</table></div>');
+
+// SECTION 5: PLUMBING EDIT COMMANDS
+printWin.document.write('<div class="section"><h2>5. Plumbing Specific Commands</h2>');
 printWin.document.write('<table><tr><th>Action</th><th>Access</th><th>How to Use</th><th>Description</th></tr>');
 var plumbCmds=[
 ['Draw Pipe','Select pipe system → Click','Select CWS/HWS/WST etc → Click start → Click end','Draws pipe in selected system with auto material and size'],
@@ -5415,8 +5624,8 @@ var plumbCmds=[
 plumbCmds.forEach(function(c){printWin.document.write('<tr><td style="font-weight:bold;">'+c[0]+'</td><td>'+c[1]+'</td><td>'+c[2]+'</td><td>'+c[3]+'</td></tr>');});
 printWin.document.write('</table></div>');
 
-// SECTION 5: FIRE EDIT COMMANDS
-printWin.document.write('<div class="section"><h2>5. Fire Protection Specific Commands</h2>');
+// SECTION 6: FIRE EDIT COMMANDS
+printWin.document.write('<div class="section"><h2>6. Fire Protection Specific Commands</h2>');
 printWin.document.write('<table><tr><th>Action</th><th>Access</th><th>How to Use</th><th>Description</th></tr>');
 var fireCmds=[
 ['Place Sprinkler','Click ▼SP / ▼QR / ▲UP etc','Click sprinkler button → Select variant → Click canvas','Places sprinkler head. Does NOT auto-connect — use 🔗 Conn for pipe connection'],
@@ -5433,8 +5642,64 @@ var fireCmds=[
 fireCmds.forEach(function(c){printWin.document.write('<tr><td style="font-weight:bold;">'+c[0]+'</td><td>'+c[1]+'</td><td>'+c[2]+'</td><td>'+c[3]+'</td></tr>');});
 printWin.document.write('</table></div>');
 
-// SECTION 6: KEYBOARD SHORTCUTS SUMMARY
-printWin.document.write('<div class="section"><h2>6. Keyboard Shortcuts Quick Reference</h2>');
+// SECTION 7: LV / ELV COMMANDS
+printWin.document.write('<div class="section"><h2>7. LV / ELV Specific Commands</h2>');
+printWin.document.write('<table><tr><th>Action</th><th>Access</th><th>How to Use</th><th>Description</th></tr>');
+var lvCmds=[
+['FAS Devices','LV Menu → FAS category','Select detector type → Click canvas','Smoke, heat, duct, beam detectors per NBC 2016 / NFPA 72'],
+['HSSD / VESDA','LV Menu → HSSD category','Select aspirating unit → Click canvas','VESDA/HSSD aspirating detection for sensitive areas'],
+['Gas Suppression','LV Menu → GAS_SUP category','Select agent (FM200/Novec/IG541/CO2) → Click','Gas suppression per NFPA 2001 / ISO 14520 / IS 15493'],
+['Modular Suppression','LV Menu → MOD_SUP','Select module → Click canvas','Modular fire suppression modules'],
+['Fire Extinguisher','LV Menu → FE','Select portable/mobile type → Click','Fire extinguisher placement per NBC'],
+['PA / VAIE','LV Menu → PA','Select speaker/amplifier → Click canvas','Public address system per EN 54-16'],
+['CCTV','LV Menu → CCTV','Select dome/bullet/PTZ → Click canvas','Surveillance cameras + NVR + POE switches'],
+['Access Control','LV Menu → ACS','Select reader/lock → Click canvas','Card readers, turnstiles, mag locks per EN 60839'],
+['Structured Cabling','LV Menu → SCS','Select patch panel/rack → Click canvas','SCS per TIA-568 standard'],
+['BMS / IBMS','LV Menu → BMS','Select controller/DDC → Click canvas','BACnet/Modbus BMS controllers and sensors'],
+['WiFi AP','LV Menu → WIFI','Select access point → Click canvas','WiFi APs with 802.11 coverage rules'],
+['Nurse Call','LV Menu → NCS','Select unit/station → Click','Hospital nurse call system'],
+['FAS Coverage Toggle','FAS Cov Toggle in toolbar','Click toggle button','Show/hide detection circles per NBC spacing'],
+['FAS Coverage Report','FAS Report in toolbar','Generate compliance report','Spacing violations, overlap, code references'],
+['FAS Auto-Loop','FAS Loop button','Auto-connect to FACP','Nearest-neighbor chain routing to panel'],
+['CCTV/WiFi Auto-Loop','Loop Manager','Select category → Auto-route','Auto-route devices to switch/panel'],
+['Gas Piping','Gas Pipe tool','Select agent → Draw pipe segments','DN20-100 gas suppression piping'],
+['VESDA Conduit','VESDA Conduit tool','Select PVC size → Draw conduit','PVC conduit with sampling holes at ~1m spacing'],
+['Smoke Area Overlay','Smoke Area toggle','Click toggle button','Show coverage areas with m² labels']
+];
+lvCmds.forEach(function(c){printWin.document.write('<tr><td style="font-weight:bold;">'+c[0]+'</td><td>'+c[1]+'</td><td>'+c[2]+'</td><td>'+c[3]+'</td></tr>');});
+printWin.document.write('</table></div>');
+
+// SECTION 8: ARCHITECTURE COMMANDS
+printWin.document.write('<div class="section"><h2>8. Architecture Specific Commands</h2>');
+printWin.document.write('<table><tr><th>Action</th><th>Access</th><th>How to Use</th><th>Description</th></tr>');
+var archCmds=[
+['Draw Wall','Wall button in toolbar','Click start → Click end','Structural wall per IS:1905 / NBC 2016 with thickness'],
+['Draw Partition','Partition button','Click start → Click end','Lightweight internal partition per NBC'],
+['Draw Glazing','Glazing button','Click start → Click end','Curtain wall / glazed facade per IS:14900 / EN 673'],
+['Place Door','Door button','Click on wall to place','Auto-fits to wall opening per NBC / IS:4351'],
+['Place Window','Window button','Click on wall to place','Auto-fits to wall opening per NBC / IS:1361'],
+['Draw Staircase','Stair button','Configure type → Draw','Straight, L-shape, U-shape, Spiral per IS:1642'],
+['Wall Opening','Opening button','Click point on wall','Cut passage, niche, or recess in wall'],
+['Floor Opening','Floor Opening button','Draw rectangle','Shaft, stair, ramp cutout in floor slab per IS:2185'],
+['Draw Floor Area','Floor Sketch button','Rectangular or Polygon sketch','Floor plan area with m² calculation'],
+['Draw Ceiling','Ceiling Sketch button','Rectangular or Polygon sketch','Ceiling layout with drop height configuration'],
+['Draw False Ceiling','False Ceiling button','Grid/Gypsum/Baffle config → Draw','False ceiling tile pattern per IS:2095 / NBC'],
+['Draw Roof','Roof button','Select profile type','Flat, Pitched, Hip, Gable per IS:875 / NBC'],
+['Offset Wall','Modify → Offset','Click wall → Enter distance','Creates parallel offset copy of wall'],
+['Mirror Wall','Modify → Mirror','Click wall → Define axis line','Mirror copy across user-defined axis'],
+['Trim/Extend Wall','Modify → Trim','Click boundary → Click wall','Trim or extend wall at intersection'],
+['Split Wall','Modify → Split','Click point on wall segment','Split wall into two segments'],
+['Auto-Join Walls','Modify → Join','Click two walls at corner','Auto-extend and join at intersection'],
+['Edit Wall Finish','Right-click wall → Finish','Assign paint/wallpaper/texture','Material and finish schedule assignment'],
+['Painting Area','Painting Area tool','Rectangle or Polygon zone','Define paint schedule zones'],
+['Architecture Schedule','Schedule button','View all elements in table','Walls, doors, windows, areas per IS:9000 / NBC'],
+['Architecture BOQ','BOQ button','Generate material quantities','Finishes, materials, and labor estimates']
+];
+archCmds.forEach(function(c){printWin.document.write('<tr><td style="font-weight:bold;">'+c[0]+'</td><td>'+c[1]+'</td><td>'+c[2]+'</td><td>'+c[3]+'</td></tr>');});
+printWin.document.write('</table></div>');
+
+// SECTION 9: KEYBOARD SHORTCUTS SUMMARY
+printWin.document.write('<div class="section"><h2>9. Keyboard Shortcuts Quick Reference</h2>');
 printWin.document.write('<table><tr><th style="width:20%">Key</th><th style="width:25%">Action</th><th>Scope</th></tr>');
 var shortcuts=[
 ['M','Move selected element(s)','All services'],
@@ -5445,6 +5710,13 @@ var shortcuts=[
 ['Ctrl + C','Copy','All elements'],
 ['Ctrl + V','Paste','All elements'],
 ['ESC','Cancel current mode','All modes'],
+['L','Selection Loop (create circuit)','Electrical'],
+['Shift + L','Quick Loop (auto-assign DB)','Electrical'],
+['O','ORTHO mode (orthogonal snap)','All drawing tools'],
+['H','Hide selected elements','All elements'],
+['Shift + H','Show all hidden elements','All elements'],
+['Ctrl + H','Toggle labels on/off','All services'],
+['E','Edit elevation','Ducts, pipes, items'],
 ['Space + Drag','Pan canvas','Navigation'],
 ['+ / Scroll Up','Zoom In','Navigation'],
 ['- / Scroll Down','Zoom Out','Navigation'],
@@ -5457,8 +5729,8 @@ printWin.document.write('<tr><td style="font-family:Consolas;font-weight:bold;">
 });
 printWin.document.write('</table></div>');
 
-// SECTION 7: ALIGNMENT GUIDES
-printWin.document.write('<div class="section"><h2>7. Alignment Guide System (Revit-Style)</h2>');
+// SECTION 10: ALIGNMENT GUIDES
+printWin.document.write('<div class="section"><h2>10. Alignment Guide System (Revit-Style)</h2>');
 printWin.document.write('<p>During placement/move of sprinklers, fittings, valves, and pasted elements, automatic alignment guide lines appear:</p>');
 printWin.document.write('<table><tr><th>Guide Type</th><th>Color</th><th>Trigger</th><th>Behavior</th></tr>');
 printWin.document.write('<tr><td><strong>Vertical (X-Align)</strong></td><td>Blue dotted line</td><td>Cursor X matches existing element X</td><td>Snaps horizontally — element locks to same X coordinate as reference</td></tr>');
@@ -5467,15 +5739,15 @@ printWin.document.write('<tr><td><strong>Distance Label</strong></td><td>On guid
 printWin.document.write('<tr><td><strong>Diamond Marker</strong></td><td>At reference point</td><td>When aligned</td><td>Shows which element you are aligning to</td></tr>');
 printWin.document.write('</table></div>');
 
-// SECTION 8: HOW TO ACCESS & USE THE HELP MENU
+// SECTION 11: HOW TO ACCESS & USE THE HELP MENU
 printWin.document.write('<div class="section" style="page-break-before:auto;">');
-printWin.document.write('<h2 style="color:#6A1B9A;border-color:#6A1B9A;">8. How to Access & Use the Help Menu</h2>');
+printWin.document.write('<h2 style="color:#6A1B9A;border-color:#6A1B9A;">11. How to Access & Use the Help Menu</h2>');
 printWin.document.write('<div style="background:#F3E5F5;border:2px solid #6A1B9A;border-radius:8px;padding:14px;margin:8px 0;">');
 printWin.document.write('<p style="font-size:10pt;line-height:1.6;margin-bottom:8px;">All commands listed in this document are available as an <strong>interactive Help Menu</strong> directly inside the design tool. You do not need to print or refer to this PDF while working — simply open the Help Menu anytime for quick reference.</p>');
 printWin.document.write('<table style="margin:10px 0;">');
 printWin.document.write('<tr style="background:#6A1B9A;color:#fff;"><th style="padding:6px 10px;">Step</th><th style="padding:6px 10px;">Action</th><th style="padding:6px 10px;">Description</th></tr>');
 printWin.document.write('<tr><td style="text-align:center;font-weight:bold;font-size:12pt;color:#6A1B9A;">1</td><td style="font-weight:bold;">Click 📖 Help in the toolbar</td><td>The Help button is located in the top toolbar, near the BOQ buttons (🌀HVAC, 🔧PLMB, 🔥FIRE). Click it to open the interactive Help Menu popup.</td></tr>');
-printWin.document.write('<tr><td style="text-align:center;font-weight:bold;font-size:12pt;color:#6A1B9A;">2</td><td style="font-weight:bold;">Navigate using tabs</td><td>The Help Menu has 8 tabs: 🏠 How to Use, ✏ Edit Commands, 🖱 Select &amp; Navigate, 🌀 HVAC, 🔧 Plumbing, 🔥 Fire, ⌨ Shortcuts, 📐 Alignment. Click any tab to view that section.</td></tr>');
+printWin.document.write('<tr><td style="text-align:center;font-weight:bold;font-size:12pt;color:#6A1B9A;">2</td><td style="font-weight:bold;">Navigate using tabs</td><td>The Help Menu has 11 tabs: 🏠 How to Use, ✏ Edit Commands, 🖱 Select &amp; Navigate, 🌀 HVAC, ⚡ Electrical, 🔧 Plumbing, 🔥 Fire, 📡 LV/ELV, 🏛 Architecture, ⌨ Shortcuts, 📐 Alignment. Click any tab to view that section.</td></tr>');
 printWin.document.write('<tr><td style="text-align:center;font-weight:bold;font-size:12pt;color:#6A1B9A;">3</td><td style="font-weight:bold;">Review command details</td><td>Each tab contains a table with: Command name, How to access it (shortcut/button/right-click), Step-by-step usage instructions, and a description of what it does.</td></tr>');
 printWin.document.write('<tr><td style="text-align:center;font-weight:bold;font-size:12pt;color:#6A1B9A;">4</td><td style="font-weight:bold;">Use commands while Help is open</td><td>The Help Menu stays open while you work. You can read the instructions, then click on the canvas to execute the command. Close Help by clicking ✕ when done.</td></tr>');
 printWin.document.write('<tr><td style="text-align:center;font-weight:bold;font-size:12pt;color:#6A1B9A;">5</td><td style="font-weight:bold;">Export PDF from Help Menu</td><td>Click the 📄 Export PDF button (top-right of the Help Menu) to generate this printable reference document anytime.</td></tr>');
@@ -5488,10 +5760,13 @@ printWin.document.write('<tr style="background:#4A148C;color:#fff;"><th style="p
 printWin.document.write('<tr><td style="font-weight:bold;">🏠 How to Use</td><td>Quick Start Guide, Tips, Important Notes</td><td>New users, getting started</td></tr>');
 printWin.document.write('<tr><td style="font-weight:bold;">✏ Edit Commands</td><td>Align, Trim, Extend, Offset, Mirror, Move, Rotate, Copy/Paste/Delete/Undo</td><td>Drawing modifications</td></tr>');
 printWin.document.write('<tr><td style="font-weight:bold;">🖱 Select &amp; Navigate</td><td>Click select, Box select, Pan, Zoom, Grid, Measure, Area, Array Copy</td><td>Canvas navigation &amp; selection</td></tr>');
-printWin.document.write('<tr><td style="font-weight:bold;">🌀 HVAC</td><td>Draw duct, Edit size, Fittings, CFM auto-size, Label drag, Schedule, BOQ</td><td>HVAC ductwork design</td></tr>');
+printWin.document.write('<tr><td style="font-weight:bold;">🌀 HVAC</td><td>Ducts, VAV (Rect/Oval/SL), Dampers, Flex Connect, AHU Plenum, Equipment SA/RA</td><td>HVAC ductwork design</td></tr>');
+printWin.document.write('<tr><td style="font-weight:bold;">⚡ Electrical</td><td>Sockets, DB panels, Circuits, Auto-Loop, Lights, Raceways, Conduits, Cable Trays</td><td>Electrical layout design</td></tr>');
 printWin.document.write('<tr><td style="font-weight:bold;">🔧 Plumbing</td><td>Draw pipe, Fixtures, Valves, Elevation, Schedule, BOQ</td><td>Plumbing layout design</td></tr>');
 printWin.document.write('<tr><td style="font-weight:bold;">🔥 Fire</td><td>Sprinklers (place/edit/connect/auto), Hazard, Valves, Array Copy, BOQ</td><td>Fire protection layout</td></tr>');
-printWin.document.write('<tr><td style="font-weight:bold;">⌨ Shortcuts</td><td>All keyboard shortcuts: M, R, Del, Ctrl+Z/Y/C/V, F, G, Space+Drag</td><td>Quick reference card</td></tr>');
+printWin.document.write('<tr><td style="font-weight:bold;">📡 LV/ELV</td><td>FAS, CCTV, Access Control, PA, WiFi, BMS, Gas Suppression, VESDA</td><td>Low voltage systems</td></tr>');
+printWin.document.write('<tr><td style="font-weight:bold;">🏛 Architecture</td><td>Walls, Partitions, Doors, Windows, Stairs, Ceilings, Roofs, Finishes</td><td>Architectural layout</td></tr>');
+printWin.document.write('<tr><td style="font-weight:bold;">⌨ Shortcuts</td><td>All keyboard shortcuts: M, R, Del, Ctrl+Z/Y/C/V, F, G, L, O, H, E</td><td>Quick reference card</td></tr>');
 printWin.document.write('<tr><td style="font-weight:bold;">📐 Alignment</td><td>Blue/Green guides, Snap threshold, Diamond markers, Move snap</td><td>Precision placement</td></tr>');
 printWin.document.write('</table></div>');
 
@@ -5499,7 +5774,7 @@ printWin.document.write('<p style="font-size:9pt;color:#666;margin-top:8px;font-
 printWin.document.write('</div></div>');
 
 // FOOTER
-printWin.document.write('<div class="footer">'+_boqDeveloper+' | Version 9.8 Build 41 | '+new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})+'</div>');
+printWin.document.write('<div class="footer">'+_boqDeveloper+' | Version 9.22 Build 42 | '+new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})+'</div>');
 printWin.document.write('<script>setTimeout(function(){window.print();},600);<\/script></body></html>');
 printWin.document.close();
 }
@@ -7833,6 +8108,273 @@ draw();
 document.getElementById('cMode').textContent='🚨 FAS Loop: '+totalDevs+' devices → '+loopCount+' FACP(s) | Addresses assigned per IS 2189';
 }
 
+// ═══ FAS LOOP WIZARD — Guided compliance check before auto-loop ═══
+if(typeof FAS_WIZ_STEP==='undefined') var FAS_WIZ_STEP=0;
+if(typeof FAS_WIZ_DATA==='undefined') var FAS_WIZ_DATA=null;
+
+function _fasWizScanCanvas(){
+var allFAS=(typeof LV_DEVICES!=='undefined'?LV_DEVICES:[]).filter(function(d){return d.cat==='FAS';});
+var facps=allFAS.filter(function(d){var inf=LV_DEVICE_DB[d.devType];return inf&&inf.subcat==='Panel';});
+var mcpCount=allFAS.filter(function(d){return d.devType==='FAS_MCP'||d.devType==='FAS_MCP_WP';}).length;
+var monModCount=allFAS.filter(function(d){return d.devType==='FAS_MON_MOD';}).length;
+var ctrlModCount=allFAS.filter(function(d){return d.devType==='FAS_CTRL_MOD';}).length;
+var totalDetectors=allFAS.filter(function(d){var inf=LV_DEVICE_DB[d.devType];return inf&&inf.subcat==='Detector';}).length;
+var totalNotification=allFAS.filter(function(d){var inf=LV_DEVICE_DB[d.devType];return inf&&(inf.subcat==='Notification'||inf.subcat==='Sounder');}).length;
+var totalModules=monModCount+ctrlModCount;
+var fireDamperCount=(typeof IT!=='undefined'?IT:[]).filter(function(it){return it.tp&&(it.tp.indexOf('fd')===0||it.tp.indexOf('sd')===0||it.tp.indexOf('fsd')===0);}).length;
+var acsDeviceCount=(typeof LV_DEVICES!=='undefined'?LV_DEVICES:[]).filter(function(d){return d.cat==='ACS';}).length;
+var totalDevs=allFAS.length-facps.length;
+var totalCap=0;facps.forEach(function(f){var inf=LV_DEVICE_DB[f.devType];totalCap+=(inf&&inf.maxDevices?inf.maxDevices:127);});
+return{fasDevices:allFAS,facps:facps,mcpCount:mcpCount,monModCount:monModCount,ctrlModCount:ctrlModCount,
+totalDetectors:totalDetectors,totalNotification:totalNotification,totalModules:totalModules,
+fireDamperCount:fireDamperCount,acsDeviceCount:acsDeviceCount,capacityOk:totalDevs<=totalCap,
+totalDevs:totalDevs,totalCap:totalCap,
+mcpAtExits:false,monModConfirmed:false,ctrlModConfirmed:false,
+acsLinked:false,fireDamperLinked:false,pressurization:false,gasRelease:false,
+wiringClass:'A',cableSpec:'2Cx1.0_FLEX',method:'auto',includeFACP:true,drawWire:true,showCableSpec:true,
+complianceItems:[],allChecksPass:false};
+}
+
+function showFASLoopWizard(){
+var fasDevs=(typeof LV_DEVICES!=='undefined'?LV_DEVICES:[]).filter(function(d){return d.cat==='FAS';});
+if(fasDevs.length<2){alert('Place at least 2 FAS devices first.');return;}
+if(typeof cancelAllModes==='function')cancelAllModes();
+FAS_WIZ_STEP=1;FAS_WIZ_DATA=_fasWizScanCanvas();
+var panel=document.getElementById('fasWizPanel');if(panel)panel.style.display='block';
+fasWizRenderStep(1);
+}
+
+function closeFASWizard(){
+FAS_WIZ_STEP=0;
+var panel=document.getElementById('fasWizPanel');if(panel)panel.style.display='none';
+document.getElementById('cMode').textContent='Select — Click duct/label/item';
+}
+
+function fasWizNext(){
+if(FAS_WIZ_STEP===7){_fasWizExecute();return;}
+FAS_WIZ_STEP=Math.min(7,FAS_WIZ_STEP+1);
+if(FAS_WIZ_STEP===7)_fasWizBuildSummary();
+fasWizRenderStep(FAS_WIZ_STEP);
+}
+
+function fasWizPrev(){
+FAS_WIZ_STEP=Math.max(1,FAS_WIZ_STEP-1);
+fasWizRenderStep(FAS_WIZ_STEP);
+}
+
+function fasWizRenderStep(n){
+var c=document.getElementById('fasWizContent');if(!c)return;
+switch(n){case 1:_fasWizStep1(c);break;case 2:_fasWizStep2(c);break;case 3:_fasWizStep3(c);break;
+case 4:_fasWizStep4(c);break;case 5:_fasWizStep5(c);break;case 6:_fasWizStep6(c);break;case 7:_fasWizStep7(c);break;}
+document.getElementById('fasWizStepLabel').textContent='Step '+n+' of 7';
+var prev=document.getElementById('fasWizBtnPrev');var next=document.getElementById('fasWizBtnNext');
+if(prev)prev.style.display=n>1?'inline-block':'none';
+if(next)next.textContent=n===7?'🚀 Execute Loop':'Next →';
+if(next)next.style.background=n===7?'#2E7D32':'#C62828';
+}
+
+function _fasWizStatBox(label,value,color){
+return '<div style="background:'+(color||'#FFEBEE')+';border-radius:6px;padding:8px;text-align:center"><div style="font-size:1.2rem;font-weight:800;color:#333">'+value+'</div><div style="font-size:0.58rem;color:#666">'+label+'</div></div>';
+}
+
+function _fasWizCheckbox(id,dataKey,label,checked){
+return '<label style="display:flex;gap:6px;align-items:center;padding:8px;background:#fff;border:1px solid #e0e0e0;border-radius:4px;cursor:pointer;margin-top:6px"><input type="checkbox" id="'+id+'" '+(checked?'checked':'')+' onchange="FAS_WIZ_DATA.'+dataKey+'=this.checked"><span style="font-size:0.68rem;font-weight:600">'+label+'</span></label>';
+}
+
+function _fasWizStep1(c){
+var d=FAS_WIZ_DATA;
+var h='<h4 style="color:#C62828;margin:0 0 8px;font-size:0.85rem">Step 1: System Overview</h4>';
+h+='<div style="background:#FFEBEE;border-radius:8px;padding:10px;margin-bottom:8px;border-left:4px solid #C62828">';
+h+='<div style="font-weight:700;font-size:0.8rem">🔔 Fire Alarm System Scan</div>';
+h+='<div style="font-size:0.62rem;color:#666;margin-top:2px">Auto-scanned from canvas layout</div></div>';
+h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0">';
+h+=_fasWizStatBox('FACP Panels',d.facps.length,'#E3F2FD');
+h+=_fasWizStatBox('Total Devices',d.totalDevs,'#FFF3E0');
+h+=_fasWizStatBox('Capacity',d.totalCap,'#E8F5E9');
+h+='</div>';
+h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin:6px 0">';
+h+=_fasWizStatBox('Detectors',d.totalDetectors,'#FBE9E7');
+h+=_fasWizStatBox('MCPs',d.mcpCount,'#FCE4EC');
+h+=_fasWizStatBox('Notification',d.totalNotification,'#FFF8E1');
+h+=_fasWizStatBox('Modules',d.totalModules,'#F3E5F5');
+h+='</div>';
+if(!d.capacityOk)h+='<div style="background:#D50000;color:#fff;padding:6px 10px;border-radius:4px;font-size:0.65rem;font-weight:700;margin-top:6px">⚠ CAPACITY EXCEEDED: '+d.totalDevs+' devices > '+d.totalCap+' capacity</div>';
+else h+='<div style="background:#2E7D32;color:#fff;padding:6px 10px;border-radius:4px;font-size:0.65rem;font-weight:700;margin-top:6px">✓ Capacity OK: '+d.totalDevs+'/'+d.totalCap+' devices</div>';
+// FACP detail
+d.facps.forEach(function(f){
+var inf=LV_DEVICE_DB[f.devType];
+h+='<div style="background:#E8EAF6;border-radius:4px;padding:6px 8px;margin-top:4px;font-size:0.62rem"><b>'+f.tag+'</b>: '+(inf?inf.name:f.devType)+' — '+(inf&&inf.maxDevices?inf.maxDevices:127)+' devices max</div>';
+});
+c.innerHTML=h;
+}
+
+function _fasWizStep2(c){
+var d=FAS_WIZ_DATA;
+var h='<h4 style="color:#C62828;margin:0 0 8px;font-size:0.85rem">Step 2: MCP Compliance</h4>';
+h+='<div style="background:#FCE4EC;border-radius:8px;padding:10px;margin-bottom:8px;border-left:4px solid #C62828">';
+h+='<div style="font-weight:700;font-size:1rem;color:#C62828">'+d.mcpCount+' Manual Call Points</div>';
+h+='<div style="font-size:0.62rem;color:#666;margin-top:4px">IS 2189 / NBC 2016: Maximum 30m travel distance to nearest MCP. Install at every exit/escape route.</div></div>';
+if(d.mcpCount===0)h+='<div style="background:#FF8A80;color:#fff;padding:6px 10px;border-radius:4px;font-size:0.65rem;font-weight:700;margin:6px 0">⚠ No MCPs placed — required per IS 2189</div>';
+else h+='<div style="background:#E8F5E9;padding:6px 10px;border-radius:4px;font-size:0.65rem;font-weight:700;margin:6px 0;color:#2E7D32">✓ '+d.mcpCount+' MCP(s) found on canvas</div>';
+h+=_fasWizCheckbox('fasWizMcpOk','mcpAtExits','MCP installed at all exits per IS 2189 (30m travel distance)',d.mcpAtExits);
+h+='<div style="background:#FFF3E0;border-radius:4px;padding:8px;margin-top:8px;font-size:0.6rem;color:#E65100"><b>Reference:</b> IS 2189:2008 Cl.6.1.3 — MCPs shall be located along escape routes, at each exit and floor landing. Max travel distance: 30m.</div>';
+c.innerHTML=h;
+}
+
+function _fasWizStep3(c){
+var d=FAS_WIZ_DATA;
+var h='<h4 style="color:#C62828;margin:0 0 8px;font-size:0.85rem">Step 3: Monitor Modules</h4>';
+h+='<div style="background:#F3E5F5;border-radius:8px;padding:10px;margin-bottom:8px;border-left:4px solid #6A1B9A">';
+h+='<div style="font-weight:700;font-size:1rem;color:#6A1B9A">'+d.monModCount+' Monitor Modules</div>';
+h+='<div style="font-size:0.62rem;color:#666;margin-top:4px">Monitor modules (input) supervise conventional zones and contact inputs.</div></div>';
+h+='<div style="background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:8px;margin:6px 0;font-size:0.62rem">';
+h+='<div style="font-weight:700;margin-bottom:4px">Typical Integration Points:</div>';
+h+='<div>• Sprinkler flow switch monitoring</div>';
+h+='<div>• Door holder release monitoring</div>';
+h+='<div>• Staircase pressurization status</div>';
+h+='<div>• Gas suppression system status</div>';
+h+='<div>• Conventional zone (non-addressable) monitoring</div>';
+h+='<div>• Lift lobby smoke detector interlock</div></div>';
+h+=_fasWizCheckbox('fasWizMonOk','monModConfirmed','Monitor modules provided for all conventional inputs',d.monModConfirmed);
+c.innerHTML=h;
+}
+
+function _fasWizStep4(c){
+var d=FAS_WIZ_DATA;
+var h='<h4 style="color:#C62828;margin:0 0 8px;font-size:0.85rem">Step 4: Control Modules</h4>';
+h+='<div style="background:#E8F5E9;border-radius:8px;padding:10px;margin-bottom:8px;border-left:4px solid #2E7D32">';
+h+='<div style="font-weight:700;font-size:1rem;color:#2E7D32">'+d.ctrlModCount+' Control Modules</div>';
+h+='<div style="font-size:0.62rem;color:#666;margin-top:4px">Control modules (output) operate fire safety equipment on alarm.</div></div>';
+h+='<div style="background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:8px;margin:6px 0;font-size:0.62rem">';
+h+='<div style="font-weight:700;margin-bottom:4px">Required Control Outputs:</div>';
+h+='<div>• Fire damper closure ('+d.fireDamperCount+' dampers on canvas)</div>';
+h+='<div>• Smoke damper closure</div>';
+h+='<div>• AHU shutdown on alarm</div>';
+h+='<div>• Elevator recall to ground floor</div>';
+h+='<div>• Door holder release</div>';
+h+='<div>• Gas suppression zone release</div>';
+h+='<div>• Staircase pressurization start</div></div>';
+if(d.fireDamperCount>0&&d.ctrlModCount===0)h+='<div style="background:#FF8A80;color:#fff;padding:6px 10px;border-radius:4px;font-size:0.65rem;font-weight:700;margin:6px 0">⚠ '+d.fireDamperCount+' fire dampers found but no control modules</div>';
+h+=_fasWizCheckbox('fasWizCtrlOk','ctrlModConfirmed','Control modules provided for all required outputs',d.ctrlModConfirmed);
+c.innerHTML=h;
+}
+
+function _fasWizStep5(c){
+var d=FAS_WIZ_DATA;
+var h='<h4 style="color:#C62828;margin:0 0 8px;font-size:0.85rem">Step 5: Interlock & Integration</h4>';
+h+='<div style="background:#E3F2FD;border-radius:8px;padding:10px;margin-bottom:8px;border-left:4px solid #1565C0">';
+h+='<div style="font-weight:700;font-size:0.8rem;color:#1565C0">System Integration Checklist</div>';
+h+='<div style="font-size:0.62rem;color:#666;margin-top:2px">Confirm all required fire safety interlocks are in place</div></div>';
+// Access Control
+h+='<div style="background:#F3E5F5;border-radius:6px;padding:8px;margin:6px 0">';
+h+='<div style="font-size:0.7rem;font-weight:700;color:#6A1B9A">🔒 Access Control Integration</div>';
+h+='<div style="font-size:0.6rem;color:#666">'+d.acsDeviceCount+' ACS device(s) on canvas — doors unlock on fire alarm</div>';
+h+=_fasWizCheckbox('fasWizAcs','acsLinked','Access Control system linked to FACP for emergency release',d.acsLinked);
+h+='</div>';
+// Fire Dampers
+h+='<div style="background:#FFEBEE;border-radius:6px;padding:8px;margin:6px 0">';
+h+='<div style="font-size:0.7rem;font-weight:700;color:#D50000">🔥 HVAC Fire Damper Interlock</div>';
+h+='<div style="font-size:0.6rem;color:#666">'+d.fireDamperCount+' fire/smoke damper(s) on canvas — close on alarm signal</div>';
+h+=_fasWizCheckbox('fasWizFd','fireDamperLinked','HVAC fire dampers linked to FACP via control modules',d.fireDamperLinked);
+h+='</div>';
+// Pressurization
+h+='<div style="background:#E8F5E9;border-radius:6px;padding:8px;margin:6px 0">';
+h+='<div style="font-size:0.7rem;font-weight:700;color:#2E7D32">🏢 Staircase Pressurization</div>';
+h+=_fasWizCheckbox('fasWizPress','pressurization','Staircase pressurization system linked to FACP',d.pressurization);
+h+='</div>';
+// Gas
+h+='<div style="background:#FFF3E0;border-radius:6px;padding:8px;margin:6px 0">';
+h+='<div style="font-size:0.7rem;font-weight:700;color:#E65100">⛽ Gas Suppression Release</div>';
+h+=_fasWizCheckbox('fasWizGas','gasRelease','Gas suppression zone release linked to FACP',d.gasRelease);
+h+='</div>';
+c.innerHTML=h;
+}
+
+function _fasWizStep6(c){
+var d=FAS_WIZ_DATA;
+var h='<h4 style="color:#C62828;margin:0 0 8px;font-size:0.85rem">Step 6: Loop Configuration</h4>';
+// Wiring Class
+h+='<div style="background:#E3F2FD;border-radius:6px;padding:10px;margin:6px 0">';
+h+='<div style="font-weight:700;font-size:0.75rem;color:#1565C0;margin-bottom:6px">Wiring Class</div>';
+h+='<label style="display:flex;gap:6px;align-items:center;padding:4px;cursor:pointer;font-size:0.65rem"><input type="radio" name="fasWizClass" value="A" '+(d.wiringClass==='A'?'checked':'')+' onchange="FAS_WIZ_DATA.wiringClass=\'A\'"><b>Class A</b> — Loop (return wire back to FACP)</label>';
+h+='<label style="display:flex;gap:6px;align-items:center;padding:4px;cursor:pointer;font-size:0.65rem"><input type="radio" name="fasWizClass" value="B" '+(d.wiringClass==='B'?'checked':'')+' onchange="FAS_WIZ_DATA.wiringClass=\'B\'"><b>Class B</b> — Spur/Radial (no return wire)</label>';
+h+='</div>';
+// Cable Specification
+h+='<div style="background:#F3E5F5;border-radius:6px;padding:10px;margin:6px 0">';
+h+='<div style="font-weight:700;font-size:0.75rem;color:#6A1B9A;margin-bottom:6px">Cable Specification (IS 2189 / EN 54-14)</div>';
+var cables=[['2Cx1.0_FLEX','2C × 1.0mm² Flexible Cu FR — Detection loop'],['2Cx1.5_FLEX','2C × 1.5mm² Flexible Cu FR — Sounder circuits'],['2Cx1.0_SWA','2C × 1.0mm² Armoured Cu FRLS SWA — Outdoor/Riser'],['2Cx1.5_SWA','2C × 1.5mm² Armoured Cu FRLS SWA — Sounder outdoor']];
+cables.forEach(function(cb){
+h+='<label style="display:flex;gap:6px;align-items:center;padding:4px;cursor:pointer;font-size:0.6rem"><input type="radio" name="fasWizCable" value="'+cb[0]+'" '+(d.cableSpec===cb[0]?'checked':'')+' onchange="FAS_WIZ_DATA.cableSpec=\''+cb[0]+'\'">'+cb[1]+'</label>';
+});
+h+='</div>';
+// Options
+h+='<div style="background:#FFF3E0;border-radius:6px;padding:10px;margin:6px 0">';
+h+='<div style="font-weight:700;font-size:0.75rem;color:#E65100;margin-bottom:6px">Options</div>';
+h+='<label style="display:flex;gap:6px;align-items:center;padding:3px;cursor:pointer;font-size:0.63rem"><input type="checkbox" '+(d.includeFACP?'checked':'')+' onchange="FAS_WIZ_DATA.includeFACP=this.checked">Include FACP in loop chain</label>';
+h+='<label style="display:flex;gap:6px;align-items:center;padding:3px;cursor:pointer;font-size:0.63rem"><input type="checkbox" '+(d.drawWire?'checked':'')+' onchange="FAS_WIZ_DATA.drawWire=this.checked">Draw loop wiring on canvas</label>';
+h+='<label style="display:flex;gap:6px;align-items:center;padding:3px;cursor:pointer;font-size:0.63rem"><input type="checkbox" '+(d.showCableSpec?'checked':'')+' onchange="FAS_WIZ_DATA.showCableSpec=this.checked">Show cable specification labels</label>';
+h+='</div>';
+c.innerHTML=h;
+}
+
+function _fasWizBuildSummary(){
+var d=FAS_WIZ_DATA;
+d.complianceItems=[
+{label:'FACP Capacity',status:d.capacityOk?'green':'red',detail:d.totalDevs+'/'+d.totalCap+' devices'},
+{label:'MCP Coverage',status:(d.mcpCount>0&&d.mcpAtExits)?'green':(d.mcpCount>0?'yellow':'red'),detail:d.mcpCount+' MCPs'+(d.mcpAtExits?' — confirmed at exits':'')},
+{label:'Monitor Modules',status:d.monModConfirmed?'green':(d.monModCount>0?'yellow':'red'),detail:d.monModCount+' modules'+(d.monModConfirmed?' — confirmed':'')},
+{label:'Control Modules',status:d.ctrlModConfirmed?'green':(d.ctrlModCount>0?'yellow':'red'),detail:d.ctrlModCount+' modules'+(d.ctrlModConfirmed?' — confirmed':'')},
+{label:'Fire Damper Interlock',status:d.fireDamperLinked?'green':(d.fireDamperCount>0?'yellow':'green'),detail:d.fireDamperCount+' dampers'},
+{label:'Access Control',status:d.acsLinked?'green':(d.acsDeviceCount>0?'yellow':'green'),detail:d.acsDeviceCount+' ACS devices'},
+{label:'Pressurization',status:d.pressurization?'green':'yellow',detail:d.pressurization?'Confirmed':'Not confirmed'},
+{label:'Gas Release',status:d.gasRelease?'green':'yellow',detail:d.gasRelease?'Confirmed':'Not confirmed'}
+];
+d.allChecksPass=!d.complianceItems.some(function(i){return i.status==='red';});
+}
+
+function _fasWizStep7(c){
+var d=FAS_WIZ_DATA;
+var h='<h4 style="color:#C62828;margin:0 0 8px;font-size:0.85rem">Step 7: Compliance Summary</h4>';
+var statusIcons={green:'🟢',yellow:'🟡',red:'🔴'};
+var statusColors={green:'#E8F5E9',yellow:'#FFF8E1',red:'#FFEBEE'};
+h+='<div style="border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;margin:6px 0">';
+d.complianceItems.forEach(function(item){
+h+='<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:'+statusColors[item.status]+';border-bottom:1px solid #eee">';
+h+='<span style="font-size:0.9rem">'+statusIcons[item.status]+'</span>';
+h+='<div style="flex:1"><div style="font-weight:700;font-size:0.7rem">'+item.label+'</div>';
+h+='<div style="font-size:0.58rem;color:#666">'+item.detail+'</div></div></div>';
+});
+h+='</div>';
+if(!d.allChecksPass){
+h+='<div style="background:#FFEBEE;border:2px solid #D50000;border-radius:6px;padding:10px;margin:8px 0;font-size:0.65rem;color:#C62828">';
+h+='<b>⚠ Critical checks failed.</b> Some items are marked 🔴. The loop will still execute but review is recommended.</div>';
+}else{
+h+='<div style="background:#E8F5E9;border:2px solid #2E7D32;border-radius:6px;padding:10px;margin:8px 0;font-size:0.65rem;color:#2E7D32">';
+h+='<b>✓ All critical checks passed.</b> Ready to execute FAS auto-loop.</div>';
+}
+h+='<div style="background:#E3F2FD;border-radius:6px;padding:8px;margin:6px 0;font-size:0.6rem">';
+h+='<b>Loop Config:</b> Class '+d.wiringClass+' | Cable: '+d.cableSpec.replace(/_/g,' ')+'</div>';
+c.innerHTML=h;
+}
+
+function _fasWizExecute(){
+var d=FAS_WIZ_DATA;
+if(!d.allChecksPass){if(!confirm('Some critical checks failed (🔴). Proceed with auto-loop anyway?'))return;}
+// Store wizard checks on devices before looping
+d.fasDevices.forEach(function(dev){
+if(dev.cat==='FAS'){
+dev._fasWizardChecks={wiringClass:d.wiringClass,cableSpec:d.cableSpec,
+mcpOk:d.mcpAtExits,monModOk:d.monModConfirmed,ctrlModOk:d.ctrlModConfirmed,
+acsLinked:d.acsLinked,fireDamperLinked:d.fireDamperLinked,
+pressurization:d.pressurization,gasRelease:d.gasRelease,
+timestamp:new Date().toISOString()};
+}});
+// Execute the auto-loop using existing fasAutoLoop core logic
+fasAutoLoop();
+closeFASWizard();
+if(typeof showToast==='function')showToast('FAS Loop Wizard complete — loop generated with compliance audit','green');
+}
+
 // ═══ PA AUTO-CONNECT — Connect speakers to amplifier ═══
 function paAutoConnect(){
 if(!LV_DEVICES||LV_DEVICES.length===0){alert('No LV devices placed.');return;}
@@ -8311,23 +8853,117 @@ LV_DEVICES.forEach(function(dev){
     cx.beginPath();cx.arc(hw-frm-1.5/zm,-hh+frm+3/zm,1/zm,0,Math.PI*2);
     cx.fillStyle='#4CAF50';cx.fill();
   }else if(isDetector){
-    // Smoke/heat detector — concentric circles
+    // ═══ REALISTIC DETECTOR RENDERING — Morley/Edwards inspired ═══
     var dr=Math.max(pw,ph)/2;
-    cx.beginPath();cx.arc(0,0,dr,0,Math.PI*2);
-    cx.fillStyle='rgba(255,255,255,0.95)';cx.fill();
-    cx.strokeStyle=col;cx.lineWidth=2/zm;cx.stroke();
-    // Inner ring
-    cx.beginPath();cx.arc(0,0,dr*0.65,0,Math.PI*2);
-    cx.strokeStyle=col+'88';cx.lineWidth=1.2/zm;cx.stroke();
-    // Center LED
-    cx.beginPath();cx.arc(0,0,dr*0.2,0,Math.PI*2);
-    cx.fillStyle='#F44336';cx.fill();
-    // Sensor slots (ventilation)
-    cx.strokeStyle='rgba(0,0,0,0.12)';cx.lineWidth=lwThin();
-    for(var si=0;si<8;si++){
-      var sa=si*Math.PI/4;
-      cx.beginPath();cx.moveTo(Math.cos(sa)*dr*0.35,Math.sin(sa)*dr*0.35);
-      cx.lineTo(Math.cos(sa)*dr*0.55,Math.sin(sa)*dr*0.55);cx.stroke();
+    var _isHeatDet=dev.devType.indexOf('HD')>=0||dev.devType.indexOf('HEAT')>=0||(info.name&&info.name.indexOf('Heat')>=0);
+    var _isMultiDet=dev.devType.indexOf('MULTI')>=0||(info.name&&info.name.indexOf('Multi')>=0);
+    var _isBeamDet=dev.devType.indexOf('BD')>=0||dev.devType.indexOf('BEAM')>=0;
+    var _isLinearDet=dev.devType.indexOf('LINEAR')>=0;
+    if(_isBeamDet){
+      // Beam detector — rectangular body with lens
+      cx.fillStyle='rgba(200,200,200,0.9)';cx.strokeStyle=col;cx.lineWidth=2/zm;
+      cx.fillRect(-hw,-hh,pw,ph);cx.strokeRect(-hw,-hh,pw,ph);
+      // Lens circle
+      cx.beginPath();cx.arc(0,0,Math.min(hw,hh)*0.6,0,Math.PI*2);
+      cx.fillStyle='rgba(33,33,33,0.3)';cx.fill();
+      cx.strokeStyle=col;cx.lineWidth=lwMed();cx.stroke();
+      // IR beam indicator
+      cx.strokeStyle='rgba(213,0,0,0.3)';cx.lineWidth=lwThin();cx.setLineDash([3/zm,2/zm]);
+      cx.beginPath();cx.moveTo(hw,0);cx.lineTo(hw+dr,0);cx.stroke();cx.setLineDash([]);
+    }else if(_isLinearDet){
+      // Linear heat detection cable — dashed line with nodes
+      cx.strokeStyle=col;cx.lineWidth=2/zm;cx.setLineDash([3/zm,2/zm]);
+      cx.beginPath();cx.moveTo(-hw,0);cx.lineTo(hw,0);cx.stroke();cx.setLineDash([]);
+      cx.fillStyle=col;cx.beginPath();cx.arc(0,0,2/zm,0,Math.PI*2);cx.fill();
+    }else if(_isHeatDet){
+      // ═══ HEAT DETECTOR — Edwards/Morley style: round with thermistor pattern ═══
+      // Outer body — slightly off-white with warm tint
+      cx.beginPath();cx.arc(0,0,dr,0,Math.PI*2);
+      cx.fillStyle='rgba(255,248,240,0.97)';cx.fill();
+      cx.strokeStyle=col;cx.lineWidth=2.2/zm;cx.stroke();
+      // Outer rim ring (raised edge detail)
+      cx.beginPath();cx.arc(0,0,dr*0.92,0,Math.PI*2);
+      cx.strokeStyle='rgba(0,0,0,0.08)';cx.lineWidth=0.8/zm;cx.stroke();
+      // Inner sensor ring
+      cx.beginPath();cx.arc(0,0,dr*0.55,0,Math.PI*2);
+      cx.strokeStyle=col+'66';cx.lineWidth=1.5/zm;cx.stroke();
+      // Thermistor element — diamond/star pattern in center
+      cx.fillStyle=col+'44';
+      cx.beginPath();cx.moveTo(0,-dr*0.35);cx.lineTo(dr*0.12,0);cx.lineTo(0,dr*0.35);cx.lineTo(-dr*0.12,0);cx.closePath();cx.fill();
+      cx.beginPath();cx.moveTo(-dr*0.35,0);cx.lineTo(0,dr*0.12);cx.lineTo(dr*0.35,0);cx.lineTo(0,-dr*0.12);cx.closePath();cx.fill();
+      // Center LED — amber for heat
+      cx.beginPath();cx.arc(0,0,dr*0.15,0,Math.PI*2);
+      cx.fillStyle='#FF8F00';cx.fill();
+      cx.strokeStyle='rgba(0,0,0,0.15)';cx.lineWidth=0.5/zm;cx.stroke();
+      // 'H' marker (small, subtle)
+      cx.fillStyle=col+'55';cx.font='bold '+Math.max(2,3/zm)+'px sans-serif';
+      cx.textAlign='center';cx.textBaseline='middle';cx.fillText('H',0,dr*0.75);
+    }else if(_isMultiDet){
+      // ═══ MULTI-CRITERIA DETECTOR — Edwards SIGA-IPHS style: triple-sensor round ═══
+      // Outer body
+      cx.beginPath();cx.arc(0,0,dr,0,Math.PI*2);
+      cx.fillStyle='rgba(250,250,255,0.97)';cx.fill();
+      cx.strokeStyle=col;cx.lineWidth=2.2/zm;cx.stroke();
+      // Outer rim
+      cx.beginPath();cx.arc(0,0,dr*0.92,0,Math.PI*2);
+      cx.strokeStyle='rgba(0,0,0,0.08)';cx.lineWidth=0.8/zm;cx.stroke();
+      // Three sensor chambers in a triangular layout (photo + heat + CO)
+      var _mcR=dr*0.22;var _mcDist=dr*0.45;
+      var _mcAngles=[-Math.PI/2,Math.PI/6,5*Math.PI/6];
+      var _mcCols=['rgba(33,150,243,0.25)','rgba(255,143,0,0.25)','rgba(76,175,80,0.25)'];
+      var _mcStroke=['#2196F3','#FF8F00','#4CAF50'];
+      for(var _mci=0;_mci<3;_mci++){
+        var _mcx=Math.cos(_mcAngles[_mci])*_mcDist;
+        var _mcy=Math.sin(_mcAngles[_mci])*_mcDist;
+        cx.beginPath();cx.arc(_mcx,_mcy,_mcR,0,Math.PI*2);
+        cx.fillStyle=_mcCols[_mci];cx.fill();
+        cx.strokeStyle=_mcStroke[_mci];cx.lineWidth=0.8/zm;cx.stroke();
+      }
+      // Connecting lines between chambers
+      cx.strokeStyle='rgba(0,0,0,0.06)';cx.lineWidth=0.6/zm;
+      for(var _mcj=0;_mcj<3;_mcj++){
+        var _mcx1=Math.cos(_mcAngles[_mcj])*_mcDist;
+        var _mcy1=Math.sin(_mcAngles[_mcj])*_mcDist;
+        var _mcx2=Math.cos(_mcAngles[(_mcj+1)%3])*_mcDist;
+        var _mcy2=Math.sin(_mcAngles[(_mcj+1)%3])*_mcDist;
+        cx.beginPath();cx.moveTo(_mcx1,_mcy1);cx.lineTo(_mcx2,_mcy2);cx.stroke();
+      }
+      // Center LED — bicolor (red/green)
+      cx.beginPath();cx.arc(0,0,dr*0.15,0,Math.PI*2);
+      cx.fillStyle='#F44336';cx.fill();
+      cx.beginPath();cx.arc(0,0,dr*0.08,0,Math.PI*2);
+      cx.fillStyle='#4CAF50';cx.fill();
+      // 'M' marker
+      cx.fillStyle=col+'55';cx.font='bold '+Math.max(2,3/zm)+'px sans-serif';
+      cx.textAlign='center';cx.textBaseline='middle';cx.fillText('M',0,dr*0.78);
+    }else{
+      // ═══ SMOKE DETECTOR — Morley/Edwards style: round with chamber mesh pattern ═══
+      // Outer body — crisp white
+      cx.beginPath();cx.arc(0,0,dr,0,Math.PI*2);
+      cx.fillStyle='rgba(255,255,255,0.97)';cx.fill();
+      cx.strokeStyle=col;cx.lineWidth=2.2/zm;cx.stroke();
+      // Outer rim ring (raised edge detail)
+      cx.beginPath();cx.arc(0,0,dr*0.92,0,Math.PI*2);
+      cx.strokeStyle='rgba(0,0,0,0.08)';cx.lineWidth=0.8/zm;cx.stroke();
+      // Smoke chamber mesh — radial slots (Morley-style ventilation grille)
+      cx.strokeStyle='rgba(0,0,0,0.10)';cx.lineWidth=lwThin();
+      for(var si=0;si<12;si++){
+        var sa=si*Math.PI/6;
+        cx.beginPath();cx.moveTo(Math.cos(sa)*dr*0.38,Math.sin(sa)*dr*0.38);
+        cx.lineTo(Math.cos(sa)*dr*0.62,Math.sin(sa)*dr*0.62);cx.stroke();
+      }
+      // Inner smoke chamber ring
+      cx.beginPath();cx.arc(0,0,dr*0.62,0,Math.PI*2);
+      cx.strokeStyle=col+'44';cx.lineWidth=1/zm;cx.stroke();
+      cx.beginPath();cx.arc(0,0,dr*0.38,0,Math.PI*2);
+      cx.strokeStyle=col+'33';cx.lineWidth=0.8/zm;cx.stroke();
+      // Center LED — red
+      cx.beginPath();cx.arc(0,0,dr*0.15,0,Math.PI*2);
+      cx.fillStyle='#F44336';cx.fill();
+      cx.strokeStyle='rgba(0,0,0,0.15)';cx.lineWidth=0.5/zm;cx.stroke();
+      // 'S' marker (small, subtle)
+      cx.fillStyle=col+'55';cx.font='bold '+Math.max(2,3/zm)+'px sans-serif';
+      cx.textAlign='center';cx.textBaseline='middle';cx.fillText('S',0,dr*0.78);
     }
   }else if(isMCP){
     // Manual Call Point — red square with break glass
@@ -8478,7 +9114,28 @@ LV_DEVICES.forEach(function(dev){
       cx.setLineDash([]);
     }
   }
-  // Tag & labels — REMOVED: Use annotations instead
+  // ── TAG ID — small text below LV device ──
+  if(dev.tag){
+    if(dev._angle){cx.rotate(-dev._angle);}
+    var _tagFs=Math.max(2.5,3.5/zm);
+    cx.font='bold '+_tagFs+'px "JetBrains Mono"';
+    cx.textAlign='center';cx.textBaseline='top';
+    cx.fillStyle='rgba(0,0,0,0.55)';
+    cx.fillText(dev.tag,0,hh+2/zm);
+    if(dev._angle){cx.rotate(dev._angle);}
+  }
+  // ── MSC BADGE — Multi-color ring + icon for MSC-placed LV devices ──
+  if(dev._msc){
+    var _mscR2=Math.max(pw,ph)/2+4/zm;
+    cx.lineWidth=2/zm;cx.globalAlpha=0.8;
+    var _mscCols=['#E91E63','#FF9800','#4CAF50','#2196F3','#9C27B0'];
+    var _mscStep=Math.PI*2/5;
+    for(var _mi=0;_mi<5;_mi++){cx.strokeStyle=_mscCols[_mi];cx.beginPath();cx.arc(0,0,_mscR2,_mi*_mscStep-Math.PI/2,(_mi+1)*_mscStep-Math.PI/2);cx.stroke();}
+    var _bdS=3.5/zm;
+    cx.fillStyle='#E65100';cx.beginPath();cx.moveTo(hw+2/zm,-hh-2/zm-_bdS);cx.lineTo(hw+2/zm+_bdS,-hh-2/zm);cx.lineTo(hw+2/zm,-hh-2/zm+_bdS);cx.lineTo(hw+2/zm-_bdS,-hh-2/zm);cx.closePath();cx.fill();
+    cx.fillStyle='#fff';cx.font='bold '+(3.5/zm)+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('M',hw+2/zm,-hh-2/zm);
+    cx.globalAlpha=1;
+  }
   cx.restore();
 });
 }
@@ -8831,44 +9488,92 @@ if(typeof LV_DEVICES!=='undefined'&&LV_DEVICES)LV_DEVICES.forEach(function(d2){e
 if(typeof PIPE_DROPS!=='undefined'&&PIPE_DROPS)PIPE_DROPS.forEach(function(d2){if(d2&&d2.x!==undefined)ext(d2.x,d2.y);});
 if(typeof EQ_GT!=='undefined'&&EQ_GT)EQ_GT.forEach(function(d2){ext(d2.x,d2.y);});
 if(typeof EQ_LS!=='undefined'&&EQ_LS)EQ_LS.forEach(function(d2){ext(d2.x,d2.y);});
+if(typeof GAS_PIPES!=='undefined'&&GAS_PIPES)GAS_PIPES.forEach(function(gp){ext(gp.start.x,gp.start.y);ext(gp.end.x,gp.end.y);});
+if(typeof VESDA_CONDUITS!=='undefined'&&VESDA_CONDUITS)VESDA_CONDUITS.forEach(function(vc){ext(vc.start.x,vc.start.y);ext(vc.end.x,vc.end.y);});
 if(xn>xx){xn=0;yn=0;xx=10000;yx=10000;}
 xn-=500;yn-=500;xx+=500;yx+=500;
 var L=[];
 function w(code,val){L.push(String(code));L.push(String(val));}
 w(0,'SECTION');w(2,'HEADER');
 w(9,'$ACADVER');w(1,'AC1009');
+w(9,'$INSBASE');w(10,'0.0');w(20,'0.0');w(30,'0.0');
+w(9,'$LTSCALE');w(40,'1.0');
 w(9,'$EXTMIN');w(10,xn.toFixed(4));w(20,yn.toFixed(4));w(30,'0.0000');
 w(9,'$EXTMAX');w(10,xx.toFixed(4));w(20,yx.toFixed(4));w(30,'0.0000');
 w(0,'ENDSEC');
 w(0,'SECTION');w(2,'TABLES');
-w(0,'TABLE');w(2,'LTYPE');w(70,2);
+w(0,'TABLE');w(2,'LTYPE');w(70,7);
 w(0,'LTYPE');w(2,'CONTINUOUS');w(70,0);w(3,'Solid');w(72,65);w(73,0);w(40,'0.0');
 w(0,'LTYPE');w(2,'DASHED');w(70,0);w(3,'Dashed');w(72,65);w(73,2);w(40,'10.0');w(49,'6.0');w(49,'-4.0');
+w(0,'LTYPE');w(2,'CENTER');w(70,0);w(3,'Center ____ _ ____ _ ____');w(72,65);w(73,4);w(40,'50.0');w(49,'25.0');w(49,'-5.0');w(49,'5.0');w(49,'-5.0');
+w(0,'LTYPE');w(2,'DASHDOT');w(70,0);w(3,'Dash dot __ . __ . __');w(72,65);w(73,4);w(40,'20.0');w(49,'10.0');w(49,'-3.0');w(49,'2.0');w(49,'-3.0');
+w(0,'LTYPE');w(2,'PHANTOM');w(70,0);w(3,'Phantom _____ _ _ _____');w(72,65);w(73,6);w(40,'60.0');w(49,'25.0');w(49,'-5.0');w(49,'5.0');w(49,'-5.0');w(49,'5.0');w(49,'-5.0');
+w(0,'LTYPE');w(2,'DOT');w(70,0);w(3,'Dot . . . . . .  ');w(72,65);w(73,2);w(40,'4.0');w(49,'1.0');w(49,'-3.0');
+w(0,'LTYPE');w(2,'HIDDEN');w(70,0);w(3,'Hidden __ __ __ __');w(72,65);w(73,2);w(40,'8.0');w(49,'4.0');w(49,'-4.0');
 w(0,'ENDTAB');
 var layers=[
-['0',7],['DUCT_SA',5],['DUCT_RA',30],['DUCT_EA',200],['DUCT_FA',3],
-['DUCT_TE',42],['DUCT_KE',10],['DUCT_TFA',4],['DUCT_UTFA',80],
-['DUCT_FIT',6],['DUCT_TXT',7],
-['PIPE_CWS',5],['PIPE_HWS',1],['PIPE_HWR',30],['PIPE_DOM',3],
-['PIPE_FLS',4],['PIPE_WST',42],['PIPE_SOL',250],['PIPE_VNT',8],
-['PIPE_RWP',150],['PIPE_CHWS',4],['PIPE_CHWR',140],['PIPE_DRN',42],
-['PIPE_TXT',7],['PLMB_FIX',3],['PLMB_VLV',1],['PLMB_FIT',6],
-['FIRE_MAIN',1],['FIRE_BRANCH',1],['FIRE_DROP',1],
-['FIRE_HYDR',10],['FIRE_STPIPE',20],
-['FIRE_SPK',1],['FIRE_VLV',10],['FIRE_FLEX',30],['FIRE_PDROP',6],
-['TXT',7],['DIM',4],['AREA',3],
-['ELEC_SKT',3],['ELEC_LGT',2],['ELEC_DB',5],['ELEC_RW',8],['ELEC_CT',2],['CEIL_TRUNK',4],
-['LV_FAS',1],['LV_PA',5],['LV_ACS',5],['LV_CCTV',5],['LV_BMS',3],['LV_MISC',7],
-['VRF_UNIT',140],['VRF_PIPE',4],['EQUIP',6],
-['ARCH_WALL',8],['ARCH_DOOR',30],['ARCH_WINDOW',5],['ARCH_FC',140],['ARCH_STAIR',42]
+['0',7,'CONTINUOUS'],['DUCT_SA',5,'CONTINUOUS'],['DUCT_RA',30,'CONTINUOUS'],['DUCT_EA',200,'DASHED'],['DUCT_FA',3,'CONTINUOUS'],
+['DUCT_TE',42,'DASHED'],['DUCT_KE',10,'DASHED'],['DUCT_TFA',4,'CONTINUOUS'],['DUCT_UTFA',80,'CONTINUOUS'],
+['DUCT_FIT',6,'CONTINUOUS'],['DUCT_TXT',7,'CONTINUOUS'],['DUCT_CL',9,'CENTER'],
+['PIPE_CWS',5,'CONTINUOUS'],['PIPE_HWS',1,'CONTINUOUS'],['PIPE_HWR',30,'DASHED'],['PIPE_DOM',3,'CONTINUOUS'],
+['PIPE_FLS',4,'CONTINUOUS'],['PIPE_WST',42,'HIDDEN'],['PIPE_SOL',250,'CONTINUOUS'],['PIPE_VNT',8,'DASHDOT'],
+['PIPE_RWP',150,'HIDDEN'],['PIPE_CHWS',4,'CONTINUOUS'],['PIPE_CHWR',140,'DASHED'],['PIPE_DRN',42,'HIDDEN'],
+['PIPE_TXT',7,'CONTINUOUS'],['PLMB_FIX',3,'CONTINUOUS'],['PLMB_VLV',1,'CONTINUOUS'],['PLMB_FIT',6,'CONTINUOUS'],
+['FIRE_MAIN',1,'CONTINUOUS'],['FIRE_BRANCH',1,'CONTINUOUS'],['FIRE_DROP',1,'DASHED'],
+['FIRE_HYDR',10,'CONTINUOUS'],['FIRE_STPIPE',20,'CONTINUOUS'],
+['FIRE_SPK',1,'CONTINUOUS'],['FIRE_VLV',10,'CONTINUOUS'],['FIRE_FLEX',30,'DASHDOT'],['FIRE_PDROP',6,'CONTINUOUS'],
+['TXT',7,'CONTINUOUS'],['DIM',4,'CONTINUOUS'],['AREA',3,'DASHED'],
+['ELEC_SKT',3,'CONTINUOUS'],['ELEC_LGT',2,'CONTINUOUS'],['ELEC_DB',5,'CONTINUOUS'],['ELEC_RW',8,'CONTINUOUS'],['ELEC_CT',2,'CONTINUOUS'],['CEIL_TRUNK',4,'CONTINUOUS'],['ELEC_CKT',6,'PHANTOM'],
+['LV_FAS',1,'CONTINUOUS'],['LV_PA',5,'CONTINUOUS'],['LV_ACS',5,'CONTINUOUS'],['LV_CCTV',5,'CONTINUOUS'],['LV_BMS',3,'CONTINUOUS'],['LV_MISC',7,'CONTINUOUS'],
+['VRF_UNIT',140,'CONTINUOUS'],['VRF_PIPE',4,'CONTINUOUS'],['EQUIP',6,'CONTINUOUS'],
+['GAS_PIPE',1,'DASHDOT'],['VESDA_CDT',30,'DASHED'],
+['ARCH_WALL',8,'CONTINUOUS'],['ARCH_DOOR',30,'CONTINUOUS'],['ARCH_WINDOW',5,'CONTINUOUS'],['ARCH_FC',140,'CONTINUOUS'],['ARCH_STAIR',42,'CONTINUOUS'],
+['TITLE',7,'CONTINUOUS']
 ];
 w(0,'TABLE');w(2,'LAYER');w(70,layers.length);
-layers.forEach(function(ly){w(0,'LAYER');w(2,ly[0]);w(70,0);w(62,ly[1]);w(6,'CONTINUOUS');});
+layers.forEach(function(ly){w(0,'LAYER');w(2,ly[0]);w(70,0);w(62,ly[1]);w(6,ly[2]||'CONTINUOUS');});
 w(0,'ENDTAB');
 w(0,'TABLE');w(2,'STYLE');w(70,2);
 w(0,'STYLE');w(2,'ARIAL');w(70,0);w(40,'0.0');w(41,'1.0');w(50,'0.0');w(71,0);w(42,'200.0');w(3,'arial.ttf');w(4,'');
 w(0,'STYLE');w(2,'STANDARD');w(70,0);w(40,'0.0');w(41,'1.0');w(50,'0.0');w(71,0);w(42,'200.0');w(3,'arial.ttf');w(4,'');
 w(0,'ENDTAB');
+w(0,'ENDSEC');
+// ═══ BLOCKS SECTION — Reusable CAD symbol definitions ═══
+w(0,'SECTION');w(2,'BLOCKS');
+// Sprinkler symbol block (unit coords, scale on INSERT)
+w(0,'BLOCK');w(8,'0');w(2,'SPK');w(70,0);w(10,'0.0');w(20,'0.0');w(30,'0.0');
+w(0,'CIRCLE');w(8,'0');w(10,'0.0');w(20,'0.0');w(30,'0.0');w(40,'1.0');
+w(0,'LINE');w(8,'0');w(10,'-0.6');w(20,'0.0');w(30,'0.0');w(11,'0.6');w(21,'0.0');w(31,'0.0');
+w(0,'LINE');w(8,'0');w(10,'0.0');w(20,'-0.6');w(30,'0.0');w(11,'0.0');w(21,'0.6');w(31,'0.0');
+w(0,'LINE');w(8,'0');w(10,'-0.4');w(20,'-0.4');w(30,'0.0');w(11,'0.4');w(21,'0.4');w(31,'0.0');
+w(0,'LINE');w(8,'0');w(10,'0.4');w(20,'-0.4');w(30,'0.0');w(11,'-0.4');w(21,'0.4');w(31,'0.0');
+w(0,'ENDBLK');w(8,'0');
+// Valve diamond block (unit coords)
+w(0,'BLOCK');w(8,'0');w(2,'VLV');w(70,0);w(10,'0.0');w(20,'0.0');w(30,'0.0');
+w(0,'LINE');w(8,'0');w(10,'-1.0');w(20,'0.0');w(30,'0.0');w(11,'0.0');w(21,'-1.0');w(31,'0.0');
+w(0,'LINE');w(8,'0');w(10,'0.0');w(20,'-1.0');w(30,'0.0');w(11,'1.0');w(21,'0.0');w(31,'0.0');
+w(0,'LINE');w(8,'0');w(10,'1.0');w(20,'0.0');w(30,'0.0');w(11,'0.0');w(21,'1.0');w(31,'0.0');
+w(0,'LINE');w(8,'0');w(10,'0.0');w(20,'1.0');w(30,'0.0');w(11,'-1.0');w(21,'0.0');w(31,'0.0');
+w(0,'ENDBLK');w(8,'0');
+// Junction node block (X in circle)
+w(0,'BLOCK');w(8,'0');w(2,'JNODE');w(70,0);w(10,'0.0');w(20,'0.0');w(30,'0.0');
+w(0,'CIRCLE');w(8,'0');w(10,'0.0');w(20,'0.0');w(30,'0.0');w(40,'1.0');
+w(0,'LINE');w(8,'0');w(10,'-0.7');w(20,'-0.7');w(30,'0.0');w(11,'0.7');w(21,'0.7');w(31,'0.0');
+w(0,'LINE');w(8,'0');w(10,'0.7');w(20,'-0.7');w(30,'0.0');w(11,'-0.7');w(21,'0.7');w(31,'0.0');
+w(0,'CIRCLE');w(8,'0');w(10,'0.0');w(20,'0.0');w(30,'0.0');w(40,'0.4');
+w(0,'ENDBLK');w(8,'0');
+// Tee fitting block
+w(0,'BLOCK');w(8,'0');w(2,'TEE');w(70,0);w(10,'0.0');w(20,'0.0');w(30,'0.0');
+w(0,'LINE');w(8,'0');w(10,'-1.0');w(20,'0.0');w(30,'0.0');w(11,'1.0');w(21,'0.0');w(31,'0.0');
+w(0,'LINE');w(8,'0');w(10,'0.0');w(20,'0.0');w(30,'0.0');w(11,'0.0');w(21,'1.0');w(31,'0.0');
+w(0,'CIRCLE');w(8,'0');w(10,'0.0');w(20,'0.0');w(30,'0.0');w(40,'0.5');
+w(0,'ENDBLK');w(8,'0');
+// Elbow fitting block
+w(0,'BLOCK');w(8,'0');w(2,'ELBOW');w(70,0);w(10,'0.0');w(20,'0.0');w(30,'0.0');
+w(0,'LINE');w(8,'0');w(10,'-1.0');w(20,'0.0');w(30,'0.0');w(11,'0.0');w(21,'0.0');w(31,'0.0');
+w(0,'LINE');w(8,'0');w(10,'0.0');w(20,'0.0');w(30,'0.0');w(11,'0.0');w(21,'1.0');w(31,'0.0');
+w(0,'CIRCLE');w(8,'0');w(10,'0.0');w(20,'0.0');w(30,'0.0');w(40,'0.4');
+w(0,'ENDBLK');w(8,'0');
 w(0,'ENDSEC');
 w(0,'SECTION');w(2,'ENTITIES');
 function ct(s){return String(s||'').replace(/[^\x20-\x7E]/g,'').substring(0,200);}
@@ -8909,9 +9614,18 @@ function dElbow(ly,cx2,cy2,r,angle,col){r=r||3.5;var ca=Math.cos(angle||0),sa=Ma
 function dLy(tp){var m={supply:'DUCT_SA','return':'DUCT_RA',exhaust:'DUCT_EA',fresh:'DUCT_FA',toilet:'DUCT_TE',kitchen:'DUCT_KE',tfa:'DUCT_TFA',utfa:'DUCT_UTFA'};return m[tp]||'DUCT_SA';}
 function pLy(sys){if(!PIPE_SYS[sys])return '0';if(PIPE_SYS[sys].isFire){var fm={FSM:'FIRE_MAIN',FSB:'FIRE_BRANCH',FSD:'FIRE_DROP',FHM:'FIRE_HYDR',FHB:'FIRE_HYDR',FST:'FIRE_STPIPE'};return fm[sys]||'FIRE_MAIN';}return 'PIPE_'+sys;}
 function vLy(nm){for(var i=0;i<layers.length;i++){if(layers[i][0]===nm)return nm;}return '0';}
+// POLYLINE — Closed/open polyline entity (proper CAD outline)
+function dPL(ly,pts,closed,col){w(0,'POLYLINE');w(8,ly);if(col)w(62,col);w(66,1);w(70,closed?1:0);pts.forEach(function(pt){w(0,'VERTEX');w(8,ly);w(10,mmx(pt.x).toFixed(2));w(20,mmy(pt.y).toFixed(2));w(30,'0.0');});w(0,'SEQEND');w(8,ly);}
+// INSERT — Block reference entity
+function dIns(ly,blk,cx2,cy2,scl,rot,col){w(0,'INSERT');w(8,ly);if(col)w(62,col);w(2,blk);w(10,mmx(cx2).toFixed(2));w(20,mmy(cy2).toFixed(2));w(30,'0.0');if(scl&&scl!==1){w(41,scl.toFixed(2));w(42,scl.toFixed(2));}if(rot)w(50,(rot*180/Math.PI).toFixed(2));}
+// ARC — Arc entity for door swings
+function dArc(ly,cx2,cy2,r,sa,ea,col){w(0,'ARC');w(8,ly);if(col)w(62,col);w(10,mmx(cx2).toFixed(2));w(20,mmy(cy2).toFixed(2));w(30,'0.0');w(40,(r*sf).toFixed(2));w(50,sa.toFixed(2));w(51,ea.toFixed(2));}
 
-// DUCTS
-D.forEach(function(d){var ly=dLy(d.type);var hw=(d.height||d.dia||300)/2;var dx2=d.end.x-d.start.x,dy2=d.end.y-d.start.y;var ln=Math.sqrt(dx2*dx2+dy2*dy2);if(ln<1)return;var nx2=(-dy2/ln)*(hw/sf),ny2=(dx2/ln)*(hw/sf);dL(ly,d.start.x,d.start.y,d.end.x,d.end.y);dL(ly,d.start.x+nx2,d.start.y+ny2,d.end.x+nx2,d.end.y+ny2);dL(ly,d.start.x-nx2,d.start.y-ny2,d.end.x-nx2,d.end.y-ny2);dL(ly,d.start.x+nx2,d.start.y+ny2,d.start.x-nx2,d.start.y-ny2);dL(ly,d.end.x+nx2,d.end.y+ny2,d.end.x-nx2,d.end.y-ny2);var dmx2=(d.start.x+d.end.x)/2,dmy2=(d.start.y+d.end.y)/2;var sz=d.shape==='Round'?'D'+d.dia:d.width+'x'+d.height;dT('DUCT_TXT',dmx2,dmy2-8/sf,d.tag+' '+sz+(d.cfm?' '+d.cfm+'CFM':''),100);});
+// DUCTS — POLYLINE closed outline + CENTER linetype centerline
+D.forEach(function(d){var ly=dLy(d.type);var hw=(d.height||d.dia||300)/2;var dx2=d.end.x-d.start.x,dy2=d.end.y-d.start.y;var ln=Math.sqrt(dx2*dx2+dy2*dy2);if(ln<1)return;var nx2=(-dy2/ln)*(hw/sf),ny2=(dx2/ln)*(hw/sf);
+dPL(ly,[{x:d.start.x+nx2,y:d.start.y+ny2},{x:d.end.x+nx2,y:d.end.y+ny2},{x:d.end.x-nx2,y:d.end.y-ny2},{x:d.start.x-nx2,y:d.start.y-ny2}],true);
+dL(vLy('DUCT_CL'),d.start.x,d.start.y,d.end.x,d.end.y);
+var dmx2=(d.start.x+d.end.x)/2,dmy2=(d.start.y+d.end.y)/2;var sz=d.shape==='Round'?'D'+d.dia:d.width+'x'+d.height;dT('DUCT_TXT',dmx2,dmy2-8/sf,d.tag+' '+sz+(d.cfm?' '+d.cfm+'CFM':''),100);});
 IT.forEach(function(it){dC('DUCT_FIT',it.x,it.y,6);dT('DUCT_FIT',it.x+8,it.y,ct(it.tag||'')+' '+ct(it.lb||''),80);});
 
 // PIPES - THICK with parallel walls
@@ -8934,7 +9648,8 @@ PP.forEach(function(p){if(p._isFireDrop)return;
 });
 Object.values(_nodeSet).forEach(function(nd){
   var ly=(PIPE_SYS[nd.sys]&&PIPE_SYS[nd.sys].isFire)?'FIRE_MAIN':'PLMB_FIT';
-  dNode(vLy(ly),nd.x,nd.y,nd.count>1?4:2.5);
+  var nr=nd.count>1?4:2.5;
+  dIns(vLy(ly),'JNODE',nd.x,nd.y,nr*sf,0);
 });
 
 // PIPE FITTINGS - Tee, Elbow, Reducer with proper symbols (no text on fire fittings)
@@ -8963,40 +9678,41 @@ PP.forEach(function(p){if(!p._isFireDrop)return;
 // PIPE DROPS
 if(typeof PIPE_DROPS!=='undefined'&&PIPE_DROPS)PIPE_DROPS.forEach(function(pd){if(!pd||pd.x===undefined)return;dNode('FIRE_PDROP',pd.x,pd.y,5);dT('FIRE_PDROP',pd.x+7,pd.y,ct(pd.sys||'')+(pd.dir==='down'?' DN':' UP')+' '+pd.height+'mm',fireTH*0.8);});
 
-// SPRINKLERS - larger
+// SPRINKLERS — INSERT block reference + POLYLINE fixtures
 PX.forEach(function(fx){var info=PLUMB_FIX[fx.fxType];if(!info)return;
-if(info._isSprinkler){var sr=7;dC('FIRE_SPK',fx.x,fx.y,sr);
-  dL('FIRE_SPK',fx.x-sr*0.6,fx.y,fx.x+sr*0.6,fx.y);dL('FIRE_SPK',fx.x,fx.y-sr*0.6,fx.x,fx.y+sr*0.6);
-  dL('FIRE_SPK',fx.x-sr*0.4,fx.y-sr*0.4,fx.x+sr*0.4,fx.y+sr*0.4);dL('FIRE_SPK',fx.x+sr*0.4,fx.y-sr*0.4,fx.x-sr*0.4,fx.y+sr*0.4);
+if(info._isSprinkler){var sr=7;
+  dIns('FIRE_SPK','SPK',fx.x,fx.y,sr*sf,0);
   dT('FIRE_SPK',fx.x+sr+3,fx.y-2,ct(fx.tag||''),spkTH);
-}else{var pw2=(info.plan?.w||20)/2,ph2=(info.plan?.h||20)/2;dR('PLMB_FIX',fx.x,fx.y,pw2,ph2);dT('PLMB_FIX',fx.x+pw2+3,fx.y,ct(fx.tag||'')+' '+ct(info.sym||''),pipeTH);}});
+}else{var pw2=(info.plan?.w||20)/2,ph2=(info.plan?.h||20)/2;
+  dPL('PLMB_FIX',[{x:fx.x-pw2,y:fx.y-ph2},{x:fx.x+pw2,y:fx.y-ph2},{x:fx.x+pw2,y:fx.y+ph2},{x:fx.x-pw2,y:fx.y+ph2}],true);
+  dT('PLMB_FIX',fx.x+pw2+3,fx.y,ct(fx.tag||'')+' '+ct(info.sym||''),pipeTH);}});
 
-// VALVES
+// VALVES — INSERT block reference
 PV.forEach(function(v){var isFire=(typeof FIRE_VALVE_DB!=='undefined')&&!!FIRE_VALVE_DB[v.vType];var ly=isFire?'FIRE_VLV':'PLMB_VLV';var vr=5;
-  dL(ly,v.x-vr,v.y,v.x,v.y-vr);dL(ly,v.x,v.y-vr,v.x+vr,v.y);dL(ly,v.x+vr,v.y,v.x,v.y+vr);dL(ly,v.x,v.y+vr,v.x-vr,v.y);
+  dIns(ly,'VLV',v.x,v.y,vr*sf,0);
   dT(ly,v.x+vr+3,v.y,ct(v.tag||'')+' '+ct(v.vType||''),100);});
 
 // TEXT
 TX.forEach(function(t){dT('TXT',t.x,t.y,ct(t.text||t.tag||''),t.size?t.size*2:120);});
 if(typeof EL_ANNOTATIONS!=='undefined'&&EL_ANNOTATIONS)EL_ANNOTATIONS.forEach(function(an){if(!an||!an.anchor||!an.text)return;dL('TXT',an.anchor.x,an.anchor.y,an.text.x,an.anchor.y);dL('TXT',an.text.x,an.anchor.y,an.text.x,an.text.y);dT('TXT',an.text.x,an.text.y,ct(an.content||''),100);});
 MEAS.forEach(function(m){if(!m||!m.start||!m.end)return;dL('DIM',m.start.x,m.start.y,m.end.x,m.end.y);var mx2=(m.start.x+m.end.x)/2,my2=(m.start.y+m.end.y)/2;dT('DIM',mx2,my2-5,String(m.length||'')+'mm',80);});
-(typeof AREAS!=='undefined'&&AREAS||[]).forEach(function(a){if(a.points&&a.points.length>1){for(var i=0;i<a.points.length;i++){var j=(i+1)%a.points.length;dL('AREA',a.points[i].x,a.points[i].y,a.points[j].x,a.points[j].y);}}else if(a.x!==undefined){dR('AREA',a.x+a.w/2,a.y+a.h/2,a.w/2,a.h/2);}});
+(typeof AREAS!=='undefined'&&AREAS||[]).forEach(function(a){if(a.points&&a.points.length>1){dPL('AREA',a.points.map(function(pt){return {x:pt.x,y:pt.y};}),true);}else if(a.x!==undefined){dPL('AREA',[{x:a.x,y:a.y},{x:a.x+a.w,y:a.y},{x:a.x+a.w,y:a.y+a.h},{x:a.x,y:a.y+a.h}],true);}});
 
 // ELECTRICAL
-if(typeof EL_SOCKETS!=='undefined'&&EL_SOCKETS)EL_SOCKETS.forEach(function(sk){var infoS=typeof SOCKET_DB!=='undefined'?SOCKET_DB[sk.skType]:null;var infoL=typeof LIGHT_DB!=='undefined'?LIGHT_DB[sk.skType]:null;var info=infoS||infoL;if(!info)return;var ly=infoL?'ELEC_LGT':'ELEC_SKT';var pw=(info.plan?.w||16)/2,ph=(info.plan?.h||16)/2;if(info.stretchable&&sk._customLen){pw=(sk._customLen/(info.len||1200))*info.plan.w/2;}var isRound=(info.type==='DL'||info.type==='SF'||info.type==='EM'||info.type==='IND'||info.type==='TR'||!!info.iecColor);if(isRound){dC(ly,sk.x,sk.y,Math.max(pw,ph));}else{dR(ly,sk.x,sk.y,pw,ph);}dT(ly,sk.x,sk.y+Math.max(ph,pw)+3,ct(sk.tag||''),80);});
-if(typeof EL_DBS!=='undefined'&&EL_DBS)EL_DBS.forEach(function(db){var dbInfo=typeof DB_DB!=='undefined'?DB_DB[db.dbType]:null;var lgd=dbInfo?.legrand;var dbW=lgd?(lgd.w/10):36;var dbH=lgd?(lgd.h/10):44;dR('ELEC_DB',db.x,db.y,Math.max(dbW,30)/2,Math.max(dbH,30)/2);dT('ELEC_DB',db.x,db.y+Math.max(dbH,30)/2+5,ct(db.tag||''),80);});
+if(typeof EL_SOCKETS!=='undefined'&&EL_SOCKETS)EL_SOCKETS.forEach(function(sk){var infoS=typeof SOCKET_DB!=='undefined'?SOCKET_DB[sk.skType]:null;var infoL=typeof LIGHT_DB!=='undefined'?LIGHT_DB[sk.skType]:null;var info=infoS||infoL;if(!info)return;var ly=infoL?'ELEC_LGT':'ELEC_SKT';var pw=(info.plan?.w||16)/2,ph=(info.plan?.h||16)/2;if(info.stretchable&&sk._customLen){pw=(sk._customLen/(info.len||1200))*info.plan.w/2;}var isRound=(info.type==='DL'||info.type==='SF'||info.type==='EM'||info.type==='IND'||info.type==='TR'||!!info.iecColor);if(isRound){dC(ly,sk.x,sk.y,Math.max(pw,ph));}else{dPL(ly,[{x:sk.x-pw,y:sk.y-ph},{x:sk.x+pw,y:sk.y-ph},{x:sk.x+pw,y:sk.y+ph},{x:sk.x-pw,y:sk.y+ph}],true);}dT(ly,sk.x,sk.y+Math.max(ph,pw)+3,ct(sk.tag||''),80);});
+if(typeof EL_DBS!=='undefined'&&EL_DBS)EL_DBS.forEach(function(db){var dbInfo=typeof DB_DB!=='undefined'?DB_DB[db.dbType]:null;var lgd=dbInfo?.legrand;var dbW=lgd?(lgd.w/10):36;var dbH=lgd?(lgd.h/10):44;var hw=Math.max(dbW,30)/2,hh=Math.max(dbH,30)/2;dPL('ELEC_DB',[{x:db.x-hw,y:db.y-hh},{x:db.x+hw,y:db.y-hh},{x:db.x+hw,y:db.y+hh},{x:db.x-hw,y:db.y+hh}],true);dL('ELEC_DB',db.x-hw,db.y-hh,db.x+hw,db.y+hh);dT('ELEC_DB',db.x,db.y+hh+5,ct(db.tag||''),80);});
 if(typeof EL_RACEWAYS!=='undefined'&&EL_RACEWAYS)EL_RACEWAYS.forEach(function(rw){dL('ELEC_RW',rw.start.x,rw.start.y,rw.end.x,rw.end.y);});
 if(typeof EL_CTRAYS!=='undefined'&&EL_CTRAYS)EL_CTRAYS.forEach(function(ctr2){dL('ELEC_CT',ctr2.start.x,ctr2.start.y,ctr2.end.x,ctr2.end.y);});
 if(typeof EL_CEILTRUNKS!=='undefined'&&EL_CEILTRUNKS)EL_CEILTRUNKS.forEach(function(tk2){dL('CEIL_TRUNK',tk2.start.x,tk2.start.y,tk2.end.x,tk2.end.y);});
 
 // LOW VOLTAGE
-if(typeof LV_DEVICES!=='undefined'&&LV_DEVICES)LV_DEVICES.forEach(function(dev){var info=(typeof LV_DEVICE_DB!=='undefined')?LV_DEVICE_DB[dev.devType]:null;if(!info)return;var ly='LV_MISC';if(info.cat==='FAS'||info.cat==='HSSD')ly='LV_FAS';else if(info.cat==='PA')ly='LV_PA';else if(info.cat==='ACS')ly='LV_ACS';else if(info.cat==='CCTV')ly='LV_CCTV';else if(info.cat==='BMS')ly='LV_BMS';ly=vLy(ly);var pw=(info.plan?.w||16)/2,ph=(info.plan?.h||16)/2;if(info.plan?.shape==='circle'){dC(ly,dev.x,dev.y,Math.max(pw,ph));}else{dR(ly,dev.x,dev.y,pw,ph);}dT(ly,dev.x,dev.y+Math.max(ph,pw)+3,ct(dev.tag||''),80);});
+if(typeof LV_DEVICES!=='undefined'&&LV_DEVICES)LV_DEVICES.forEach(function(dev){var info=(typeof LV_DEVICE_DB!=='undefined')?LV_DEVICE_DB[dev.devType]:null;if(!info)return;var ly='LV_MISC';if(info.cat==='FAS'||info.cat==='HSSD')ly='LV_FAS';else if(info.cat==='PA')ly='LV_PA';else if(info.cat==='ACS')ly='LV_ACS';else if(info.cat==='CCTV')ly='LV_CCTV';else if(info.cat==='BMS')ly='LV_BMS';ly=vLy(ly);var pw=(info.plan?.w||16)/2,ph=(info.plan?.h||16)/2;if(info.plan?.shape==='circle'){dC(ly,dev.x,dev.y,Math.max(pw,ph));}else{dPL(ly,[{x:dev.x-pw,y:dev.y-ph},{x:dev.x+pw,y:dev.y-ph},{x:dev.x+pw,y:dev.y+ph},{x:dev.x-pw,y:dev.y+ph}],true);}dT(ly,dev.x,dev.y+Math.max(ph,pw)+3,ct(dev.tag||''),80);});
 if(typeof LV_WIRES!=='undefined'&&LV_WIRES)LV_WIRES.forEach(function(wr){if(!wr||!wr.from||!wr.to)return;dL('LV_MISC',wr.from.x,wr.from.y,wr.to.x,wr.to.y);});
 
 // VRF + EQUIPMENT
-if(typeof VRF_UNITS!=='undefined'&&VRF_UNITS)VRF_UNITS.forEach(function(vu){var info=(typeof VRF_DB!=='undefined')?VRF_DB[vu.vrfType]:null;var pw=info?(info.plan?.w||40)/2:20,ph=info?(info.plan?.h||40)/2:20;dR('VRF_UNIT',vu.x,vu.y,pw,ph);dT('VRF_UNIT',vu.x,vu.y+ph+3,ct(vu.tag||''),80);});
-if(typeof EQ_GT!=='undefined'&&EQ_GT)EQ_GT.forEach(function(eq){dR('EQUIP',eq.x,eq.y,15,10);dT('EQUIP',eq.x,eq.y+12,ct(eq.tag||''),80);});
-if(typeof EQ_LS!=='undefined'&&EQ_LS)EQ_LS.forEach(function(eq){dR('EQUIP',eq.x,eq.y,15,10);dT('EQUIP',eq.x,eq.y+12,ct(eq.tag||''),80);});
+if(typeof VRF_UNITS!=='undefined'&&VRF_UNITS)VRF_UNITS.forEach(function(vu){var info=(typeof VRF_DB!=='undefined')?VRF_DB[vu.vrfType]:null;var pw=info?(info.plan?.w||40)/2:20,ph=info?(info.plan?.h||40)/2:20;dPL('VRF_UNIT',[{x:vu.x-pw,y:vu.y-ph},{x:vu.x+pw,y:vu.y-ph},{x:vu.x+pw,y:vu.y+ph},{x:vu.x-pw,y:vu.y+ph}],true);dL('VRF_UNIT',vu.x-pw,vu.y-ph,vu.x+pw,vu.y+ph);dT('VRF_UNIT',vu.x,vu.y+ph+3,ct(vu.tag||''),80);});
+if(typeof EQ_GT!=='undefined'&&EQ_GT)EQ_GT.forEach(function(eq){dPL('EQUIP',[{x:eq.x-15,y:eq.y-10},{x:eq.x+15,y:eq.y-10},{x:eq.x+15,y:eq.y+10},{x:eq.x-15,y:eq.y+10}],true);dT('EQUIP',eq.x,eq.y+12,ct(eq.tag||''),80);});
+if(typeof EQ_LS!=='undefined'&&EQ_LS)EQ_LS.forEach(function(eq){dPL('EQUIP',[{x:eq.x-15,y:eq.y-10},{x:eq.x+15,y:eq.y-10},{x:eq.x+15,y:eq.y+10},{x:eq.x-15,y:eq.y+10}],true);dT('EQUIP',eq.x,eq.y+12,ct(eq.tag||''),80);});
 
 // FLOW ARROWS — Proper filled 15° arrowheads, visible in CAD
 if(typeof FLOW_ARROWS!=='undefined'&&FLOW_ARROWS)FLOW_ARROWS.forEach(function(fa){
@@ -9068,13 +9784,10 @@ if(typeof ARCH_WALLS!=='undefined'&&ARCH_WALLS.length){
     var dx=p2.x-p1.x,dy=p2.y-p1.y,len=Math.sqrt(dx*dx+dy*dy);
     if(len<1)return;
     var nx=-dy/len*thk,ny=dx/len*thk;
-    // Wall outline as 4 lines (rectangle)
-    dL(ly,p1.x+nx,p1.y+ny,p2.x+nx,p2.y+ny);
-    dL(ly,p2.x+nx,p2.y+ny,p2.x-nx,p2.y-ny);
-    dL(ly,p2.x-nx,p2.y-ny,p1.x-nx,p1.y-ny);
-    dL(ly,p1.x-nx,p1.y-ny,p1.x+nx,p1.y+ny);
-    // Centerline dashed
-    dL(ly,p1.x,p1.y,p2.x,p2.y);
+    // Wall outline as closed POLYLINE
+    dPL(ly,[{x:p1.x+nx,y:p1.y+ny},{x:p2.x+nx,y:p2.y+ny},{x:p2.x-nx,y:p2.y-ny},{x:p1.x-nx,y:p1.y-ny}],true);
+    // Centerline on CENTER linetype layer
+    dL(vLy('DUCT_CL'),p1.x,p1.y,p2.x,p2.y);
     // Wall tag
     var mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
     var wLen=Math.sqrt(Math.pow((p2.x-p1.x)*sf,2)+Math.pow((p2.y-p1.y)*sf,2));
@@ -9085,10 +9798,11 @@ if(typeof ARCH_WALLS!=='undefined'&&ARCH_WALLS.length){
 if(typeof ARCH_DOORS!=='undefined'&&ARCH_DOORS.length){
   ARCH_DOORS.forEach(function(ad){
     var ly=vLy('ARCH_DOOR');
-    // Draw door arc symbol
     var r=(ad.width||900)/1000*ppm/2;
-    w(0,'CIRCLE');w(8,ly);w(10,mmx(ad.x));w(20,mmy(ad.y));w(40,+(r*sf).toFixed(2));
-    dT(ly,ad.x,ad.y,(ad.tag||'D')+' '+(ad.width||900)+'×'+(ad.height||2100),50);
+    // Door swing ARC (quarter circle) + door panel line
+    dArc(ly,ad.x,ad.y,r,0,90);
+    dL(ly,ad.x,ad.y,ad.x+r,ad.y);
+    dT(ly,ad.x,ad.y+r*0.5+4,(ad.tag||'D')+' '+(ad.width||900)+'x'+(ad.height||2100),50);
   });
 }
 // Windows
@@ -9108,11 +9822,8 @@ if(typeof ARCH_FALSECEILS!=='undefined'&&ARCH_FALSECEILS.length){
   ARCH_FALSECEILS.forEach(function(fc){
     var area=fc.areaRef;if(!area||!area.pts||area.pts.length<3)return;
     var ly=vLy('ARCH_FC');
-    // FC boundary polyline
-    for(var fi=0;fi<area.pts.length;fi++){
-      var fn=(fi+1)%area.pts.length;
-      dL(ly,area.pts[fi].x,area.pts[fi].y,area.pts[fn].x,area.pts[fn].y);
-    }
+    // FC boundary as closed POLYLINE
+    dPL(ly,area.pts.map(function(pt){return {x:pt.x,y:pt.y};}),true);
     // Grid lines within FC
     var props=fc.props;
     if(props&&props.gridW>0&&(props.cat==='Grid'||props.cat==='Baffle')){
@@ -9147,10 +9858,80 @@ if(typeof ARCH_FALSECEILS!=='undefined'&&ARCH_FALSECEILS.length){
 if(typeof ARCH_STAIRS!=='undefined'&&ARCH_STAIRS.length){
   ARCH_STAIRS.forEach(function(st){
     var ly=vLy('ARCH_STAIR');
-    dR(ly,st.x,st.y,20,20);
+    dPL(ly,[{x:st.x-20,y:st.y-20},{x:st.x+20,y:st.y-20},{x:st.x+20,y:st.y+20},{x:st.x-20,y:st.y+20}],true);
     dT(ly,st.x,st.y,(st.tag||'ST'),60);
   });
 }
+
+// ═══ GAS SUPPRESSION PIPES ═══
+if(typeof GAS_PIPES!=='undefined'&&GAS_PIPES&&GAS_PIPES.length){
+  GAS_PIPES.forEach(function(gp){
+    dPipe('GAS_PIPE',gp.start.x,gp.start.y,gp.end.x,gp.end.y,gp.dn||40,1);
+    var mx=(gp.start.x+gp.end.x)/2,my=(gp.start.y+gp.end.y)/2;
+    dT('GAS_PIPE',mx,my-6,gp.id+' DN'+(gp.dn||40)+' '+(gp.agent||''),100);
+  });
+}
+// ═══ VESDA/HSSD CONDUITS ═══
+if(typeof VESDA_CONDUITS!=='undefined'&&VESDA_CONDUITS&&VESDA_CONDUITS.length){
+  VESDA_CONDUITS.forEach(function(vc){
+    dL('VESDA_CDT',vc.start.x,vc.start.y,vc.end.x,vc.end.y);
+    var mx=(vc.start.x+vc.end.x)/2,my=(vc.start.y+vc.end.y)/2;
+    dT('VESDA_CDT',mx,my-5,vc.id+' DN'+(vc.dn||25),80);
+  });
+}
+// ═══ ELECTRICAL CIRCUIT LOOPS ═══
+if(typeof EL_CIRCUITS!=='undefined'&&EL_CIRCUITS&&EL_CIRCUITS.length){
+  EL_CIRCUITS.forEach(function(ckt){
+    if(!ckt||!ckt.sockets||ckt.sockets.length<2)return;
+    var pts=[];
+    ckt.sockets.forEach(function(sid){
+      if(typeof EL_SOCKETS==='undefined'||!EL_SOCKETS)return;
+      for(var si=0;si<EL_SOCKETS.length;si++){
+        var s=EL_SOCKETS[si];
+        if(s.id==sid||String(s.id)==String(sid)){pts.push({x:s.x,y:s.y});break;}
+      }
+    });
+    if(pts.length<2)return;
+    var _phCol=ckt.phase==='R'?1:ckt.phase==='Y'?2:5;
+    for(var ci=0;ci<pts.length-1;ci++){
+      dL('ELEC_CKT',pts[ci].x,pts[ci].y,pts[ci+1].x,pts[ci+1].y,_phCol);
+    }
+    // Circuit tag at first socket
+    if(ckt.loopTag||ckt.dbTag){
+      dT('ELEC_CKT',pts[0].x+8,pts[0].y-5,ct(ckt.loopTag||ckt.dbTag||''),80,_phCol);
+    }
+  });
+}
+// ═══ TITLE BLOCK BORDER — Professional CAD frame ═══
+var _tbM=300;
+// Outer border
+w(0,'LINE');w(8,'TITLE');w(10,(xn+100).toFixed(2));w(20,(yn+100).toFixed(2));w(30,'0.0');w(11,(xx-100).toFixed(2));w(21,(yn+100).toFixed(2));w(31,'0.0');
+w(0,'LINE');w(8,'TITLE');w(10,(xx-100).toFixed(2));w(20,(yn+100).toFixed(2));w(30,'0.0');w(11,(xx-100).toFixed(2));w(21,(yx-100).toFixed(2));w(31,'0.0');
+w(0,'LINE');w(8,'TITLE');w(10,(xx-100).toFixed(2));w(20,(yx-100).toFixed(2));w(30,'0.0');w(11,(xn+100).toFixed(2));w(21,(yx-100).toFixed(2));w(31,'0.0');
+w(0,'LINE');w(8,'TITLE');w(10,(xn+100).toFixed(2));w(20,(yx-100).toFixed(2));w(30,'0.0');w(11,(xn+100).toFixed(2));w(21,(yn+100).toFixed(2));w(31,'0.0');
+// Inner border
+w(0,'LINE');w(8,'TITLE');w(10,(xn+200).toFixed(2));w(20,(yn+200).toFixed(2));w(30,'0.0');w(11,(xx-200).toFixed(2));w(21,(yn+200).toFixed(2));w(31,'0.0');
+w(0,'LINE');w(8,'TITLE');w(10,(xx-200).toFixed(2));w(20,(yn+200).toFixed(2));w(30,'0.0');w(11,(xx-200).toFixed(2));w(21,(yx-200).toFixed(2));w(31,'0.0');
+w(0,'LINE');w(8,'TITLE');w(10,(xx-200).toFixed(2));w(20,(yx-200).toFixed(2));w(30,'0.0');w(11,(xn+200).toFixed(2));w(21,(yx-200).toFixed(2));w(31,'0.0');
+w(0,'LINE');w(8,'TITLE');w(10,(xn+200).toFixed(2));w(20,(yx-200).toFixed(2));w(30,'0.0');w(11,(xn+200).toFixed(2));w(21,(yn+200).toFixed(2));w(31,'0.0');
+// Title block box (bottom-right corner)
+var _tbW=3000,_tbH=1200;
+var _tbX=xx-200-_tbW,_tbY=yn+200;
+w(0,'LINE');w(8,'TITLE');w(10,_tbX.toFixed(2));w(20,_tbY.toFixed(2));w(30,'0.0');w(11,(xx-200).toFixed(2));w(21,_tbY.toFixed(2));w(31,'0.0');
+w(0,'LINE');w(8,'TITLE');w(10,_tbX.toFixed(2));w(20,(_tbY+_tbH).toFixed(2));w(30,'0.0');w(11,(xx-200).toFixed(2));w(21,(_tbY+_tbH).toFixed(2));w(31,'0.0');
+w(0,'LINE');w(8,'TITLE');w(10,_tbX.toFixed(2));w(20,_tbY.toFixed(2));w(30,'0.0');w(11,_tbX.toFixed(2));w(21,(_tbY+_tbH).toFixed(2));w(31,'0.0');
+// Horizontal dividers in title block
+w(0,'LINE');w(8,'TITLE');w(10,_tbX.toFixed(2));w(20,(_tbY+_tbH-350).toFixed(2));w(30,'0.0');w(11,(xx-200).toFixed(2));w(21,(_tbY+_tbH-350).toFixed(2));w(31,'0.0');
+w(0,'LINE');w(8,'TITLE');w(10,_tbX.toFixed(2));w(20,(_tbY+250).toFixed(2));w(30,'0.0');w(11,(xx-200).toFixed(2));w(21,(_tbY+250).toFixed(2));w(31,'0.0');
+// Title block text
+w(0,'TEXT');w(8,'TITLE');w(10,(_tbX+80).toFixed(2));w(20,(_tbY+_tbH-200).toFixed(2));w(30,'0.0');w(40,'250');w(1,'MAARS TECH ENGINEERS');w(7,'ARIAL');
+w(0,'TEXT');w(8,'TITLE');w(10,(_tbX+80).toFixed(2));w(20,(_tbY+_tbH-550).toFixed(2));w(30,'0.0');w(40,'150');w(1,'MEP LAYOUT - FULL SYSTEMS');w(7,'ARIAL');
+w(0,'TEXT');w(8,'TITLE');w(10,(_tbX+80).toFixed(2));w(20,(_tbY+_tbH-750).toFixed(2));w(30,'0.0');w(40,'100');w(1,'Date: '+new Date().toISOString().slice(0,10));w(7,'ARIAL');
+w(0,'TEXT');w(8,'TITLE');w(10,(_tbX+1500).toFixed(2));w(20,(_tbY+_tbH-750).toFixed(2));w(30,'0.0');w(40,'100');w(1,'Rev: '+(typeof _boqRevision!=='undefined'?_boqRevision:'R0'));w(7,'ARIAL');
+w(0,'TEXT');w(8,'TITLE');w(10,(_tbX+80).toFixed(2));w(20,(_tbY+80).toFixed(2));w(30,'0.0');w(40,'80');w(1,'Developed by MAARS TECH ENGINEERS');w(7,'ARIAL');
+// Drawing summary in title block
+var _sumTxt='D:'+D.length+' P:'+PP.length+' SPK:'+PX.filter(function(f){return PLUMB_FIX[f.fxType]&&PLUMB_FIX[f.fxType]._isSprinkler;}).length;
+w(0,'TEXT');w(8,'TITLE');w(10,(_tbX+80).toFixed(2));w(20,(_tbY+_tbH-950).toFixed(2));w(30,'0.0');w(40,'80');w(1,_sumTxt);w(7,'ARIAL');
 
 w(0,'ENDSEC');
 w(0,'EOF');
@@ -9161,13 +9942,15 @@ if(PP.length)fname+='_P'+PP.length;
 var _spkC=PX.filter(function(f){return PLUMB_FIX[f.fxType]&&PLUMB_FIX[f.fxType]._isSprinkler;}).length;
 if(_spkC)fname+='_S'+_spkC;
 if(PX.length-_spkC>0)fname+='_F'+(PX.length-_spkC);
+var _gasC=(typeof GAS_PIPES!=='undefined'&&GAS_PIPES)?GAS_PIPES.length:0;
+var _vesdaC=(typeof VESDA_CONDUITS!=='undefined'&&VESDA_CONDUITS)?VESDA_CONDUITS.length:0;
 fname+='_'+new Date().toISOString().slice(0,10)+'.dxf';
 var blob=new Blob([dxfStr],{type:'application/dxf'});
 var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();document.body.removeChild(a);
 var _fdCount=PP.filter(function(p){return p._isFireDrop;}).length;
 var _pdCount=(typeof PIPE_DROPS!=='undefined')?PIPE_DROPS.length:0;
 var _archCount=(typeof ARCH_WALLS!=='undefined'?ARCH_WALLS.length:0)+(typeof ARCH_DOORS!=='undefined'?ARCH_DOORS.length:0)+(typeof ARCH_FALSECEILS!=='undefined'?ARCH_FALSECEILS.length:0);
-document.getElementById('cMode').textContent='DXF R12: '+D.length+' ducts, '+PP.length+' pipes, '+_spkC+' sprinklers, '+_archCount+' arch elements | '+fname;
+document.getElementById('cMode').textContent='DXF R12: '+D.length+' ducts, '+PP.length+' pipes, '+_spkC+' spk, '+_archCount+' arch, '+_gasC+' gas, '+_vesdaC+' vesda | '+fname;
 }
 
 // ═══ ARCHITECTURE PDF EXPORT — High-Quality A3/A1 Landscape ═══
@@ -9450,25 +10233,30 @@ var sf2=1000/ppm;function mmx2(x){return +(x*sf2).toFixed(2);}function mmy2(y){r
 // DXF R12 Header
 w2(0,'SECTION');w2(2,'HEADER');w2(0,'ENDSEC');
 w2(0,'SECTION');w2(2,'TABLES');
-var archLayers=[['0',7],['A-WALL',8],['A-WALL-PART',9],['A-WALL-GLAZ',5],['A-DOOR',30],['A-WINDOW',5],['A-FC-GRID',140],['A-FC-BAFFLE',42],['A-FC-GYPSUM',7],['A-STAIR',8],['A-DIM',4],['A-TEXT',7],['A-HATCH',253]];
+// Linetypes
+w2(0,'TABLE');w2(2,'LTYPE');w2(70,3);
+w2(0,'LTYPE');w2(2,'CONTINUOUS');w2(70,0);w2(3,'Solid');w2(72,65);w2(73,0);w2(40,'0.0');
+w2(0,'LTYPE');w2(2,'CENTER');w2(70,0);w2(3,'Center ____ _ ____');w2(72,65);w2(73,4);w2(40,'50.0');w2(49,'25.0');w2(49,'-5.0');w2(49,'5.0');w2(49,'-5.0');
+w2(0,'LTYPE');w2(2,'DASHED');w2(70,0);w2(3,'Dashed');w2(72,65);w2(73,2);w2(40,'10.0');w2(49,'6.0');w2(49,'-4.0');
+w2(0,'ENDTAB');
+var archLayers=[['0',7,'CONTINUOUS'],['A-WALL',8,'CONTINUOUS'],['A-WALL-PART',9,'DASHED'],['A-WALL-GLAZ',5,'CONTINUOUS'],['A-WALL-CL',9,'CENTER'],['A-DOOR',30,'CONTINUOUS'],['A-WINDOW',5,'CONTINUOUS'],['A-FC-GRID',140,'CONTINUOUS'],['A-FC-BAFFLE',42,'CONTINUOUS'],['A-FC-GYPSUM',7,'CONTINUOUS'],['A-STAIR',8,'CONTINUOUS'],['A-DIM',4,'CONTINUOUS'],['A-TEXT',7,'CONTINUOUS'],['A-HATCH',253,'CONTINUOUS'],['A-TITLE',7,'CONTINUOUS']];
 w2(0,'TABLE');w2(2,'LAYER');w2(70,archLayers.length);
-archLayers.forEach(function(ly2){w2(0,'LAYER');w2(2,ly2[0]);w2(70,0);w2(62,ly2[1]);w2(6,'CONTINUOUS');});
+archLayers.forEach(function(ly2){w2(0,'LAYER');w2(2,ly2[0]);w2(70,0);w2(62,ly2[1]);w2(6,ly2[2]||'CONTINUOUS');});
 w2(0,'ENDTAB');
 w2(0,'TABLE');w2(2,'STYLE');w2(70,1);w2(0,'STYLE');w2(2,'STANDARD');w2(70,0);w2(40,'0.0');w2(41,'1.0');w2(50,'0.0');w2(71,0);w2(42,'200.0');w2(3,'arial.ttf');w2(4,'');w2(0,'ENDTAB');
 w2(0,'ENDSEC');w2(0,'SECTION');w2(2,'ENTITIES');
 function dL2(ly,x1,y1,x2,y2){w2(0,'LINE');w2(8,ly);w2(10,mmx2(x1).toFixed(2));w2(20,mmy2(y1).toFixed(2));w2(30,'0.0');w2(11,mmx2(x2).toFixed(2));w2(21,mmy2(y2).toFixed(2));w2(31,'0.0');}
 function dT2(ly,tx2,ty2,txt,ht){var c=String(txt||'').replace(/[^\x20-\x7E]/g,'').substring(0,200);if(!c)return;w2(0,'TEXT');w2(8,ly);w2(10,mmx2(tx2).toFixed(2));w2(20,mmy2(ty2).toFixed(2));w2(30,'0.0');w2(40,String(ht||100));w2(1,c);w2(7,'STANDARD');}
 function dC2(ly,cx2,cy2,r){w2(0,'CIRCLE');w2(8,ly);w2(10,mmx2(cx2).toFixed(2));w2(20,mmy2(cy2).toFixed(2));w2(30,'0.0');w2(40,+(r*sf2).toFixed(2));}
-// Walls
+function dPL2(ly,pts,closed){w2(0,'POLYLINE');w2(8,ly);w2(66,1);w2(70,closed?1:0);pts.forEach(function(pt){w2(0,'VERTEX');w2(8,ly);w2(10,mmx2(pt.x).toFixed(2));w2(20,mmy2(pt.y).toFixed(2));w2(30,'0.0');});w2(0,'SEQEND');w2(8,ly);}
+// Walls — POLYLINE closed outline + centerline
 ARCH_WALLS.forEach(function(aw){
   var wType=aw.type||'wall';var ly3=wType==='partition'?'A-WALL-PART':wType==='glazing'?'A-WALL-GLAZ':'A-WALL';
   var thk=(aw.thickness||230)/2/1000*ppm;
   var dx=aw.p2.x-aw.p1.x,dy=aw.p2.y-aw.p1.y,len=Math.sqrt(dx*dx+dy*dy);if(len<1)return;
   var nx=-dy/len*thk,ny=dx/len*thk;
-  dL2(ly3,aw.p1.x+nx,aw.p1.y+ny,aw.p2.x+nx,aw.p2.y+ny);
-  dL2(ly3,aw.p2.x+nx,aw.p2.y+ny,aw.p2.x-nx,aw.p2.y-ny);
-  dL2(ly3,aw.p2.x-nx,aw.p2.y-ny,aw.p1.x-nx,aw.p1.y-ny);
-  dL2(ly3,aw.p1.x-nx,aw.p1.y-ny,aw.p1.x+nx,aw.p1.y+ny);
+  dPL2(ly3,[{x:aw.p1.x+nx,y:aw.p1.y+ny},{x:aw.p2.x+nx,y:aw.p2.y+ny},{x:aw.p2.x-nx,y:aw.p2.y-ny},{x:aw.p1.x-nx,y:aw.p1.y-ny}],true);
+  dL2('A-WALL-CL',aw.p1.x,aw.p1.y,aw.p2.x,aw.p2.y);
   var wallLen=Math.sqrt(Math.pow((aw.p2.x-aw.p1.x)*sf2,2)+Math.pow((aw.p2.y-aw.p1.y)*sf2,2));
   var mx2=(aw.p1.x+aw.p2.x)/2,my2=(aw.p1.y+aw.p2.y)/2;
   dT2('A-DIM',mx2,my2-thk-3,(wallLen/1000).toFixed(2)+'m',60);
@@ -9531,9 +10319,14 @@ dL2('A-TEXT',dxfNAx,dxfNAy-15,dxfNAx,dxfNAy+15);
 dL2('A-TEXT',dxfNAx,dxfNAy-15,dxfNAx-5,dxfNAy-8);
 dL2('A-TEXT',dxfNAx,dxfNAy-15,dxfNAx+5,dxfNAy-8);
 dT2('A-TEXT',dxfNAx,dxfNAy-25,'N',120);
-// Title Block
-dT2('A-TEXT',_dBnX,_dBxY+40,'ARCHITECTURE LAYOUT - MAARS TECH ENGINEERS',200);
-dT2('A-DIM',_dBnX,_dBxY+55,'Date: '+new Date().toISOString().slice(0,10)+' | Walls:'+ARCH_WALLS.length+' FC:'+(ARCH_FALSECEILS||[]).length,100);
+// Title Block — Professional frame
+var _atbX=_dBnX-30,_atbY=_dBxY+25;
+dL2('A-TITLE',_dBnX-40,_dBnY-40,_dBxX+100,_dBnY-40);dL2('A-TITLE',_dBxX+100,_dBnY-40,_dBxX+100,_dBxY+80);dL2('A-TITLE',_dBxX+100,_dBxY+80,_dBnX-40,_dBxY+80);dL2('A-TITLE',_dBnX-40,_dBxY+80,_dBnX-40,_dBnY-40);
+dT2('A-TEXT',_atbX,_atbY+5,'MAARS TECH ENGINEERS',250);
+dT2('A-TEXT',_atbX,_atbY+25,'ARCHITECTURE LAYOUT',150);
+dT2('A-DIM',_atbX,_atbY+42,'Date: '+new Date().toISOString().slice(0,10)+' | Rev: '+(typeof _boqRevision!=='undefined'?_boqRevision:'R0'),100);
+dT2('A-DIM',_atbX,_atbY+55,'Walls:'+ARCH_WALLS.length+' Doors:'+(ARCH_DOORS||[]).length+' FC:'+(ARCH_FALSECEILS||[]).length+' Win:'+(ARCH_WINDOWS||[]).length,80);
+dT2('A-TEXT',_atbX,_atbY+68,'Developed by MAARS TECH ENGINEERS',80);
 w2(0,'ENDSEC');w2(0,'EOF');
 var dxfStr2=L2.join('\n')+'\n';
 var fn2='ARCH_Layout_'+(ARCH_WALLS.length)+'W_'+(ARCH_FALSECEILS||[]).length+'FC_'+new Date().toISOString().slice(0,10)+'.dxf';

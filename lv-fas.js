@@ -10,7 +10,46 @@ var _fasSelectedDevices = [];
 var _fasSelectionMode = false;
 var _smokeAreaVisible = false;
 var _showLVLoops = true;
+var _lvLoopWireStyle = 'arc'; // 'arc' | 'straight' | 'chamfer'
 var _lvLoopCounter = typeof _lvLoopCounter !== 'undefined' ? _lvLoopCounter : 1;
+var _showLoopCableSpec = true; // Show cable spec labels on loop wires
+
+// ═══ CABLE SPEC DATABASE — Per-system default wiring ═══
+var LV_CABLE_DB = {
+  // FAS
+  'FAS_DET_FLEX':   { name: '2C×1.0mm² Flexible Cu FR PVC', short: '2C×1.0 Flex FR', std: 'IS 2189 / EN 54-14' },
+  'FAS_DET_SWA':    { name: '2C×1.0mm² Armoured Cu FRLS SWA', short: '2C×1.0 Arm FRLS', std: 'IS 2189 / EN 54-14' },
+  'FAS_SNDR_FLEX':  { name: '2C×1.5mm² Flexible Cu FR PVC', short: '2C×1.5 Flex FR', std: 'IS 2189 / EN 54-3' },
+  'FAS_SNDR_SWA':   { name: '2C×1.5mm² Armoured Cu FRLS SWA', short: '2C×1.5 Arm FRLS', std: 'IS 2189 / EN 54-3' },
+  // PA
+  'PA_100V_FLEX':   { name: '2C×1.0mm² Twisted Pair Flex Shielded', short: '2C×1.0 TP Shld', std: 'IS 4082 / EN 54-16' },
+  'PA_100V_SWA':    { name: '2C×1.0mm² Twisted Pair Armoured Shielded', short: '2C×1.0 Arm Shld', std: 'IS 4082 / EN 54-16' },
+  'PA_HP_FLEX':     { name: '2C×1.5mm² Flexible Cu FR', short: '2C×1.5 Flex FR', std: 'IS 4082' },
+  'PA_HP_SWA':      { name: '2C×1.5mm² Armoured Cu FRLS SWA', short: '2C×1.5 Arm FRLS', std: 'IS 4082' },
+  // CCTV
+  'CCTV_CAT6A':    { name: 'Cat6A U/FTP 4-Pair 23AWG LSZH', short: 'Cat6A U/FTP', std: 'TIA-568.2-D' },
+  'CCTV_CAT6A_SWA':{ name: 'Cat6A S/FTP Armoured LSZH', short: 'Cat6A Arm', std: 'TIA-568.2-D' },
+  // SCS/WiFi
+  'SCS_CAT6A':     { name: 'Cat6A U/FTP 4-Pair LSZH', short: 'Cat6A U/FTP', std: 'TIA-568.2-D' },
+  'SCS_CAT6':      { name: 'Cat6 U/UTP 4-Pair LSZH', short: 'Cat6 U/UTP', std: 'TIA-568.2-D' },
+  // ACS
+  'ACS_FLEX':      { name: '4C×0.75mm² Flex Cu Screened', short: '4C×0.75 Scr', std: 'EN 50133' },
+  'ACS_SWA':       { name: '4C×0.75mm² Armoured Screened', short: '4C×0.75 Arm', std: 'EN 50133' },
+  // BMS
+  'BMS_FLEX':      { name: '2C×0.75mm² Screened TP RS-485', short: '2C×0.75 STP', std: 'BACnet/MSTP' },
+  'BMS_SWA':       { name: '2C×0.75mm² Armoured STP FRLS', short: '2C×0.75 Arm STP', std: 'BACnet' }
+};
+
+// Default cable + class per system category
+var LV_CABLE_DEFAULTS = {
+  FAS:  { wiringClass: 'A', cableSpec: 'FAS_DET_FLEX' },
+  PA:   { wiringClass: 'A', cableSpec: 'PA_100V_FLEX' },
+  CCTV: { wiringClass: 'B', cableSpec: 'CCTV_CAT6A' },
+  SCS:  { wiringClass: 'B', cableSpec: 'SCS_CAT6A' },
+  ACS:  { wiringClass: 'B', cableSpec: 'ACS_FLEX' },
+  BMS:  { wiringClass: 'B', cableSpec: 'BMS_FLEX' },
+  WIFI: { wiringClass: 'B', cableSpec: 'SCS_CAT6A' }
+};
 if (typeof LV_LOOPS === 'undefined') var LV_LOOPS = [];
 
 // ══════════════════════════════════════════════════════════════
@@ -56,6 +95,12 @@ var FAS_HAZARD_CLASSES = {
 function toggleFASCoverage() {
   _showFASCoverage = !_showFASCoverage;
   if (!_showFASCoverage) { _fasSelectionMode = false; _fasSelectedDevices = []; }
+  var btn = document.getElementById('btnFASCovToggle');
+  if (btn) {
+    btn.style.background = _showFASCoverage ? 'linear-gradient(135deg,#2E7D32,#1B5E20)' : 'linear-gradient(135deg,#E65100,#BF360C)';
+    btn.textContent = _showFASCoverage ? '🔔 FAS ON' : '🔔 FAS Cover';
+    btn.title = _showFASCoverage ? 'FAS Coverage ON — Click to turn OFF' : 'Show/hide FAS coverage circles';
+  }
   draw();
   document.getElementById('cMode').textContent = _showFASCoverage
     ? '🔔 FAS Coverage ON — showing detector spacing per NBC 2016/NFPA 72'
@@ -384,11 +429,14 @@ function autoLoopLVDevices(cat) {
 
   // Create loop
   var loopColors = { FAS: '#D50000', PA: '#283593', CCTV: '#37474F', SCS: '#0D47A1', ACS: '#6A1B9A', BMS: '#00695C', WIFI: '#0D47A1' };
+  var cblDef = LV_CABLE_DEFAULTS[cat] || { wiringClass: 'B', cableSpec: 'FAS_DET_FLEX' };
   var loop = {
     id: Date.now(), cat: cat, tag: cat + '-L' + (_lvLoopCounter++),
     devices: sorted.map(function(d) { return d.id; }),
     panelId: panel ? panel.id : null,
-    color: loopColors[cat] || '#455A64'
+    color: loopColors[cat] || '#455A64',
+    wiringClass: cblDef.wiringClass,
+    cableSpec: cblDef.cableSpec
   };
   LV_LOOPS.push(loop);
 
@@ -396,6 +444,9 @@ function autoLoopLVDevices(cat) {
   sorted.forEach(function(d, idx) { d._lvLoop = loop.tag; d._lvAddr = 'A' + (idx + 1); });
   draw();
   document.getElementById('cMode').textContent = '\uD83D\uDD17 ' + cat + ' Loop created: ' + loop.tag + ' (' + sorted.length + ' devices)' + (panel ? ' \u2192 ' + panel.tag : '');
+
+  // Auto-show FAS compliance panel after FAS loop creation
+  if (cat === 'FAS') { setTimeout(function(){ showFASCompliancePanel(); }, 400); }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -414,11 +465,50 @@ function _drawLVLoopWires() {
     });
     if (pts.length < 2) return;
 
-    // Draw dashed loop wire
+    var ws = loop._wireStyle || _lvLoopWireStyle || 'arc';
     cx.strokeStyle = loop.color || '#D50000'; cx.lineWidth = 1.2 / zm; cx.setLineDash([3 / zm, 2 / zm]); cx.globalAlpha = 0.6;
-    cx.beginPath(); cx.moveTo(pts[0].x, pts[0].y);
-    for (var i = 1; i < pts.length; i++) { cx.lineTo(pts[i].x, pts[i].y); }
-    cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1;
+
+    if (ws === 'arc') {
+      // Arc style — quadratic curves between points
+      for (var i = 0; i < pts.length - 1; i++) {
+        var p1 = pts[i], p2 = pts[i + 1];
+        var ddx = p2.x - p1.x, ddy = p2.y - p1.y;
+        var dist = Math.sqrt(ddx * ddx + ddy * ddy);
+        var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        var arcH = Math.max(dist * 0.25, 6 / zm);
+        if (arcH > 25 / zm) arcH = 25 / zm;
+        var cpx = mx - ddy / dist * arcH, cpy = my + ddx / dist * arcH;
+        cx.beginPath(); cx.moveTo(p1.x, p1.y);
+        cx.quadraticCurveTo(cpx, cpy, p2.x, p2.y);
+        cx.stroke();
+      }
+    } else if (ws === 'chamfer') {
+      // Chamfer style — horizontal/vertical with 45° chamfer corners
+      for (var i = 0; i < pts.length - 1; i++) {
+        var p1 = pts[i], p2 = pts[i + 1];
+        var ddx = p2.x - p1.x, ddy = p2.y - p1.y;
+        var cham = Math.min(Math.abs(ddx), Math.abs(ddy), 1.5 / zm) * 0.4;
+        cx.beginPath(); cx.moveTo(p1.x, p1.y);
+        if (Math.abs(ddx) > Math.abs(ddy)) {
+          var midX = p1.x + ddx / 2;
+          cx.lineTo(midX - (ddx > 0 ? cham : -cham), p1.y);
+          cx.lineTo(midX + (ddx > 0 ? cham : -cham), p2.y);
+          cx.lineTo(p2.x, p2.y);
+        } else {
+          var midY = p1.y + ddy / 2;
+          cx.lineTo(p1.x, midY - (ddy > 0 ? cham : -cham));
+          cx.lineTo(p2.x, midY + (ddy > 0 ? cham : -cham));
+          cx.lineTo(p2.x, p2.y);
+        }
+        cx.stroke();
+      }
+    } else {
+      // Straight style — direct lines
+      cx.beginPath(); cx.moveTo(pts[0].x, pts[0].y);
+      for (var i = 1; i < pts.length; i++) { cx.lineTo(pts[i].x, pts[i].y); }
+      cx.stroke();
+    }
+    cx.setLineDash([]); cx.globalAlpha = 1;
 
     // Loop tag at midpoint
     var mi = Math.floor(pts.length / 2);
@@ -428,6 +518,19 @@ function _drawLVLoopWires() {
     cx.fillStyle = 'rgba(255,255,255,0.9)'; cx.fillRect(pts[mi].x - tw / 2 - 2 / zm, pts[mi].y - fs - 3 / zm, tw + 4 / zm, fs + 4 / zm);
     cx.strokeStyle = loop.color; cx.lineWidth = 0.6 / zm; cx.strokeRect(pts[mi].x - tw / 2 - 2 / zm, pts[mi].y - fs - 3 / zm, tw + 4 / zm, fs + 4 / zm);
     cx.fillStyle = loop.color; cx.fillText(loop.tag, pts[mi].x, pts[mi].y - 1 / zm);
+
+    // Cable spec + wiring class label below loop tag
+    if (_showLoopCableSpec && (loop.wiringClass || loop.cableSpec)) {
+      var cblInfo = LV_CABLE_DB[loop.cableSpec];
+      var cblLabel = 'Class ' + (loop.wiringClass || 'B') + ' | ' + (cblInfo ? cblInfo.short : (loop.cableSpec || '').replace(/_/g, ' '));
+      var cfs = Math.max(2.2, 3 / zm);
+      cx.font = cfs + 'px "JetBrains Mono"'; cx.textAlign = 'center'; cx.textBaseline = 'top';
+      var ctw = cx.measureText(cblLabel).width;
+      var cLabelY = pts[mi].y + 1 / zm;
+      cx.fillStyle = 'rgba(255,255,255,0.85)'; cx.fillRect(pts[mi].x - ctw / 2 - 2 / zm, cLabelY, ctw + 4 / zm, cfs + 3 / zm);
+      cx.strokeStyle = loop.color; cx.lineWidth = 0.4 / zm; cx.strokeRect(pts[mi].x - ctw / 2 - 2 / zm, cLabelY, ctw + 4 / zm, cfs + 3 / zm);
+      cx.fillStyle = loop.color; cx.globalAlpha = 0.8; cx.fillText(cblLabel, pts[mi].x, cLabelY + 1 / zm); cx.globalAlpha = 1;
+    }
 
     // Device address markers
     loop.devices.forEach(function(did, idx) {
@@ -439,6 +542,28 @@ function _drawLVLoopWires() {
       cx.fillText('A' + (idx + 1), dev.x + 8 / zm, dev.y - 6 / zm); cx.globalAlpha = 1;
     });
   });
+}
+
+// ── Change LV loop wire style globally or per-loop ──
+function setLVLoopWireStyle(style) {
+  _lvLoopWireStyle = style;
+  draw();
+  document.getElementById('cMode').textContent = '\uD83D\uDD17 LV Loop wire style: ' + style;
+}
+
+function setLoopWireStyle(loopTag, style) {
+  var loop = LV_LOOPS.find(function(l) { return l.tag === loopTag; });
+  if (loop) { loop._wireStyle = style; draw(); }
+}
+
+function _setLoopWiringClass(loopTag, cls) {
+  var loop = LV_LOOPS.find(function(l) { return l.tag === loopTag; });
+  if (loop) { loop.wiringClass = cls; draw(); }
+}
+
+function _setLoopCableSpec(loopTag, spec) {
+  var loop = LV_LOOPS.find(function(l) { return l.tag === loopTag; });
+  if (loop) { loop.cableSpec = spec; draw(); }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -453,21 +578,57 @@ function showLoopManager() {
   var h = '<div style="background:linear-gradient(135deg,#0D47A1,#1565C0);color:#fff;padding:12px 16px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center">';
   h += '<span style="font-weight:700;font-size:0.9rem">\uD83D\uDD17 LV Loop Manager</span>';
   h += '<span onclick="document.getElementById(\'loopMgrPop\').remove()" style="cursor:pointer;font-size:1.2rem">\u2715</span></div>';
+  // Global wire style selector
+  h += '<div style="padding:8px 12px;background:#E3F2FD;display:flex;align-items:center;gap:8px;border-bottom:1px solid #BBDEFB">';
+  h += '<span style="font-weight:700;font-size:0.68rem;color:#0D47A1">Wire Style (All Loops):</span>';
+  h += '<button onclick="setLVLoopWireStyle(\'arc\');showLoopManager()" style="padding:3px 10px;border:' + (_lvLoopWireStyle === 'arc' ? '2px solid #0D47A1' : '1px solid #90CAF9') + ';background:' + (_lvLoopWireStyle === 'arc' ? '#BBDEFB' : '#fff') + ';border-radius:4px;cursor:pointer;font-size:0.62rem;font-weight:' + (_lvLoopWireStyle === 'arc' ? '800' : '500') + '">\u2322 Arc</button>';
+  h += '<button onclick="setLVLoopWireStyle(\'straight\');showLoopManager()" style="padding:3px 10px;border:' + (_lvLoopWireStyle === 'straight' ? '2px solid #0D47A1' : '1px solid #90CAF9') + ';background:' + (_lvLoopWireStyle === 'straight' ? '#BBDEFB' : '#fff') + ';border-radius:4px;cursor:pointer;font-size:0.62rem;font-weight:' + (_lvLoopWireStyle === 'straight' ? '800' : '500') + '">\u2014 Straight</button>';
+  h += '<button onclick="setLVLoopWireStyle(\'chamfer\');showLoopManager()" style="padding:3px 10px;border:' + (_lvLoopWireStyle === 'chamfer' ? '2px solid #0D47A1' : '1px solid #90CAF9') + ';background:' + (_lvLoopWireStyle === 'chamfer' ? '#BBDEFB' : '#fff') + ';border-radius:4px;cursor:pointer;font-size:0.62rem;font-weight:' + (_lvLoopWireStyle === 'chamfer' ? '800' : '500') + '">\u2220 Chamfer</button>';
+  h += '</div>';
   h += '<div style="padding:12px">';
 
   LV_LOOPS.forEach(function(loop, idx) {
     var devCount = loop.devices.length;
     var panel = loop.panelId ? LV_DEVICES.find(function(d) { return d.id === loop.panelId; }) : null;
+    var ws = loop._wireStyle || _lvLoopWireStyle || 'arc';
+    var wc = loop.wiringClass || 'B';
+    var cs = loop.cableSpec || '';
     h += '<div style="background:#F5F5F5;border-radius:8px;padding:10px;margin-bottom:8px;border-left:4px solid ' + (loop.color || '#455A64') + '">';
+    // Row 1: Tag, devices, actions
     h += '<div style="display:flex;justify-content:space-between;align-items:center">';
     h += '<div><span style="font-weight:700;font-size:0.8rem;color:' + (loop.color || '#333') + '">' + loop.tag + '</span>';
     h += ' <span style="font-size:0.65rem;color:#666">(' + loop.cat + ' | ' + devCount + ' devices)</span>';
     if (panel) h += ' <span style="font-size:0.6rem;color:#2E7D32">\u2192 ' + (panel.tag || panel.devType) + '</span>';
     h += '</div>';
-    h += '<div>';
-    h += '<button onclick="reLoopDevices(' + idx + ')" style="background:#FF6F00;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:0.6rem;margin-right:4px">\uD83D\uDD04 Re-Route</button>';
+    h += '<div style="display:flex;gap:3px;align-items:center">';
+    h += '<select onchange="setLoopWireStyle(\'' + loop.tag + '\',this.value);showLoopManager()" style="font-size:0.58rem;padding:2px 4px;border:1px solid #90CAF9;border-radius:3px">';
+    h += '<option value="arc"' + (ws === 'arc' ? ' selected' : '') + '>\u2322 Arc</option>';
+    h += '<option value="straight"' + (ws === 'straight' ? ' selected' : '') + '>\u2014 Straight</option>';
+    h += '<option value="chamfer"' + (ws === 'chamfer' ? ' selected' : '') + '>\u2220 Chamfer</option></select>';
+    h += '<button onclick="reLoopDevices(' + idx + ')" style="background:#FF6F00;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:0.6rem">\uD83D\uDD04 Re-Route</button>';
     h += '<button onclick="deleteLoop(' + idx + ')" style="background:#D50000;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:0.6rem">\uD83D\uDDD1 Delete</button>';
-    h += '</div></div></div>';
+    h += '</div></div>';
+    // Row 2: Wiring Class + Cable Spec
+    h += '<div style="display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap">';
+    h += '<span style="font-size:0.6rem;font-weight:700;color:#555">Wiring:</span>';
+    // Class A/B selector
+    h += '<select onchange="_setLoopWiringClass(\'' + loop.tag + '\',this.value);showLoopManager()" style="font-size:0.6rem;padding:2px 6px;border:1px solid #EF9A9A;border-radius:3px;font-weight:700;color:#C62828">';
+    h += '<option value="A"' + (wc === 'A' ? ' selected' : '') + '>Class A (Loop Return)</option>';
+    h += '<option value="B"' + (wc === 'B' ? ' selected' : '') + '>Class B (Spur/Radial)</option>';
+    h += '</select>';
+    // Cable spec selector — filtered by loop category
+    var catCables = [];
+    for (var ck in LV_CABLE_DB) { if (ck.indexOf(loop.cat) === 0 || ck.indexOf(loop.cat.substring(0, 2)) === 0) catCables.push(ck); }
+    // Fallback: show all if no match
+    if (catCables.length === 0) { for (var ck2 in LV_CABLE_DB) catCables.push(ck2); }
+    h += '<select onchange="_setLoopCableSpec(\'' + loop.tag + '\',this.value);showLoopManager()" style="font-size:0.58rem;padding:2px 6px;border:1px solid #90CAF9;border-radius:3px;flex:1;min-width:180px">';
+    catCables.forEach(function(ck) {
+      var inf = LV_CABLE_DB[ck];
+      h += '<option value="' + ck + '"' + (cs === ck ? ' selected' : '') + '>' + inf.name + '</option>';
+    });
+    h += '</select>';
+    h += '</div>';
+    h += '</div>';
   });
 
   h += '</div>';
@@ -514,6 +675,579 @@ function toggleLVLoops() {
   _showLVLoops = !_showLVLoops;
   draw();
   document.getElementById('cMode').textContent = _showLVLoops ? '\uD83D\uDD17 LV Loops visible' : '\uD83D\uDD17 LV Loops hidden';
+}
+
+// ══════════════════════════════════════════════════════════════
+// FAS COMPLIANCE PANEL — Auto-appears after FAS loop creation
+// Exhaustive interlock & integration checklist per NBC/IS 2189
+// ══════════════════════════════════════════════════════════════
+
+function showFASCompliancePanel() {
+  var old = document.getElementById('fasCompliancePanel'); if (old) old.remove();
+
+  // ── Scan canvas for all FAS-related data ──
+  var allFAS = (typeof LV_DEVICES !== 'undefined' ? LV_DEVICES : []).filter(function(d) { return d.cat === 'FAS'; });
+  var facps = allFAS.filter(function(d) { var inf = LV_DEVICE_DB[d.devType]; return inf && inf.subcat === 'Panel'; });
+  var mcpCount = allFAS.filter(function(d) { return d.devType === 'FAS_MCP' || d.devType === 'FAS_MCP_WP'; }).length;
+  var monModCount = allFAS.filter(function(d) { return d.devType === 'FAS_MON_MOD'; }).length;
+  var ctrlModCount = allFAS.filter(function(d) { return d.devType === 'FAS_CTRL_MOD'; }).length;
+  var detectors = allFAS.filter(function(d) { var inf = LV_DEVICE_DB[d.devType]; return inf && inf.subcat === 'Detector'; }).length;
+  var notification = allFAS.filter(function(d) { var inf = LV_DEVICE_DB[d.devType]; return inf && (inf.subcat === 'Notification' || inf.subcat === 'Sounder'); }).length;
+  var fireDamperCount = (typeof IT !== 'undefined' ? IT : []).filter(function(it) { return it.tp && (it.tp.indexOf('fd') === 0 || it.tp.indexOf('sd') === 0 || it.tp.indexOf('fsd') === 0); }).length;
+  var acsDevCount = (typeof LV_DEVICES !== 'undefined' ? LV_DEVICES : []).filter(function(d) { return d.cat === 'ACS'; }).length;
+  var paDevCount = (typeof LV_DEVICES !== 'undefined' ? LV_DEVICES : []).filter(function(d) { return d.cat === 'PA'; }).length;
+  var bmsDevCount = (typeof LV_DEVICES !== 'undefined' ? LV_DEVICES : []).filter(function(d) { return d.cat === 'BMS'; }).length;
+  var gasZones = (typeof GAS_PIPES !== 'undefined' ? GAS_PIPES : []).length;
+  var sprinklerCount = (typeof PX !== 'undefined' ? PX : []).filter(function(f) { return f.tp && f.tp.indexOf('spk') >= 0; }).length;
+  var fasLoops = (typeof LV_LOOPS !== 'undefined' ? LV_LOOPS : []).filter(function(l) { return l.cat === 'FAS'; });
+
+  // ── Build compliance items ──
+  var items = [];
+
+  // 1. FACP Panel
+  items.push({
+    id: 'facp', label: 'FACP Panel Installed',
+    status: facps.length > 0 ? 'ok' : 'fail',
+    detail: facps.length > 0 ? facps.length + ' panel(s) on canvas' : 'No FACP found — place FACP first',
+    code: 'IS 2189 Cl.5 / EN 54-2',
+    placeType: facps.length === 0 ? 'FAS_FACP_2L' : null
+  });
+
+  // 2. MCP at Exits
+  items.push({
+    id: 'mcp', label: 'Manual Call Points (MCP)',
+    status: mcpCount >= 2 ? 'ok' : mcpCount > 0 ? 'warn' : 'fail',
+    detail: mcpCount + ' MCP(s) placed' + (mcpCount < 2 ? ' — min 2 recommended (exits/stairways)' : ' — at exits/stairways'),
+    code: 'IS 2189 Cl.7.2 / BS 5839-1 Cl.14',
+    placeType: mcpCount < 2 ? 'FAS_MCP' : null
+  });
+
+  // 3. Detector Coverage
+  items.push({
+    id: 'det', label: 'Detector Coverage',
+    status: detectors >= 4 ? 'ok' : detectors > 0 ? 'warn' : 'fail',
+    detail: detectors + ' detector(s) on canvas' + (detectors < 4 ? ' — verify coverage gaps' : ''),
+    code: 'NBC 2016 Table 21 / NFPA 72 §17.7',
+    placeType: detectors < 4 ? 'FAS_SD_PHOTO' : null
+  });
+
+  // 4. Notification Appliances
+  items.push({
+    id: 'notif', label: 'Notification Appliances (Sounder/Strobe)',
+    status: notification >= 2 ? 'ok' : notification > 0 ? 'warn' : 'fail',
+    detail: notification + ' notification device(s)' + (notification < 2 ? ' — min sounder + strobe per zone' : ''),
+    code: 'IS 2189 Cl.8 / NFPA 72 §18.4',
+    placeType: notification < 2 ? 'FAS_SOUNDER' : null
+  });
+
+  // 5. SLC Loop Integrity
+  items.push({
+    id: 'loop', label: 'SLC Loop Created (Addressable)',
+    status: fasLoops.length > 0 ? 'ok' : 'fail',
+    detail: fasLoops.length + ' FAS loop(s)' + (fasLoops.length > 0 ? ' — ' + allFAS.length + ' total devices' : ' — run Auto-Loop'),
+    code: 'IS 2189 Cl.6 / EN 54-13'
+  });
+
+  // 6. HVAC Fire/Smoke Damper Interlock
+  var ctrlNeeded = fireDamperCount;
+  var ctrlDeficit = Math.max(0, ctrlNeeded - ctrlModCount);
+  items.push({
+    id: 'hvac', label: 'HVAC Damper Interlock (Control Modules)',
+    status: fireDamperCount === 0 ? 'na' : ctrlDeficit === 0 ? 'ok' : 'fail',
+    detail: fireDamperCount === 0 ? 'No fire/smoke dampers on canvas' : fireDamperCount + ' damper(s), ' + ctrlModCount + ' control module(s)' + (ctrlDeficit > 0 ? ' — need ' + ctrlDeficit + ' more' : ''),
+    code: 'IS 2189 Cl.9.3 / NFPA 72 §21.7',
+    autoAdd: ctrlDeficit > 0 ? { type: 'FAS_CTRL_MOD', count: ctrlDeficit, reason: 'damper interlock' } : null
+  });
+
+  // 7. Sprinkler Flow Switch Monitor Module
+  var flowMonNeeded = sprinklerCount > 0 ? 1 : 0;
+  var flowMonDeficit = flowMonNeeded > 0 && monModCount === 0 ? 1 : 0;
+  items.push({
+    id: 'spkflow', label: 'Sprinkler Flow Switch Monitoring',
+    status: sprinklerCount === 0 ? 'na' : monModCount > 0 ? 'ok' : 'fail',
+    detail: sprinklerCount === 0 ? 'No sprinklers on canvas' : sprinklerCount + ' sprinkler(s), ' + monModCount + ' monitor module(s)' + (flowMonDeficit > 0 ? ' — need monitor module for flow switch' : ''),
+    code: 'NFPA 72 §17.12 / IS 2189',
+    autoAdd: flowMonDeficit > 0 ? { type: 'FAS_MON_MOD', count: 1, reason: 'flow switch supervision' } : null
+  });
+
+  // 8. Access Control Interlock
+  items.push({
+    id: 'acs', label: 'Access Control System (ACS) Interlock',
+    status: acsDevCount === 0 ? 'na' : 'warn',
+    detail: acsDevCount === 0 ? 'No ACS devices — not required if no access control' : acsDevCount + ' ACS device(s) — verify emergency release linked to FACP',
+    code: 'IS 2189 Cl.9.5 / NBC 2016'
+  });
+
+  // 9. PA/Voice Evacuation Integration
+  items.push({
+    id: 'pa', label: 'PA/Voice Evacuation System Integration',
+    status: paDevCount === 0 ? 'warn' : 'ok',
+    detail: paDevCount === 0 ? 'No PA devices — voice evacuation recommended per NBC' : paDevCount + ' PA device(s) linked for voice evacuation',
+    code: 'NBC 2016 Cl.4.4.4 / BS 5839-8'
+  });
+
+  // 10. BMS Integration
+  items.push({
+    id: 'bms', label: 'BMS/Building Management Integration',
+    status: bmsDevCount === 0 ? 'warn' : 'ok',
+    detail: bmsDevCount === 0 ? 'No BMS devices — FACP-to-BMS relay recommended' : bmsDevCount + ' BMS device(s) for fault/alarm relay',
+    code: 'IS 2189 Cl.9.4 / NFPA 72 §26.6'
+  });
+
+  // 11. Elevator/Lift Recall Interlock
+  items.push({
+    id: 'elev', label: 'Elevator/Lift Recall Interlock',
+    status: 'warn',
+    detail: 'Verify elevator recall relay from FACP — required for buildings with lifts',
+    code: 'IS 2189 Cl.9.6 / NBC 2016 Cl.4.6.5'
+  });
+
+  // 12. Stairwell Pressurization Interlock
+  items.push({
+    id: 'press', label: 'Stairwell Pressurization Fan Interlock',
+    status: 'warn',
+    detail: 'Verify staircase pressurization fan start on fire alarm — control module required',
+    code: 'NBC 2016 Cl.4.4.5.3 / IS 2189'
+  });
+
+  // 13. Gas Suppression Zone Interlock
+  items.push({
+    id: 'gas', label: 'Gas Suppression Release Panel Interlock',
+    status: gasZones === 0 ? 'na' : 'warn',
+    detail: gasZones === 0 ? 'No gas suppression zones on canvas' : gasZones + ' gas pipe segment(s) — verify cross-zone detection + release panel linked to FACP',
+    code: 'NFPA 2001 / ISO 14520 / IS 15493'
+  });
+
+  // 14. Electromagnetic Door Holder Interlock
+  items.push({
+    id: 'door', label: 'Electromagnetic Door Holder Control',
+    status: 'warn',
+    detail: 'Verify EM door holders on fire doors have control modules for release on alarm',
+    code: 'IS 2189 Cl.9 / BS 7273-4'
+  });
+
+  // 15. Wiring Class
+  items.push({
+    id: 'wire', label: 'Fire Rated Wiring (Class A/B)',
+    status: fasLoops.length > 0 ? 'ok' : 'warn',
+    detail: 'EN 54-14: 1.5mm² FRLS cable, Class A (loop) recommended for addressable',
+    code: 'EN 54-14 / IS 2189 Cl.6.5'
+  });
+
+  // ── Calculate summary ──
+  var okCount = items.filter(function(i) { return i.status === 'ok'; }).length;
+  var warnCount = items.filter(function(i) { return i.status === 'warn'; }).length;
+  var failCount = items.filter(function(i) { return i.status === 'fail'; }).length;
+  var naCount = items.filter(function(i) { return i.status === 'na'; }).length;
+  var totalChecks = items.length - naCount;
+  var score = totalChecks > 0 ? Math.round((okCount / totalChecks) * 100) : 0;
+
+  // ── Build HTML ──
+  var pop = document.createElement('div'); pop.id = 'fasCompliancePanel';
+  pop.style.cssText = 'position:fixed;top:3%;right:2%;width:420px;max-height:92vh;z-index:999999;background:#fff;border:2px solid #C62828;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.35);font-family:Outfit;overflow-y:auto;';
+
+  var html = '<div style="background:linear-gradient(135deg,#B71C1C,#D32F2F);color:#fff;padding:12px 16px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center">';
+  html += '<div><div style="font-weight:800;font-size:0.9rem">\uD83D\uDD25 FAS Compliance Checklist</div>';
+  html += '<div style="font-size:0.58rem;opacity:0.85">NBC 2016 / IS 2189 / NFPA 72 / EN 54</div></div>';
+  html += '<button onclick="document.getElementById(\'fasCompliancePanel\').remove()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700;font-size:1rem">\u2715</button></div>';
+
+  // Score bar
+  var scoreColor = score >= 80 ? '#2E7D32' : score >= 50 ? '#F57F17' : '#C62828';
+  html += '<div style="padding:10px 14px;background:#FAFAFA;border-bottom:1px solid #eee">';
+  html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">';
+  html += '<span style="font-weight:700;font-size:0.75rem">Compliance Score</span>';
+  html += '<span style="font-weight:800;font-size:1rem;color:' + scoreColor + '">' + score + '%</span></div>';
+  html += '<div style="background:#E0E0E0;border-radius:4px;height:6px;overflow:hidden">';
+  html += '<div style="background:' + scoreColor + ';height:100%;width:' + score + '%;border-radius:4px;transition:width 0.4s"></div></div>';
+  html += '<div style="display:flex;gap:10px;margin-top:6px;font-size:0.58rem">';
+  html += '<span style="color:#2E7D32">\u2705 ' + okCount + ' Pass</span>';
+  html += '<span style="color:#F57F17">\u26A0\uFE0F ' + warnCount + ' Review</span>';
+  html += '<span style="color:#C62828">\u274C ' + failCount + ' Fail</span>';
+  html += '<span style="color:#9E9E9E">\u2796 ' + naCount + ' N/A</span>';
+  html += '</div></div>';
+
+  // Checklist items with interactive actions
+  html += '<div style="padding:8px 12px">';
+  if (!window._fasCompChecked) window._fasCompChecked = {};
+  items.forEach(function(item, idx) {
+    var isChecked = window._fasCompChecked[item.id] || false;
+    var icon = isChecked ? '\u2705' : item.status === 'ok' ? '\u2705' : item.status === 'warn' ? '\u26A0\uFE0F' : item.status === 'fail' ? '\u274C' : '\u2796';
+    var effectiveStatus = isChecked ? 'ok' : item.status;
+    var bg = effectiveStatus === 'ok' ? '#E8F5E9' : effectiveStatus === 'warn' ? '#FFF8E1' : effectiveStatus === 'fail' ? '#FFEBEE' : '#F5F5F5';
+    var border = effectiveStatus === 'ok' ? '#4CAF50' : effectiveStatus === 'warn' ? '#FFC107' : effectiveStatus === 'fail' ? '#E53935' : '#BDBDBD';
+    html += '<div style="background:' + bg + ';border-left:3px solid ' + border + ';border-radius:6px;padding:8px 10px;margin-bottom:5px">';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center">';
+    html += '<div style="display:flex;align-items:center;gap:5px">';
+    html += '<input type="checkbox" ' + (isChecked ? 'checked' : '') + ' onchange="window._fasCompChecked[\'' + item.id + '\']=this.checked;showFASCompliancePanel()" style="cursor:pointer;accent-color:#2E7D32" title="Mark as done">';
+    html += '<span style="font-weight:700;font-size:0.7rem' + (isChecked ? ';text-decoration:line-through;opacity:0.6' : '') + '">' + icon + ' ' + item.label + '</span>';
+    html += '</div>';
+    // Action buttons
+    html += '<div style="display:flex;gap:3px">';
+    if (item.autoAdd) {
+      html += '<button onclick="_fasCompAutoAdd(\'' + item.autoAdd.type + '\',' + item.autoAdd.count + ')" style="background:#C62828;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:0.5rem;cursor:pointer;font-weight:700" title="Auto-add missing modules">+Add(' + item.autoAdd.count + ')</button>';
+    }
+    if (item.placeType) {
+      html += '<button onclick="_fasCompPlace(\'' + item.placeType + '\')" style="background:#1565C0;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:0.5rem;cursor:pointer;font-weight:700" title="Place this device on canvas">\uD83D\uDCCD Place</button>';
+    }
+    html += '</div></div>';
+    html += '<div style="font-size:0.58rem;color:#555;margin-top:3px">' + item.detail + '</div>';
+    html += '<div style="font-size:0.5rem;color:#999;margin-top:2px;font-style:italic">' + item.code + '</div>';
+    html += '</div>';
+  });
+
+  // Footer actions
+  html += '<div style="display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;padding-bottom:4px">';
+  html += '<button onclick="_fasCompAutoAddAll()" style="flex:2;background:#C62828;color:#fff;border:none;border-radius:6px;padding:7px;font-size:0.62rem;cursor:pointer;font-weight:700">\uD83D\uDD27 Auto-Add Missing</button>';
+  html += '<button onclick="_fasCompPlaceDevice()" style="flex:2;background:#1565C0;color:#fff;border:none;border-radius:6px;padding:7px;font-size:0.62rem;cursor:pointer;font-weight:700">\uD83D\uDCCD Place Device</button>';
+  html += '<button onclick="_fasCompReLoop()" style="flex:2;background:#E65100;color:#fff;border:none;border-radius:6px;padding:7px;font-size:0.62rem;cursor:pointer;font-weight:700">\uD83D\uDD04 Re-Loop FAS</button>';
+  html += '<button onclick="window._fasCompChecked={};document.getElementById(\'fasCompliancePanel\').remove()" style="flex:1;background:#455A64;color:#fff;border:none;border-radius:6px;padding:7px;font-size:0.62rem;cursor:pointer;font-weight:700">Close</button>';
+  html += '</div></div>';
+
+  pop.innerHTML = html;
+  document.body.appendChild(pop);
+}
+
+// ── Place a specific FAS device on canvas (activates placement tool) ──
+function _fasCompPlace(devType) {
+  if (typeof placeLVDevice === 'function') { placeLVDevice(devType); }
+  else { alert('Place tool not available. Use LV toolbar to place ' + devType); }
+}
+
+// ── Open FAS device placement picker ──
+function _fasCompPlaceDevice() {
+  var devTypes = ['FAS_SD_PHOTO', 'FAS_SD_MULTI', 'FAS_HD_FT57', 'FAS_MCP', 'FAS_MCP_WP', 'FAS_MON_MOD', 'FAS_CTRL_MOD', 'FAS_FACP_2L'];
+  var html = '<div style="font-weight:700;font-size:0.75rem;margin-bottom:8px">Select FAS Device to Place:</div>';
+  devTypes.forEach(function(dt) {
+    var info = LV_DEVICE_DB[dt];
+    if (!info) return;
+    html += '<button onclick="_fasCompPlace(\'' + dt + '\');this.closest(\'#fasCompDevPicker\').remove()" style="display:block;width:100%;text-align:left;padding:6px 10px;margin-bottom:3px;background:#FFEBEE;border:1px solid #EF9A9A;border-radius:4px;cursor:pointer;font-size:0.65rem;font-weight:600;font-family:Outfit">' + info.name + ' (' + (info.subcat || info.cat) + ')</button>';
+  });
+  html += '<button onclick="this.closest(\'#fasCompDevPicker\').remove()" style="display:block;width:100%;padding:6px;margin-top:6px;background:#eee;border:1px solid #ccc;border-radius:4px;cursor:pointer;font-size:0.62rem">Cancel</button>';
+  var picker = document.createElement('div'); picker.id = 'fasCompDevPicker';
+  picker.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1000000;background:#fff;border:2px solid #C62828;border-radius:10px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,0.4);min-width:280px;font-family:Outfit';
+  picker.innerHTML = html;
+  var old = document.getElementById('fasCompDevPicker'); if (old) old.remove();
+  document.body.appendChild(picker);
+}
+
+// ── Re-loop FAS devices (delete existing FAS loops, re-run) ──
+function _fasCompReLoop() {
+  if (typeof svU === 'function') svU();
+  LV_LOOPS = LV_LOOPS.filter(function(l) { return l.cat !== 'FAS'; });
+  LV_DEVICES.forEach(function(d) { if (d.cat === 'FAS') { delete d._lvLoop; delete d._lvAddr; } });
+  autoLoopLVDevices('FAS');
+}
+
+// ── Auto-add a specific FAS module type near relevant equipment ──
+function _fasCompAutoAdd(devType, count) {
+  if (!count || count <= 0) return;
+  var info = LV_DEVICE_DB[devType]; if (!info) { alert('Unknown device type: ' + devType); return; }
+  if (typeof svU === 'function') svU();
+
+  // Find FACP position as reference, or canvas center
+  var refX = 0, refY = 0;
+  var facp = LV_DEVICES.find(function(d) { return d.devType && d.devType.indexOf('FACP') >= 0; });
+  if (facp) { refX = facp.x; refY = facp.y; }
+
+  // If adding control modules for dampers, place near dampers
+  var targets = [];
+  if (devType === 'FAS_CTRL_MOD') {
+    var dampers = (typeof IT !== 'undefined' ? IT : []).filter(function(it) { return it.tp && (it.tp.indexOf('fd') === 0 || it.tp.indexOf('sd') === 0 || it.tp.indexOf('fsd') === 0); });
+    // Find dampers without a nearby control module
+    dampers.forEach(function(dm) {
+      var hasNearby = LV_DEVICES.some(function(d) {
+        if (d.devType !== 'FAS_CTRL_MOD') return false;
+        var dist = Math.sqrt(Math.pow(d.x - dm.x, 2) + Math.pow(d.y - dm.y, 2));
+        return dist < 2; // within 2m
+      });
+      if (!hasNearby) targets.push({ x: dm.x + 0.5, y: dm.y - 0.5 });
+    });
+  }
+
+  // Place devices
+  var placed = 0;
+  var lvIdCounter = typeof window._lvGlobalIdCounter !== 'undefined' ? window._lvGlobalIdCounter : (LV_DEVICES.length + 1);
+  for (var i = 0; i < count; i++) {
+    var px, py;
+    if (targets.length > i) { px = targets[i].x; py = targets[i].y; }
+    else { px = refX + (1 + i) * 1.2; py = refY + 0.8; }
+    var newD = {
+      id: Date.now() + i * 10, devType: devType, cat: info.cat || 'FAS',
+      x: px, y: py,
+      tag: (devType === 'FAS_CTRL_MOD' ? 'CM' : devType === 'FAS_MON_MOD' ? 'MM' : 'FAS') + '-' + String(lvIdCounter++).padStart(3, '0'),
+      watts: info.watts || 0, _angle: 0
+    };
+    LV_DEVICES.push(newD);
+    placed++;
+  }
+  window._lvGlobalIdCounter = lvIdCounter;
+  draw();
+  document.getElementById('cMode').textContent = '\u2705 Added ' + placed + '\u00D7 ' + info.name + ' for ' + devType;
+
+  // Refresh compliance panel
+  showFASCompliancePanel();
+}
+
+// ── Auto-add ALL missing modules ──
+function _fasCompAutoAddAll() {
+  if (typeof svU === 'function') svU();
+  var fireDamperCount = (typeof IT !== 'undefined' ? IT : []).filter(function(it) { return it.tp && (it.tp.indexOf('fd') === 0 || it.tp.indexOf('sd') === 0 || it.tp.indexOf('fsd') === 0); }).length;
+  var ctrlModCount = LV_DEVICES.filter(function(d) { return d.devType === 'FAS_CTRL_MOD'; }).length;
+  var monModCount = LV_DEVICES.filter(function(d) { return d.devType === 'FAS_MON_MOD'; }).length;
+  var sprinklerCount = (typeof PX !== 'undefined' ? PX : []).filter(function(f) { return f.tp && f.tp.indexOf('spk') >= 0; }).length;
+
+  var ctrlDeficit = Math.max(0, fireDamperCount - ctrlModCount);
+  var monDeficit = (sprinklerCount > 0 && monModCount === 0) ? 1 : 0;
+
+  if (ctrlDeficit === 0 && monDeficit === 0) { alert('No missing modules to add.'); return; }
+  if (ctrlDeficit > 0) _fasCompAutoAdd('FAS_CTRL_MOD', ctrlDeficit);
+  if (monDeficit > 0) _fasCompAutoAdd('FAS_MON_MOD', monDeficit);
+}
+
+// ══════════════════════════════════════════════════════════════
+// FAS AREA AUTO-LAYOUT — Right-click area → auto-place detectors
+// Pattern: Same as sprinkler auto-layout (ctxAutoSprinklerArea)
+// ══════════════════════════════════════════════════════════════
+var _autoFASArea=null; // temp storage during FAS auto-layout
+function ctxAutoFASArea(){
+hideCtx();
+var area=ctxTarget?ctxTarget.area:null;
+if(!area||!area.pts||area.pts.length<3){alert('Select a rect/poly area first');return;}
+var pts=area.pts;
+var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+pts.forEach(function(pt){if(pt.x<minX)minX=pt.x;if(pt.x>maxX)maxX=pt.x;if(pt.y<minY)minY=pt.y;if(pt.y>maxY)maxY=pt.y;});
+var m2=Math.abs(calcPolyArea?calcPolyArea(pts):((maxX-minX)*(maxY-minY)))/(ppm*ppm);
+_autoFASArea={area:area,pts:pts,minX:minX,maxX:maxX,minY:minY,maxY:maxY,m2:m2};
+// Build detector type options from FAS_COVERAGE_RULES (only area-based detectors)
+var detOpts='';
+Object.keys(FAS_COVERAGE_RULES).forEach(function(k){
+  var r=FAS_COVERAGE_RULES[k];
+  if(r.maxSpacing>0){
+    var label=k.replace('FAS_','').replace(/_/g,' ');
+    detOpts+='<option value="'+k+'">'+label+' ('+r.type+', max '+r.maxSpacing+'m)</option>';
+  }
+});
+// Build hazard class options
+var hazOpts='';
+Object.keys(FAS_HAZARD_CLASSES).forEach(function(k){
+  var h=FAS_HAZARD_CLASSES[k];
+  hazOpts+='<option value="'+k+'">'+h.name+' (\u00D7'+h.spacingMult+')</option>';
+});
+var existing=document.getElementById('_fasAutoPopup');if(existing)existing.remove();
+var pop=document.createElement('div');pop.id='_fasAutoPopup';
+pop.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10001;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.3);width:480px;font-family:Outfit,sans-serif;overflow:hidden';
+pop.innerHTML='<div style="background:linear-gradient(135deg,#D50000,#B71C1C);color:#fff;padding:14px 18px;font-weight:700;font-size:0.95rem">'+
+'\uD83D\uDD14 Auto-Place FAS Detectors in Area</div>'+
+'<div style="padding:16px 18px">'+
+// Area info cards
+'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px">'+
+'<div style="background:#FBE9E7;padding:6px 8px;border-radius:6px;text-align:center"><div style="font-size:0.6rem;color:#BF360C">Area</div><div style="font-weight:700;color:#D50000;font-size:0.85rem">'+m2.toFixed(1)+' m\u00B2</div></div>'+
+'<div style="background:#FFF3E0;padding:6px 8px;border-radius:6px;text-align:center"><div style="font-size:0.6rem;color:#E65100">Dimensions</div><div style="font-weight:700;color:#FF6F00;font-size:0.85rem">'+((maxX-minX)/ppm).toFixed(1)+'\u00D7'+((maxY-minY)/ppm).toFixed(1)+'m</div></div>'+
+'<div style="background:#E3F2FD;padding:6px 8px;border-radius:6px;text-align:center"><div style="font-size:0.6rem;color:#1565C0">Points</div><div style="font-weight:700;color:#0D47A1;font-size:0.85rem">'+pts.length+'</div></div>'+
+'</div>'+
+// Config grid
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">'+
+'<div style="grid-column:1/-1"><label style="font-size:0.65rem;color:#78909C">Detector Type</label>'+
+'<select id="_fasAutoType" onchange="updateAutoFASCalc()" style="width:100%;padding:6px;border:1px solid #ccc;border-radius:5px;font-size:0.75rem">'+detOpts+'</select></div>'+
+'<div><label style="font-size:0.65rem;color:#78909C">Hazard Class</label>'+
+'<select id="_fasAutoHazard" onchange="updateAutoFASCalc()" style="width:100%;padding:6px;border:1px solid #ccc;border-radius:5px;font-size:0.75rem">'+hazOpts+'</select></div>'+
+'<div><label style="font-size:0.65rem;color:#78909C">Pattern</label>'+
+'<select id="_fasAutoPattern" onchange="updateAutoFASCalc()" style="width:100%;padding:6px;border:1px solid #ccc;border-radius:5px;font-size:0.75rem">'+
+'<option value="grid">Grid</option><option value="staggered">Staggered</option><option value="diamond">Diamond</option></select></div>'+
+'</div>'+
+'<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px">'+
+'<div><label style="font-size:0.6rem;color:#78909C">X Spacing (m)</label><input type="number" id="_fasAutoSX" value="9.0" min="1" max="20" step="0.1" onchange="updateAutoFASCalc()" style="width:100%;padding:4px;border:1px solid #ccc;border-radius:4px;font-size:0.8rem"></div>'+
+'<div><label style="font-size:0.6rem;color:#78909C">Y Spacing (m)</label><input type="number" id="_fasAutoSY" value="9.0" min="1" max="20" step="0.1" onchange="updateAutoFASCalc()" style="width:100%;padding:4px;border:1px solid #ccc;border-radius:4px;font-size:0.8rem"></div>'+
+'<div><label style="font-size:0.6rem;color:#78909C">Edge Offset (m)</label><input type="number" id="_fasAutoOff" value="4.5" min="0.5" max="10" step="0.1" style="width:100%;padding:4px;border:1px solid #ccc;border-radius:4px;font-size:0.8rem"></div>'+
+'<div><label style="font-size:0.6rem;color:#78909C">Elevation (mm)</label><input type="number" id="_fasAutoElev" value="2700" min="1000" max="12000" step="100" style="width:100%;padding:4px;border:1px solid #ccc;border-radius:4px;font-size:0.8rem"></div>'+
+'</div>'+
+// Real-time calc display
+'<div id="_fasAutoCalc" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:4px;margin-bottom:10px;background:#FBE9E7;border-radius:6px;padding:8px">'+
+'<div style="text-align:center"><div style="font-size:0.55rem;color:#BF360C">Detectors</div><div style="font-weight:700;color:#D50000;font-size:0.85rem" id="_fasCalcCount">-</div></div>'+
+'<div style="text-align:center"><div style="font-size:0.55rem;color:#BF360C">Coverage/Unit</div><div style="font-weight:700;color:#D50000;font-size:0.85rem" id="_fasCalcCov">-</div></div>'+
+'<div style="text-align:center"><div style="font-size:0.55rem;color:#BF360C">Max Allowed</div><div style="font-weight:700;color:#D50000;font-size:0.85rem" id="_fasCalcMax">-</div></div>'+
+'<div style="text-align:center"><div style="font-size:0.55rem;color:#BF360C">Min Required</div><div style="font-weight:700;color:#D50000;font-size:0.85rem" id="_fasCalcMin">-</div></div>'+
+'<div style="text-align:center"><div style="font-size:0.55rem;color:#BF360C">Status</div><div style="font-weight:700;font-size:0.85rem" id="_fasCalcStatus">-</div></div>'+
+'</div>'+
+// Compliance note
+'<div id="_fasAutoNote" style="font-size:0.65rem;color:#455A64;margin-bottom:10px;padding:6px 8px;background:#F5F5F5;border-radius:4px"></div>'+
+// Buttons
+'<div style="display:flex;gap:8px;justify-content:flex-end">'+
+'<button onclick="document.getElementById(\'_fasAutoPopup\').remove();_autoFASArea=null;" style="padding:7px 14px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer;font-size:0.8rem">Cancel</button>'+
+'<button onclick="previewAutoFASPlacement()" style="padding:7px 14px;border:1px solid #FF6F00;border-radius:6px;background:#FFF3E0;color:#E65100;cursor:pointer;font-size:0.8rem;font-weight:600">Preview</button>'+
+'<button onclick="executeAutoFASPlacement()" style="padding:7px 14px;border:none;border-radius:6px;background:linear-gradient(135deg,#D50000,#B71C1C);color:#fff;cursor:pointer;font-size:0.8rem;font-weight:700">\uD83D\uDD14 Place Detectors</button>'+
+'</div></div>';
+document.body.appendChild(pop);
+// Initial calc
+setTimeout(updateAutoFASCalc,50);
+}
+
+function updateAutoFASCalc(){
+if(!_autoFASArea)return;
+var type=document.getElementById('_fasAutoType').value;
+var hazard=document.getElementById('_fasAutoHazard').value;
+var rule=FAS_COVERAGE_RULES[type];
+var haz=FAS_HAZARD_CLASSES[hazard];
+if(!rule||!haz)return;
+var maxSp=rule.maxSpacing*haz.spacingMult;
+var maxAr=rule.maxArea*(haz.spacingMult*haz.spacingMult);
+// Set defaults from rule
+document.getElementById('_fasAutoSX').value=Math.min(parseFloat(document.getElementById('_fasAutoSX').value),maxSp).toFixed(1);
+document.getElementById('_fasAutoSY').value=Math.min(parseFloat(document.getElementById('_fasAutoSY').value),maxSp).toFixed(1);
+document.getElementById('_fasAutoOff').value=(maxSp/2).toFixed(1);
+// Set elevation based on type
+if(rule.type==='Smoke')document.getElementById('_fasAutoElev').value=2700;
+else if(rule.type==='Heat')document.getElementById('_fasAutoElev').value=2400;
+var sx=parseFloat(document.getElementById('_fasAutoSX').value)||maxSp;
+var sy=parseFloat(document.getElementById('_fasAutoSY').value)||maxSp;
+var off=parseFloat(document.getElementById('_fasAutoOff').value)||maxSp/2;
+var pattern=document.getElementById('_fasAutoPattern').value;
+// Generate positions to count
+var positions=[];
+if(typeof generateSpkPositions==='function'){
+  positions=generateSpkPositions(_autoFASArea,sx,sy,off,pattern);
+}else{
+  // Fallback manual grid
+  var sxPx=sx*ppm,syPx=sy*ppm,offPx=off*ppm;
+  for(var y=_autoFASArea.minY+offPx;y<=_autoFASArea.maxY-offPx;y+=syPx){
+    for(var x=_autoFASArea.minX+offPx;x<=_autoFASArea.maxX-offPx;x+=sxPx){
+      if(ptInPoly(x,y,_autoFASArea.pts))positions.push({x:x,y:y});
+    }
+  }
+}
+var count=positions.length;
+var actualCov=sx*sy;
+var minNeeded=Math.ceil(_autoFASArea.m2/maxAr);
+var compliant=actualCov<=maxAr&&sx<=maxSp&&sy<=maxSp&&count>=minNeeded;
+document.getElementById('_fasCalcCount').textContent=count;
+document.getElementById('_fasCalcCov').textContent=actualCov.toFixed(1)+' m\u00B2';
+document.getElementById('_fasCalcMax').textContent=maxAr.toFixed(1)+' m\u00B2';
+document.getElementById('_fasCalcMin').textContent=minNeeded;
+document.getElementById('_fasCalcStatus').textContent=compliant?'\u2705 OK':'\u274C Fail';
+document.getElementById('_fasCalcStatus').style.color=compliant?'#2E7D32':'#C62828';
+document.getElementById('_fasAutoNote').innerHTML='<b>'+rule.code+'</b> | '+rule.note+'<br>Max spacing: '+rule.maxSpacing+'m \u00D7 '+haz.spacingMult+' = <b>'+maxSp.toFixed(1)+'m</b> | Max area/det: <b>'+maxAr.toFixed(1)+' m\u00B2</b>';
+}
+
+function previewAutoFASPlacement(){
+if(!_autoFASArea)return;
+var sx=parseFloat(document.getElementById('_fasAutoSX').value)||9;
+var sy=parseFloat(document.getElementById('_fasAutoSY').value)||9;
+var off=parseFloat(document.getElementById('_fasAutoOff').value)||4.5;
+var pattern=document.getElementById('_fasAutoPattern').value;
+var type=document.getElementById('_fasAutoType').value;
+var rule=FAS_COVERAGE_RULES[type];
+// Generate positions
+var positions=[];
+if(typeof generateSpkPositions==='function'){
+  positions=generateSpkPositions(_autoFASArea,sx,sy,off,pattern);
+}else{
+  var sxPx=sx*ppm,syPx=sy*ppm,offPx=off*ppm;
+  for(var y=_autoFASArea.minY+offPx;y<=_autoFASArea.maxY-offPx;y+=syPx){
+    for(var x=_autoFASArea.minX+offPx;x<=_autoFASArea.maxX-offPx;x+=sxPx){
+      if(ptInPoly(x,y,_autoFASArea.pts))positions.push({x:x,y:y});
+    }
+  }
+}
+// Fade popup
+var pop=document.getElementById('_fasAutoPopup');
+if(pop){pop.style.opacity='0.2';pop.style.pointerEvents='none';}
+// Draw preview
+draw();
+cx.save();cx.translate(panX,panY);cx.scale(zm,zm);
+var detCol=rule?({Smoke:'#D50000',Heat:'#FF6F00',Beam:'#6A1B9A',Aspirating:'#00695C'}[rule.type]||'#D50000'):'#D50000';
+var halfSp=rule?rule.halfSpace*ppm:sx/2*ppm;
+// Coverage circles
+cx.globalAlpha=0.1;cx.fillStyle=detCol;
+positions.forEach(function(pos){cx.beginPath();cx.arc(pos.x,pos.y,halfSp,0,Math.PI*2);cx.fill();});
+// Detector dots
+cx.globalAlpha=0.9;cx.fillStyle=detCol;
+var numFsz=Math.max(2.5,3.5/zm);
+positions.forEach(function(pos,i){
+  cx.beginPath();cx.arc(pos.x,pos.y,Math.max(2,3/zm),0,Math.PI*2);cx.fill();
+  cx.fillStyle='#fff';cx.font='bold '+fsPx(numFsz)+'px Outfit';cx.textAlign='center';cx.textBaseline='middle';
+  cx.fillText(String(i+1),pos.x,pos.y);
+  cx.fillStyle=detCol;
+});
+// Summary text
+cx.globalAlpha=1;cx.font='bold '+fsPx(5)+'px Outfit';cx.textAlign='center';cx.fillStyle='#fff';cx.strokeStyle=detCol;cx.lineWidth=3/zm;
+var midX=(_autoFASArea.minX+_autoFASArea.maxX)/2,midY=_autoFASArea.minY-12/zm;
+cx.strokeText(positions.length+'\u00D7 '+(rule?rule.type:'FAS')+' | '+sx+'\u00D7'+sy+'m '+pattern,midX,midY);
+cx.fillStyle=detCol;cx.fillText(positions.length+'\u00D7 '+(rule?rule.type:'FAS')+' | '+sx+'\u00D7'+sy+'m '+pattern,midX,midY);
+cx.restore();
+// Restore popup
+setTimeout(function(){if(pop){pop.style.opacity='1';pop.style.pointerEvents='auto';}},3000);
+}
+
+function executeAutoFASPlacement(){
+if(!_autoFASArea)return;
+var type=document.getElementById('_fasAutoType').value;
+var hazard=document.getElementById('_fasAutoHazard').value;
+var sx=parseFloat(document.getElementById('_fasAutoSX').value)||9;
+var sy=parseFloat(document.getElementById('_fasAutoSY').value)||9;
+var off=parseFloat(document.getElementById('_fasAutoOff').value)||4.5;
+var pattern=document.getElementById('_fasAutoPattern').value;
+var elev=parseInt(document.getElementById('_fasAutoElev').value)||2700;
+var rule=FAS_COVERAGE_RULES[type];
+var haz=FAS_HAZARD_CLASSES[hazard];
+// Compliance check
+if(rule&&haz){
+  var maxSp=rule.maxSpacing*haz.spacingMult;
+  var maxAr=rule.maxArea*(haz.spacingMult*haz.spacingMult);
+  if(sx>maxSp||sy>maxSp){if(!confirm('Spacing exceeds maximum ('+maxSp.toFixed(1)+'m). Proceed anyway?'))return;}
+}
+// Generate positions
+var positions=[];
+if(typeof generateSpkPositions==='function'){
+  positions=generateSpkPositions(_autoFASArea,sx,sy,off,pattern);
+}else{
+  var sxPx=sx*ppm,syPx=sy*ppm,offPx=off*ppm;
+  for(var y=_autoFASArea.minY+offPx;y<=_autoFASArea.maxY-offPx;y+=syPx){
+    for(var x=_autoFASArea.minX+offPx;x<=_autoFASArea.maxX-offPx;x+=sxPx){
+      if(ptInPoly(x,y,_autoFASArea.pts))positions.push({x:x,y:y});
+    }
+  }
+}
+if(positions.length===0){alert('No positions found in area. Check spacing/offset.');return;}
+svU();
+var abbr=type.replace('FAS_','').replace(/_/g,'');
+var actualCov=sx*sy;
+for(var i=0;i<positions.length;i++){
+  var px=positions[i].x,py=positions[i].y;
+  // Apply ceiling grid snap if active
+  if(typeof _ceilGrid!=='undefined'&&_ceilGrid&&typeof _ceilGridSnapEnabled!=='undefined'&&_ceilGridSnapEnabled&&typeof ceilGridSnap==='function'){
+    var cgs=ceilGridSnap(px,py);px=cgs.x;py=cgs.y;
+  }
+  var dev={
+    id:Date.now()+i*10+(Math.random()*1000|0),
+    devType:type,cat:'FAS',subcat:type,
+    tag:abbr+'-'+String((typeof lvIdCounter!=='undefined'?lvIdCounter++:i+1)).padStart(3,'0'),
+    x:px,y:py,
+    elev:elev,elev_mm:elev,
+    watts:rule?5:0,_angle:0,
+    _autoPlaced:true,
+    _hazardClass:hazard,
+    _covPerDet:actualCov.toFixed(1),
+    _pattern:pattern,
+    _spacingX:sx,_spacingY:sy,
+    _areaId:_autoFASArea.area.id||null,
+    _coverageCode:'IS'
+  };
+  LV_DEVICES.push(dev);
+  if(typeof ceilGridRegister==='function'&&typeof _ceilGrid!=='undefined'&&_ceilGrid)ceilGridRegister(dev.x,dev.y,dev.id,'FAS:'+type,dev.tag);
+}
+// Tag the area
+if(_autoFASArea.area){
+  _autoFASArea.area._fasDetCount=positions.length;
+  _autoFASArea.area._fasDetType=type;
+  _autoFASArea.area._fasHazard=hazard;
+}
+// Clean up popup
+var pop=document.getElementById('_fasAutoPopup');if(pop)pop.remove();
+draw();
+document.getElementById('cMode').textContent='\uD83D\uDD14 Placed '+positions.length+'\u00D7 '+type.replace('FAS_','').replace(/_/g,' ')+' ('+pattern+') \u2014 '+sx+'\u00D7'+sy+'m spacing, '+hazard;
+// Auto-trigger compliance check
+_autoFASArea=null;
+if(typeof showFASCompliancePanel==='function')setTimeout(showFASCompliancePanel,400);
 }
 
 // ══════════════════════════════════════════════════════════════
