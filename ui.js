@@ -280,6 +280,350 @@ doc.save(fn);
 document.getElementById('cMode').textContent='\u2705 FC Schedule + Architecture Legend exported: '+fn+' ('+fcAll.length+' FC zones, '+grandTotalArea.toFixed(1)+' m\u00B2 total)';
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// LAYOUT PDF — jsPDF Vector Drawing of all MEP fixtures
+// ═══════════════════════════════════════════════════════════════════
+function exportLayoutPDF(withLayout){
+  if(!window.jspdf){alert('jsPDF library not loaded. Please refresh page.');return;}
+  // ═══ SCREEN-ACCURATE PDF EXPORT — Canvas capture approach ═══
+  // Renders ALL elements exactly as on screen at high DPI, then embeds in PDF
+
+  // 1. Compute bounding box of ALL elements
+  var bx1=Infinity,by1=Infinity,bx2=-Infinity,by2=-Infinity;
+  function ext(x,y,m){m=m||20;if(x-m<bx1)bx1=x-m;if(y-m<by1)by1=y-m;if(x+m>bx2)bx2=x+m;if(y+m>by2)by2=y+m;}
+  if(typeof D!=='undefined')D.forEach(function(d){if(d.start&&d.end){ext(d.start.x,d.start.y,50);ext(d.end.x,d.end.y,50);}});
+  if(typeof PP!=='undefined')PP.forEach(function(p){if(p.start&&p.end){ext(p.start.x,p.start.y,10);ext(p.end.x,p.end.y,10);}});
+  if(typeof EL_SOCKETS!=='undefined'&&EL_SOCKETS)EL_SOCKETS.forEach(function(s){ext(s.x,s.y,30);});
+  if(typeof EL_DBS!=='undefined'&&EL_DBS)EL_DBS.forEach(function(d){ext(d.x,d.y,35);});
+  if(typeof LV_DEVICES!=='undefined'&&LV_DEVICES)LV_DEVICES.forEach(function(d){ext(d.x,d.y,25);});
+  if(typeof VRF_UNITS!=='undefined'&&VRF_UNITS)VRF_UNITS.forEach(function(v){ext(v.x,v.y,30);});
+  if(typeof IT!=='undefined')IT.forEach(function(it){ext(it.x,it.y,30);});
+  if(typeof PX!=='undefined')PX.forEach(function(f){ext(f.x,f.y,25);});
+  if(typeof PV!=='undefined')PV.forEach(function(v){ext(v.x,v.y,15);});
+  if(typeof ARCH_WALLS!=='undefined'&&ARCH_WALLS)ARCH_WALLS.forEach(function(aw){if(aw.p1&&aw.p2){var t=(aw.thickness||230)/2/1000*ppm;ext(aw.p1.x,aw.p1.y,t+5);ext(aw.p2.x,aw.p2.y,t+5);}});
+  if(typeof ARCH_DOORS!=='undefined'&&ARCH_DOORS)ARCH_DOORS.forEach(function(d){ext(d.x,d.y,30);});
+  if(typeof ARCH_WINDOWS!=='undefined'&&ARCH_WINDOWS)ARCH_WINDOWS.forEach(function(w){ext(w.x,w.y,25);});
+  if(typeof ARCH_FALSECEILS!=='undefined'&&ARCH_FALSECEILS)ARCH_FALSECEILS.forEach(function(fc){if(fc.areaRef&&fc.areaRef.pts)fc.areaRef.pts.forEach(function(pt){ext(pt.x,pt.y,10);});});
+  if(typeof ARCH_STAIRS!=='undefined'&&ARCH_STAIRS)ARCH_STAIRS.forEach(function(s){ext(s.x,s.y,30);});
+  if(typeof EL_ANNOTATIONS!=='undefined'&&EL_ANNOTATIONS)EL_ANNOTATIONS.forEach(function(a){if(a&&a.anchor){ext(a.anchor.x,a.anchor.y,30);if(a.text)ext(a.text.x,a.text.y,30);}});
+  if(typeof ANNOTATIONS!=='undefined'&&ANNOTATIONS)ANNOTATIONS.forEach(function(a){if(a&&a.anchor){ext(a.anchor.x,a.anchor.y,30);if(a.text)ext(a.text.x,a.text.y,30);}});
+  if(typeof EL_RACEWAYS!=='undefined'&&EL_RACEWAYS)EL_RACEWAYS.forEach(function(rw){ext(rw.start.x,rw.start.y,5);ext(rw.end.x,rw.end.y,5);});
+  if(typeof EL_CTRAYS!=='undefined'&&EL_CTRAYS)EL_CTRAYS.forEach(function(ct2){ext(ct2.start.x,ct2.start.y,8);ext(ct2.end.x,ct2.end.y,8);});
+  if(typeof GAS_PIPES!=='undefined'&&GAS_PIPES)GAS_PIPES.forEach(function(gp){ext(gp.start.x,gp.start.y,5);ext(gp.end.x,gp.end.y,5);});
+  if(typeof VESDA_CONDUITS!=='undefined'&&VESDA_CONDUITS)VESDA_CONDUITS.forEach(function(vc){ext(vc.start.x,vc.start.y,5);ext(vc.end.x,vc.end.y,5);});
+  if(typeof EQ_GT!=='undefined'&&EQ_GT)EQ_GT.forEach(function(g){ext(g.x,g.y,25);});
+  if(typeof EQ_LS!=='undefined'&&EQ_LS)EQ_LS.forEach(function(l){ext(l.x,l.y,30);});
+  if(typeof PIPE_DROPS!=='undefined'&&PIPE_DROPS)PIPE_DROPS.forEach(function(pd){if(pd&&pd.x!==undefined)ext(pd.x,pd.y,10);});
+  if(typeof AREAS!=='undefined'&&AREAS)AREAS.forEach(function(a){if(a.points){a.points.forEach(function(pt){ext(pt.x,pt.y,5);});}else if(a.x!==undefined){ext(a.x,a.y,5);ext(a.x+(a.w||0),a.y+(a.h||0),5);}});
+  if(bx1===Infinity){alert('No elements to export \u2014 draw elements first');return;}
+  var mg=80;bx1-=mg;by1-=mg;bx2+=mg;by2+=mg;
+  var dW=bx2-bx1,dH=by2-by1;if(dW<1||dH<1){alert('No drawing area');return;}
+
+  // 2. Choose paper size
+  var paperSel=withLayout?prompt('PDF Paper Size:\n1 = A4 Landscape (297\u00D7210)\n2 = A3 Landscape (420\u00D7297)\n3 = A1 Landscape (841\u00D7594)\n4 = A0 Landscape (1189\u00D7841)','2'):null;
+  var papers={1:{w:297,h:210,n:'A4'},2:{w:420,h:297,n:'A3'},3:{w:841,h:594,n:'A1'},4:{w:1189,h:841,n:'A0'}};
+  var paper=papers[parseInt(paperSel)]||papers[2];
+  var dpi=300;
+  var pxW=Math.round(paper.w/25.4*dpi),pxH=Math.round(paper.h/25.4*dpi);
+
+  // 3. Create offscreen canvas at high DPI
+  var ofc=document.createElement('canvas');ofc.width=pxW;ofc.height=pxH;
+  var oc=ofc.getContext('2d');
+  oc.fillStyle='#FFFFFF';oc.fillRect(0,0,pxW,pxH);
+
+  // 4. Compute drawing area (with margins for title block)
+  var marginL=withLayout?50:20,marginT=withLayout?55:20,marginR=withLayout?50:20,marginB=withLayout?70:20;
+  var drawW=pxW-marginL-marginR,drawH=pxH-marginT-marginB;
+  var exportZm=Math.min(drawW/dW,drawH/dH)*0.97;
+  var exportPanX=marginL-bx1*exportZm+(drawW-dW*exportZm)/2;
+  var exportPanY=marginT-by1*exportZm+(drawH-dH*exportZm)/2;
+
+  // 5. Save ALL global state that drawing functions use
+  var _cx=cx,_cv=cv,_zm=zm,_panX=panX,_panY=panY;
+  var _selEl=selEl,_selPP=selPP,_selBox=selBox,_pendEndpoint=pendEndpoint,_pendPipe=pendPipe;
+  var _editCmd=(typeof editCmd!=='undefined')?editCmd:null;
+  var _mCopy=(typeof _mCopyMode!=='undefined')?_mCopyMode:false;
+  var _grpCopy=(typeof _grpCopyMode!=='undefined')?_grpCopyMode:false;
+  var __dpr=_dpr,__cvLogW=_cvLogW,__cvLogH=_cvLogH;
+
+  // 6. Swap globals for offscreen rendering
+  cx=oc;cv=ofc;zm=exportZm;panX=exportPanX;panY=exportPanY;
+  _dpr=1;_cvLogW=pxW;_cvLogH=pxH;
+  // Clear interactive state so draw functions skip selection highlights
+  selEl=null;selPP=null;selBox=null;pendEndpoint=null;pendPipe=null;
+  if(typeof editCmd!=='undefined')editCmd=null;
+  if(typeof _mCopyMode!=='undefined')_mCopyMode=false;
+  if(typeof _grpCopyMode!=='undefined')_grpCopyMode=false;
+
+  // 7. Render ALL elements using existing draw functions
+  try{
+    // Grid
+    if(gridOn){var _gSp=Math.max(gridSp,2)*zm;if(_gSp>=3){var _gx0=((panX%(_gSp))+_gSp)%_gSp;var _gy0=((panY%(_gSp))+_gSp)%_gSp;
+    cx.strokeStyle='rgba(0,0,0,0.12)';cx.lineWidth=0.4;
+    for(var xg=_gx0;xg<_cvLogW;xg+=_gSp){cx.beginPath();cx.moveTo(xg,0);cx.lineTo(xg,_cvLogH);cx.stroke();}
+    for(var yg=_gy0;yg<_cvLogH;yg+=_gSp){cx.beginPath();cx.moveTo(0,yg);cx.lineTo(_cvLogW,yg);cx.stroke();}}}
+
+    // Apply world transform
+    cx.save();cx.translate(panX,panY);cx.scale(zm,zm);cx.lineCap='round';cx.lineJoin='round';
+
+    // Ceiling grid overlay
+    if(typeof _ceilGrid!=='undefined'&&_ceilGrid&&_ceilGrid.visible&&typeof drawCeilGridOverlay==='function')drawCeilGridOverlay();
+
+    // Duct endpoint dots
+    D.forEach(function(d){if(!d||!d.start||!d.end)return;var ec=COL[d.type]||'#999';
+    cx.fillStyle=ec;cx.beginPath();cx.arc(d.start.x,d.start.y,2.5,0,Math.PI*2);cx.fill();
+    cx.beginPath();cx.arc(d.end.x,d.end.y,2.5,0,Math.PI*2);cx.fill();});
+
+    // Valves
+    PV.forEach(function(v){if(!v||v.x===undefined)return;
+    if(_hiddenSets&&_hiddenSets.valves&&_hiddenSets.valves.has(v.id))return;
+    if(v._fireValve&&typeof drawFireValve==='function'){drawFireValve(v);}
+    else{if(typeof drawValve==='function')drawValve(v);}});
+
+    // Drop symbols
+    if(typeof drawDropSymbols==='function')drawDropSymbols();
+    // Equipment
+    if(typeof EQ_GT!=='undefined')EQ_GT.forEach(function(g){if(typeof drawGreaseTrap==='function')drawGreaseTrap(g);});
+    if(typeof EQ_LS!=='undefined')EQ_LS.forEach(function(l){if(typeof drawLiftStation==='function')drawLiftStation(l);});
+
+    // Pipes
+    if(typeof _pipe2DMode!=='undefined'&&_pipe2DMode){
+      try{if(typeof drawAllPipes2D_Full==='function')drawAllPipes2D_Full(cx,zm);}catch(e){}
+      if(typeof drawCalcAnnotations==='function')try{drawCalcAnnotations();}catch(e){}
+    }else{
+      PP.forEach(function(p){if(!p||!p.start||!p.end)return;
+      if(_hiddenSets&&_hiddenSets.pipes&&_hiddenSets.pipes.has(p.id))return;
+      try{drawPipe(p);}catch(e){}});
+      // Pipe junctions
+      (function(){var junctions={};
+      PP.forEach(function(p){PP.forEach(function(op){if(op===p||op.sys!==p.sys)return;
+      var lsq=(op.end.x-op.start.x)**2+(op.end.y-op.start.y)**2;if(lsq<4)return;
+      ['start','end'].forEach(function(ep){
+        var t=Math.max(0,Math.min(1,((p[ep].x-op.start.x)*(op.end.x-op.start.x)+(p[ep].y-op.start.y)*(op.end.y-op.start.y))/lsq));
+        var prx=op.start.x+t*(op.end.x-op.start.x),pry=op.start.y+t*(op.end.y-op.start.y);
+        var dd=Math.sqrt((p[ep].x-prx)**2+(p[ep].y-pry)**2);
+        if(dd<5&&t>0.02&&t<0.98){var key=Math.round(prx)+'_'+Math.round(pry);
+        if(!junctions[key])junctions[key]={x:prx,y:pry,count:0,sys:p.sys};junctions[key].count++;}
+      });});});
+      Object.keys(junctions).forEach(function(key){var j=junctions[key];var col=(PIPE_SYS[j.sys])?PIPE_SYS[j.sys].col:'#333';
+      cx.save();cx.translate(j.x,j.y);
+      cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,2.5/zm,0,Math.PI*2);cx.fill();
+      cx.strokeStyle=col;cx.lineWidth=lwThin();cx.beginPath();cx.arc(0,0,2.5/zm,0,Math.PI*2);cx.stroke();
+      cx.restore();});})();
+      if(typeof FLOW_ARROWS!=='undefined'&&typeof drawFlowArrow==='function')FLOW_ARROWS.forEach(function(fa){drawFlowArrow(fa);});
+      if(typeof drawCalcAnnotations==='function')try{drawCalcAnnotations();}catch(e){}
+      if(typeof PIPE_DROPS!=='undefined'&&typeof drawPipeDrop==='function')PIPE_DROPS.forEach(function(pd){drawPipeDrop(pd);});
+    }
+
+    // Pipe fittings
+    PF.forEach(function(f){if(f&&f.x!==undefined&&typeof drawPipeFitting==='function')drawPipeFitting(f);});
+
+    // Plumbing fixtures (including sprinklers with coverage)
+    PX.forEach(function(fx){if(!fx||fx.x===undefined)return;
+    var fxInfo=typeof PLUMB_FIX!=='undefined'?PLUMB_FIX[fx.fxType]:null;
+    if(fxInfo&&fxInfo._isSprinkler){if(typeof drawSprinkler==='function')drawSprinkler(fx,fxInfo);}
+    else{if(typeof drawPlumbFixture==='function')drawPlumbFixture(fx);}});
+    if(typeof drawFireConnNumbers==='function')drawFireConnNumbers();
+
+    // Electrical elements (sockets, DBs, circuits, lights, etc.)
+    if(typeof drawElectricalElements==='function')drawElectricalElements();
+
+    // LV/FAS devices, loop wires, coverage
+    if(typeof drawLVDevices==='function')drawLVDevices();
+    if(typeof _drawLVLoopWires==='function')_drawLVLoopWires();
+    if(typeof _drawFASPAWires==='function')_drawFASPAWires();
+    if(typeof drawFASCoverageOverlay==='function')drawFASCoverageOverlay();
+
+    // Gas/VESDA
+    if(typeof drawGasVesdaElements==='function')drawGasVesdaElements();
+
+    // Ducts
+    if(typeof _duct2DMode!=='undefined'&&_duct2DMode){
+      try{if(typeof drawAllDucts2D_Full==='function')drawAllDucts2D_Full(cx,zm);}catch(e){}
+    }else{
+      D.forEach(function(d){if(!d||!d.start||!d.end)return;
+      if(_hiddenSets&&_hiddenSets.ducts&&_hiddenSets.ducts.has(d.id))return;
+      drawDuctSegment(d);
+      // Labels
+      var dmx=(d.start.x+d.end.x)/2,dmy=(d.start.y+d.end.y)/2;
+      var ddx=d.end.x-d.start.x,ddy=d.end.y-d.start.y,dlen=Math.sqrt(ddx*ddx+ddy*ddy);if(dlen<5)return;
+      var ang2=Math.atan2(ddy,ddx);if(ang2>Math.PI/2)ang2-=Math.PI;if(ang2<-Math.PI/2)ang2+=Math.PI;
+      var pnx=-Math.sin(ang2),pny=Math.cos(ang2);var offDist=12/zm;
+      var lx=dmx+pnx*offDist+(d._labelOx||0),ly=dmy+pny*offDist+(d._labelOy||0);
+      var fs=d._labelSize||ductLabelSize;var ecol=COL[d.type]||'#999';
+      cx.save();cx.translate(lx,ly);cx.rotate(ang2);
+      cx.font='bold '+(fs/zm)+'px JetBrains Mono';cx.textAlign='center';cx.textBaseline='bottom';
+      var topTxt=d.tag+' ['+d.type.toUpperCase()+']'+(d.ahuSys?' {'+d.ahuSys+'}':'')+(d.cfm?' '+d.cfm+'CFM':'');
+      var tw1=cx.measureText(topTxt).width+4/zm;
+      cx.fillStyle='rgba(255,255,255,0.9)';cx.fillRect(-tw1/2,-fs*1.2/zm,tw1,fs*1.2/zm);
+      cx.strokeStyle=ecol;cx.lineWidth=0.3/zm;cx.strokeRect(-tw1/2,-fs*1.2/zm,tw1,fs*1.2/zm);
+      cx.fillStyle=ecol;cx.fillText(topTxt,0,-0.5/zm);
+      cx.restore();});
+    }
+
+    // Items (HVAC terminals)
+    IT.forEach(function(it){if(typeof drawItem==='function'&&!(_hiddenSets&&_hiddenSets.fixtures&&_hiddenSets.fixtures.has(it.id)))drawItem(it);});
+
+    // Architecture elements, VRF, annotations
+    if(typeof drawArchElements==='function')drawArchElements();
+    if(typeof drawVrfItems==='function')drawVrfItems();
+    if(typeof drawAnnotations==='function')drawAnnotations();
+
+    cx.restore(); // End world transform
+  }catch(e){console.error('PDF export render error:',e);}
+
+  // 8. Restore ALL global state
+  cx=_cx;cv=_cv;zm=_zm;panX=_panX;panY=_panY;_dpr=__dpr;_cvLogW=__cvLogW;_cvLogH=__cvLogH;
+  selEl=_selEl;selPP=_selPP;selBox=_selBox;pendEndpoint=_pendEndpoint;pendPipe=_pendPipe;
+  if(typeof editCmd!=='undefined')editCmd=_editCmd;
+  if(typeof _mCopyMode!=='undefined')_mCopyMode=_mCopy;
+  if(typeof _grpCopyMode!=='undefined')_grpCopyMode=_grpCopy;
+
+  // 9. Title block on offscreen canvas
+  if(withLayout){
+    // Double border
+    oc.strokeStyle='#0A2540';oc.lineWidth=3;oc.strokeRect(8,8,pxW-16,pxH-16);
+    oc.lineWidth=1;oc.strokeRect(12,12,pxW-24,pxH-24);
+    // Header bar
+    oc.fillStyle='#0A2540';oc.fillRect(12,12,pxW-24,40);
+    oc.fillStyle='#FFFFFF';oc.font='bold 18px "Segoe UI",Arial';oc.textAlign='left';
+    oc.fillText('MEP LAYOUT \u2014 '+paper.n+' LANDSCAPE',22,38);
+    oc.font='12px "Segoe UI",Arial';oc.textAlign='right';
+    oc.fillText('MAARS TECH ENGINEERS | MEP Design Studio V9.22 | '+new Date().toISOString().slice(0,10),pxW-22,38);
+    // Bottom info bar
+    oc.fillStyle='#F5F5F5';oc.fillRect(12,pxH-60,pxW-24,48);
+    oc.strokeStyle='#0A2540';oc.lineWidth=0.5;oc.strokeRect(12,pxH-60,pxW-24,48);
+    oc.fillStyle='#333';oc.font='11px "Segoe UI",Arial';oc.textAlign='left';
+    var scaleRatio=Math.round(1000/(exportZm*ppm/dpi*25.4));
+    var counts=[];
+    if(D.length)counts.push('Ducts:'+D.length);if(PP.length)counts.push('Pipes:'+PP.length);
+    if(EL_SOCKETS&&EL_SOCKETS.length)counts.push('Sockets:'+EL_SOCKETS.length);
+    if(typeof EL_DBS!=='undefined'&&EL_DBS&&EL_DBS.length)counts.push('DBs:'+EL_DBS.length);
+    if(PX&&PX.length)counts.push('Fixtures:'+PX.length);
+    if(typeof LV_DEVICES!=='undefined'&&LV_DEVICES&&LV_DEVICES.length)counts.push('FAS/LV:'+LV_DEVICES.length);
+    if(typeof ARCH_WALLS!=='undefined'&&ARCH_WALLS&&ARCH_WALLS.length)counts.push('Walls:'+ARCH_WALLS.length);
+    oc.fillText('Scale: ~1:'+scaleRatio+' | '+counts.join(' | '),22,pxH-42);
+    oc.fillText('Project: '+((typeof LEGEND_PROJECT!=='undefined'&&LEGEND_PROJECT&&LEGEND_PROJECT.project)||'MEP Suite V9.22')+' | Rev: '+((typeof LEGEND_PROJECT!=='undefined'&&LEGEND_PROJECT&&LEGEND_PROJECT.revNo)||'R0'),22,pxH-24);
+    oc.textAlign='right';oc.fillText('Generated by MEP Design Studio V9.22 \u2014 MAARS TECH ENGINEERS',pxW-22,pxH-24);
+    // Scale bar
+    var sbLen=1000/1000*ppm*exportZm;
+    var sbX=marginL+10,sbY=pxH-70;
+    oc.strokeStyle='#000';oc.lineWidth=1.5;
+    oc.beginPath();oc.moveTo(sbX,sbY);oc.lineTo(sbX+sbLen,sbY);oc.stroke();
+    oc.beginPath();oc.moveTo(sbX,sbY-4);oc.lineTo(sbX,sbY+4);oc.stroke();
+    oc.beginPath();oc.moveTo(sbX+sbLen,sbY-4);oc.lineTo(sbX+sbLen,sbY+4);oc.stroke();
+    oc.font='8px "Segoe UI"';oc.textAlign='center';oc.fillStyle='#000';
+    oc.fillText('1.0m',sbX+sbLen/2,sbY-6);oc.fillText('0',sbX,sbY+11);oc.fillText('1m',sbX+sbLen,sbY+11);
+  }
+
+  // 10. Embed in PDF
+  var imgData=ofc.toDataURL('image/png',1.0);
+  var orient=paper.w>paper.h?'landscape':'portrait';
+  var doc=new window.jspdf.jsPDF({orientation:orient,unit:'mm',format:[paper.w,paper.h]});
+  doc.addImage(imgData,'PNG',0,0,paper.w,paper.h,'drawing','FAST');
+
+  // 11. Page 2: Element Schedule Table (if withLayout)
+  if(withLayout){
+  doc.addPage([paper.w,paper.h],orient);
+  doc.setFillColor(10,37,64);doc.rect(0,0,paper.w,20,'F');
+  doc.setFontSize(12);doc.setTextColor(255,255,255);
+  doc.text('MEP ELEMENT SCHEDULE \u2014 MAARS TECH ENGINEERS',paper.w/2,10,{align:'center'});
+  doc.setFontSize(6.5);doc.text(new Date().toLocaleString('en-IN'),paper.w/2,16,{align:'center'});
+  var tblY=24;
+
+  // Socket Schedule
+  if(typeof EL_SOCKETS!=='undefined'&&EL_SOCKETS.length){
+    var skRows=[];
+    EL_SOCKETS.forEach(function(sk2){
+      var inf=typeof SOCKET_DB!=='undefined'?SOCKET_DB[sk2.skType]:null;
+      var inf2=typeof LIGHT_DB!=='undefined'?LIGHT_DB[sk2.skType]:null;
+      var i2=inf||inf2;
+      skRows.push([sk2.tag||'-',sk2.skType||'-',i2?(i2.name||'-'):'-',i2?(i2.system||'-'):'-',
+        sk2._circuit||'-',String(Math.round(sk2.x))+', '+String(Math.round(sk2.y))]);
+    });
+    doc.autoTable({startY:tblY,head:[['Tag','Type','Description','System','Circuit','Location (x,y)']],
+      body:skRows,theme:'striped',
+      headStyles:{fillColor:[0,137,123],fontSize:5.5,textColor:[255,255,255]},
+      styles:{fontSize:5,cellPadding:1.5}});
+    tblY=doc.lastAutoTable.finalY+6;
+  }
+
+  // DB Schedule
+  if(typeof EL_DBS!=='undefined'&&EL_DBS.length){
+    var dbRows=[];
+    EL_DBS.forEach(function(db2){
+      var di=typeof DB_DB!=='undefined'?DB_DB[db2.dbType]:null;
+      dbRows.push([db2.tag||'-',db2.dbType||'-',di?(di.name||'-'):'-',
+        di?String(di.ways||'-'):'-',di?(di.phase||'-'):'-',
+        String(Math.round(db2.x))+', '+String(Math.round(db2.y))]);
+    });
+    doc.autoTable({startY:tblY,head:[['Tag','Type','Description','Ways','Phase','Location (x,y)']],
+      body:dbRows,theme:'striped',
+      headStyles:{fillColor:[26,26,26],fontSize:5.5,textColor:[255,255,255]},
+      styles:{fontSize:5,cellPadding:1.5}});
+    tblY=doc.lastAutoTable.finalY+6;
+  }
+
+  // Circuit Schedule
+  if(typeof EL_CIRCUITS!=='undefined'&&EL_CIRCUITS.length){
+    var cktRows=[];
+    EL_CIRCUITS.forEach(function(ckt2){
+      var tag3=ckt2.loopTag||'';
+      if(!tag3&&ckt2.dbTag)tag3=ckt2.dbTag+'-'+(ckt2.phase||'R')+(ckt2.phaseNo||ckt2.cktNo||1);
+      cktRows.push([tag3||'-',ckt2.dbTag||'-',ckt2.phase||'-',
+        String(ckt2.sockets?ckt2.sockets.length:0),String(ckt2.totalWatts||0)+'W',
+        ckt2.wire||'-',ckt2.conduit||'-']);
+    });
+    doc.autoTable({startY:tblY,head:[['Circuit','DB','Phase','Points','Load','Cable','Conduit']],
+      body:cktRows,theme:'striped',
+      headStyles:{fillColor:[13,71,161],fontSize:5.5,textColor:[255,255,255]},
+      styles:{fontSize:5,cellPadding:1.5}});
+  }
+
+  // Duct Schedule
+  if(typeof D!=='undefined'&&D.length){
+    var nextY=(doc.lastAutoTable?doc.lastAutoTable.finalY:tblY)+6;
+    if(nextY>paper.h-30){doc.addPage([paper.w,paper.h],orient);nextY=15;}
+    var dRows=[];
+    D.forEach(function(d){
+      var sz=d.shape==='Round'?'D'+d.dia:(d.width+'x'+d.height);
+      var len=d.start&&d.end?Math.sqrt(Math.pow(d.end.x-d.start.x,2)+Math.pow(d.end.y-d.start.y,2))/ppm:0;
+      dRows.push([d.tag||'-',d.type||'-',sz,d.cfm?d.cfm+'CFM':'-',len.toFixed(1)+'m',d.elev?d.elev+'mm':'-',d.insulation||'None']);
+    });
+    doc.autoTable({startY:nextY,head:[['Tag','System','Size','CFM','Length','Elevation','Insulation']],
+      body:dRows,theme:'striped',
+      headStyles:{fillColor:[33,150,243],fontSize:5.5,textColor:[255,255,255]},
+      styles:{fontSize:5,cellPadding:1.5}});
+  }
+
+  // Pipe Schedule
+  if(typeof PP!=='undefined'&&PP.length){
+    var nextY2=(doc.lastAutoTable?doc.lastAutoTable.finalY:tblY)+6;
+    if(nextY2>paper.h-30){doc.addPage([paper.w,paper.h],orient);nextY2=15;}
+    var pRows=[];
+    PP.forEach(function(p){
+      var sys=typeof PIPE_SYS!=='undefined'?PIPE_SYS[p.sys]:null;
+      var len=Math.sqrt(Math.pow(p.end.x-p.start.x,2)+Math.pow(p.end.y-p.start.y,2))/ppm;
+      pRows.push([p.tag||'-',sys?(sys.abbr||p.sys):p.sys,'DN'+(p.size||25),p.mat||'-',len.toFixed(1)+'m',p.elev?p.elev+'mm':'-']);
+    });
+    doc.autoTable({startY:nextY2,head:[['Tag','System','Size','Material','Length','Elevation']],
+      body:pRows,theme:'striped',
+      headStyles:{fillColor:[0,137,123],fontSize:5.5,textColor:[255,255,255]},
+      styles:{fontSize:5,cellPadding:1.5}});
+  }
+
+  // Footer on all pages
+  var pCnt=doc.internal.getNumberOfPages();
+  for(var pg2=1;pg2<=pCnt;pg2++){doc.setPage(pg2);doc.setFontSize(5);doc.setTextColor(120,120,120);
+    doc.text('Page '+pg2+' of '+pCnt,paper.w-10,paper.h-5,{align:'right'});}
+  } // end withLayout
+
+  var fn='MEP_Layout_'+new Date().toISOString().slice(0,10)+'.pdf';
+  doc.save(fn);
+  var pCntFinal=doc.internal.getNumberOfPages();
+  document.getElementById('cMode').textContent='\u2705 MEP Layout PDF exported: '+fn+' ('+pCntFinal+' pages)';
+}
+
 function showInfoModal(title,content){
 let modal=document.getElementById('infoModal');
 if(!modal){
@@ -2246,8 +2590,8 @@ if(tool.t==='fixture'&&tool.s&&PLUMB_FIX[tool.s]){
   if(_hasHSnap){_mp.y=_hSnapY; window._alignSnapY=_hSnapY;}else{delete window._alignSnapY;}
 
   // ═══ ALIGNMENT GUIDE LINES — extend across visible canvas area ═══
-  var _vMinY=(-panY)/zm-50, _vMaxY=(-panY+cv.height)/zm+50;
-  var _vMinX=(-panX)/zm-50, _vMaxX=(-panX+cv.width)/zm+50;
+  var _vMinY=(-panY)/zm-50, _vMaxY=(-panY+_cvLogH)/zm+50;
+  var _vMinX=(-panX)/zm-50, _vMaxX=(-panX+_cvLogW)/zm+50;
   if(_hasVSnap){
     // Full-height vertical green line through aligned X
     cx.strokeStyle='rgba(0,200,83,0.6)';cx.lineWidth=1.2/zm;cx.setLineDash([6/zm,4/zm]);
@@ -2355,8 +2699,8 @@ if(tool.t&&(tool.t==='elec_socket'||tool.t==='elec_light'||tool.t==='elec_db'||t
   }
   if(_elVSnap){_mp.x=_elVX;window._alignSnapX=_elVX;}else{delete window._alignSnapX;}
   if(_elHSnap){_mp.y=_elHY;window._alignSnapY=_elHY;}else{delete window._alignSnapY;}
-  var _eMinY=(-panY)/zm-50,_eMaxY=(-panY+cv.height)/zm+50;
-  var _eMinX=(-panX)/zm-50,_eMaxX=(-panX+cv.width)/zm+50;
+  var _eMinY=(-panY)/zm-50,_eMaxY=(-panY+_cvLogH)/zm+50;
+  var _eMinX=(-panX)/zm-50,_eMaxX=(-panX+_cvLogW)/zm+50;
   if(_elVSnap){cx.strokeStyle='rgba(0,200,83,0.6)';cx.lineWidth=1.2/zm;cx.setLineDash([6/zm,4/zm]);cx.beginPath();cx.moveTo(_elVX,_eMinY);cx.lineTo(_elVX,_eMaxY);cx.stroke();cx.setLineDash([]);}
   if(_elHSnap){cx.strokeStyle='rgba(0,200,83,0.6)';cx.lineWidth=1.2/zm;cx.setLineDash([6/zm,4/zm]);cx.beginPath();cx.moveTo(_eMinX,_elHY);cx.lineTo(_eMaxX,_elHY);cx.stroke();cx.setLineDash([]);}
   if(_elVSnap||_elHSnap){cx.fillStyle='#00C853';cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';cx.textAlign='left';cx.fillText('ALIGNED',_mp.x+8/zm,_mp.y-4/zm);}
@@ -2452,8 +2796,8 @@ if(tool.t==='lv_device'){
   }
   if(_lvVSnap){_mp.x=_lvVX;window._alignSnapX=_lvVX;}else if(!window._alignSnapX){delete window._alignSnapX;}
   if(_lvHSnap){_mp.y=_lvHY;window._alignSnapY=_lvHY;}else if(!window._alignSnapY){delete window._alignSnapY;}
-  var _lMinY=(-panY)/zm-50,_lMaxY=(-panY+cv.height)/zm+50;
-  var _lMinX=(-panX)/zm-50,_lMaxX=(-panX+cv.width)/zm+50;
+  var _lMinY=(-panY)/zm-50,_lMaxY=(-panY+_cvLogH)/zm+50;
+  var _lMinX=(-panX)/zm-50,_lMaxX=(-panX+_cvLogW)/zm+50;
   if(_lvVSnap){cx.strokeStyle='rgba(0,200,83,0.6)';cx.lineWidth=1.2/zm;cx.setLineDash([6/zm,4/zm]);cx.beginPath();cx.moveTo(_lvVX,_lMinY);cx.lineTo(_lvVX,_lMaxY);cx.stroke();cx.setLineDash([]);}
   if(_lvHSnap){cx.strokeStyle='rgba(0,200,83,0.6)';cx.lineWidth=1.2/zm;cx.setLineDash([6/zm,4/zm]);cx.beginPath();cx.moveTo(_lMinX,_lvHY);cx.lineTo(_lMaxX,_lvHY);cx.stroke();cx.setLineDash([]);}
   if(_lvVSnap||_lvHSnap){cx.fillStyle='#00C853';cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';cx.textAlign='left';cx.fillText('ALIGNED',_mp.x+8/zm,_mp.y-4/zm);}
@@ -2518,13 +2862,84 @@ if((tool.t==='term'||tool.t==='fit'||tool.t==='eq'||tool.t==='vav'||tool.t==='fl
   }
 }
 
+// ═══ GHOST PREVIEW + ALIGNMENT for Copy/Paste modes (revitCopy, paste, M-Copy, Group-Copy) ═══
+if(_mp&&(tool.t==='revitCopy'||tool.t==='paste'||tool.t==='copyDistance'||_isCopyPlacing)){
+  cx.globalAlpha=0.5;
+  cx.fillStyle='#E8F5E9';cx.strokeStyle='#2E7D32';cx.lineWidth=1.5/zm;
+  cx.beginPath();cx.arc(_mp.x,_mp.y,8,0,Math.PI*2);cx.fill();cx.stroke();
+  cx.fillStyle='#2E7D32';cx.font='bold '+(Math.max(6,8/zm))+'px sans-serif';
+  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('📋',_mp.x,_mp.y);
+  cx.globalAlpha=1.0;
+  // ═══ ALIGNMENT & DISTANCE LINES for copy placement (cross-system: all MEP elements) ═══
+  var _cpNear=[];var _cpMaxDist=250;
+  // Gather ALL placed elements as references
+  if(typeof EL_SOCKETS!=='undefined')EL_SOCKETS.forEach(function(el){
+    var _d=Math.sqrt((el.x-_mp.x)**2+(el.y-_mp.y)**2);
+    if(_d<_cpMaxDist&&_d>5)_cpNear.push({x:el.x,y:el.y,dist:_d,tag:el.tag||''});
+  });
+  if(typeof EL_SWITCHES!=='undefined')EL_SWITCHES.forEach(function(el){
+    var _d=Math.sqrt((el.x-_mp.x)**2+(el.y-_mp.y)**2);
+    if(_d<_cpMaxDist&&_d>5)_cpNear.push({x:el.x,y:el.y,dist:_d,tag:el.tag||''});
+  });
+  if(typeof LV_DEVICES!=='undefined')LV_DEVICES.forEach(function(el){
+    var _d=Math.sqrt((el.x-_mp.x)**2+(el.y-_mp.y)**2);
+    if(_d<_cpMaxDist&&_d>5)_cpNear.push({x:el.x,y:el.y,dist:_d,tag:el.tag||''});
+  });
+  if(typeof EL_DBS!=='undefined')EL_DBS.forEach(function(el){
+    var _d=Math.sqrt((el.x-_mp.x)**2+(el.y-_mp.y)**2);
+    if(_d<_cpMaxDist&&_d>5)_cpNear.push({x:el.x,y:el.y,dist:_d,tag:el.tag||''});
+  });
+  if(typeof PX!=='undefined')PX.forEach(function(fx){
+    var _d=Math.sqrt((fx.x-_mp.x)**2+(fx.y-_mp.y)**2);
+    if(_d<_cpMaxDist&&_d>5)_cpNear.push({x:fx.x,y:fx.y,dist:_d,tag:fx.tag||''});
+  });
+  if(typeof IT!=='undefined')IT.forEach(function(it){
+    var _d=Math.sqrt((it.x-_mp.x)**2+(it.y-_mp.y)**2);
+    if(_d<_cpMaxDist&&_d>5)_cpNear.push({x:it.x,y:it.y,dist:_d,tag:it.tag||''});
+  });
+  _cpNear.sort(function(a,b){return a.dist-b.dist;});
+  // Alignment snap
+  var _cpAlignThr=12/zm,_cpHSnap=false,_cpVSnap=false,_cpHY=0,_cpVX=0;
+  for(var _ci=0;_ci<_cpNear.length;_ci++){
+    if(!_cpVSnap&&Math.abs(_cpNear[_ci].x-_mp.x)<_cpAlignThr){_cpVSnap=true;_cpVX=_cpNear[_ci].x;}
+    if(!_cpHSnap&&Math.abs(_cpNear[_ci].y-_mp.y)<_cpAlignThr){_cpHSnap=true;_cpHY=_cpNear[_ci].y;}
+    if(_cpHSnap&&_cpVSnap)break;
+  }
+  if(_cpVSnap){_mp.x=_cpVX;window._alignSnapX=_cpVX;}else{delete window._alignSnapX;}
+  if(_cpHSnap){_mp.y=_cpHY;window._alignSnapY=_cpHY;}else{delete window._alignSnapY;}
+  var _cpMinY=(-panY)/zm-50,_cpMaxY=(-panY+_cvLogH)/zm+50;
+  var _cpMinX=(-panX)/zm-50,_cpMaxX=(-panX+_cvLogW)/zm+50;
+  if(_cpVSnap){cx.strokeStyle='rgba(0,200,83,0.6)';cx.lineWidth=1.2/zm;cx.setLineDash([6/zm,4/zm]);cx.beginPath();cx.moveTo(_cpVX,_cpMinY);cx.lineTo(_cpVX,_cpMaxY);cx.stroke();cx.setLineDash([]);}
+  if(_cpHSnap){cx.strokeStyle='rgba(0,200,83,0.6)';cx.lineWidth=1.2/zm;cx.setLineDash([6/zm,4/zm]);cx.beginPath();cx.moveTo(_cpMinX,_cpHY);cx.lineTo(_cpMaxX,_cpHY);cx.stroke();cx.setLineDash([]);}
+  if(_cpVSnap||_cpHSnap){cx.fillStyle='#00C853';cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px JetBrains Mono';cx.textAlign='left';cx.fillText('ALIGNED',_mp.x+8/zm,_mp.y-4/zm);}
+  // Distance lines to nearest 4
+  var _cpShow=Math.min(_cpNear.length,4);
+  for(var _cni=0;_cni<_cpShow;_cni++){
+    var _cn=_cpNear[_cni];var _cdx=_cn.x-_mp.x,_cdy=_cn.y-_mp.y,_clen=_cn.dist;if(_clen<1)continue;
+    var _cux=_cdx/_clen,_cuy=_cdy/_clen;
+    cx.strokeStyle=_cni===0?'#2E7D32':'rgba(46,125,50,0.5)';cx.lineWidth=(_cni===0?1.5:1)/zm;
+    cx.setLineDash([4/zm,3/zm]);cx.beginPath();cx.moveTo(_mp.x,_mp.y);cx.lineTo(_cn.x,_cn.y);cx.stroke();cx.setLineDash([]);
+    var _cmx=(_mp.x+_cn.x)/2,_cmy=(_mp.y+_cn.y)/2;
+    var _cmMM=_clen/ppm*1000;var _cmTxt=_cmMM>=1000?(_cmMM/1000).toFixed(2)+'m':Math.round(_cmMM)+'mm';
+    var _cnx=-_cuy,_cny=_cux;var _coff=6/zm;
+    var _cdfs=Math.max(3,ductSubLabelSize/zm);
+    cx.font='bold '+_cdfs+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='middle';
+    var _ctw=cx.measureText(_cmTxt).width+4/zm;var _cth=_cdfs+2/zm;
+    cx.fillStyle='rgba(255,255,255,0.85)';cx.fillRect(_cmx+_cnx*_coff-_ctw/2,_cmy+_cny*_coff-_cth/2,_ctw,_cth);
+    cx.fillStyle=_cni===0?'#2E7D32':'rgba(46,125,50,0.6)';cx.fillText(_cmTxt,_cmx+_cnx*_coff,_cmy+_cny*_coff);
+  }
+}
+
 // ═══════════════════════════════════════════════════════════════════════
 // UNIVERSAL PIPE/DUCT CENTERLINE ALIGNMENT — works during ALL placement
 // Shows: perpendicular drop line + distance to nearest pipe/duct,
 // open-end highlighting, distance to open ends, snap guides
 // Active for: fixture, valve, item, elec, lv, fireValve, paste, pendIT
 // ═══════════════════════════════════════════════════════════════════════
+// V9.23: Added revitCopy, copyDistance + M-Copy/Group-Copy modes for alignment during copy
+var _isCopyPlacing=(typeof _mCopyMode!=='undefined'&&_mCopyMode)||(typeof _grpCopyMode!=='undefined'&&_grpCopyMode);
 var _isPlacing = (tool.t==='fixture'||tool.t==='valve'||tool.t==='fireValve'||tool.t==='paste'||
+  tool.t==='revitCopy'||tool.t==='copyDistance'||_isCopyPlacing||
   tool.t==='elec_socket'||tool.t==='elec_light'||tool.t==='elec_db'||tool.t==='elec_condfit'||
   tool.t==='elec_jb'||tool.t==='elec_floorpanel'||tool.t==='lv_device'||
   tool.t==='ctray_junction'||tool.t==='trunk_junction'||tool.t==='place_ups'||
@@ -2894,6 +3309,294 @@ if(archDrawMode&&(archDrawMode==='wall'||archDrawMode==='partition'||archDrawMod
     }
   }
 }
+// ═══ ARCH SHAPE TOOL PREVIEWS (non-line draw tools) ═══
+if(archDrawMode&&(archDrawMode==='wall'||archDrawMode==='partition'||archDrawMode==='glazing')
+  &&archDrawShape!=='line'&&archShapePts.length>=1){
+  var _sSnap=oSnap(_mp.x,_mp.y,25);
+  var _sEp=_sSnap?{x:_sSnap.x,y:_sSnap.y}:{x:_mp.x,y:_mp.y};
+  if(orthoMode&&archShapePts.length>=1&&(archDrawShape==='rect')){
+    // For rect, no ortho needed — corners define the shape
+  }
+  // Snap indicator
+  if(_sSnap){cx.lineWidth=2.5/zm;cx.strokeStyle='#00E676';cx.beginPath();cx.arc(_sSnap.x,_sSnap.y,6/zm,0,Math.PI*2);cx.stroke();}
+  var _prPts=null,_prClosed=false;
+  switch(archDrawShape){
+    case 'rect':
+      if(archShapePts.length===1){
+        var _rc1=archShapePts[0];
+        _prPts=[{x:_rc1.x,y:_rc1.y},{x:_sEp.x,y:_rc1.y},{x:_sEp.x,y:_sEp.y},{x:_rc1.x,y:_sEp.y}];
+        _prClosed=true;
+      } break;
+    case 'polygon5': case 'polygon6':
+      if(archShapePts.length===1){
+        var _pSides=archDrawShape==='polygon5'?5:6;
+        var _pCtr=archShapePts[0];
+        var _pR=Math.sqrt((_sEp.x-_pCtr.x)**2+(_sEp.y-_pCtr.y)**2);
+        var _pSa=Math.atan2(_sEp.y-_pCtr.y,_sEp.x-_pCtr.x);
+        _prPts=[];
+        for(var _pi=0;_pi<_pSides;_pi++){var _pa=_pSa+_pi*2*Math.PI/_pSides;_prPts.push({x:_pCtr.x+_pR*Math.cos(_pa),y:_pCtr.y+_pR*Math.sin(_pa)});}
+        _prClosed=true;
+      } break;
+    case 'circle':
+      if(archShapePts.length===1){
+        var _cCtr=archShapePts[0];
+        var _cR=Math.sqrt((_sEp.x-_cCtr.x)**2+(_sEp.y-_cCtr.y)**2);
+        var _cSegs=Math.max(24,Math.min(72,Math.round(_cR*ppm/50)));
+        _prPts=[];
+        for(var _ci=0;_ci<_cSegs;_ci++){var _ca=_ci*2*Math.PI/_cSegs;_prPts.push({x:_cCtr.x+_cR*Math.cos(_ca),y:_cCtr.y+_cR*Math.sin(_ca)});}
+        _prClosed=true;
+      } break;
+    case 'arc2pt':
+      if(archShapePts.length===1){
+        _prPts=[archShapePts[0],_sEp];
+      } else if(archShapePts.length===2){
+        var _aC=_archCircumCenter(archShapePts[0],archShapePts[1],_sEp);
+        if(_aC){var _aR=Math.sqrt((archShapePts[0].x-_aC.x)**2+(archShapePts[0].y-_aC.y)**2);
+          var _aA1=Math.atan2(archShapePts[0].y-_aC.y,archShapePts[0].x-_aC.x);
+          var _aA2=Math.atan2(archShapePts[1].y-_aC.y,archShapePts[1].x-_aC.x);
+          _prPts=_archArcSegments(_aC,_aR,_aA1,_aA2,_sEp);
+        } else {_prPts=[archShapePts[0],archShapePts[1]];}
+      } break;
+    case 'arcctr':
+      if(archShapePts.length===1){
+        // Show radius line from center
+        _prPts=[archShapePts[0],_sEp];
+      } else if(archShapePts.length===2){
+        var _acR=Math.sqrt((archShapePts[1].x-archShapePts[0].x)**2+(archShapePts[1].y-archShapePts[0].y)**2);
+        var _acA1=Math.atan2(archShapePts[1].y-archShapePts[0].y,archShapePts[1].x-archShapePts[0].x);
+        var _acA2=Math.atan2(_sEp.y-archShapePts[0].y,_sEp.x-archShapePts[0].x);
+        _prPts=_archArcSegments(archShapePts[0],_acR,_acA1,_acA2,null);
+      } break;
+    case 'arctan':
+      if(archShapePts.length===0){
+        var _atLast=ARCH_WALLS.length?ARCH_WALLS[ARCH_WALLS.length-1]:null;
+        if(_atLast){_prPts=[{x:_atLast.p2.x,y:_atLast.p2.y},_sEp];}
+      } break;
+    case 'ellipse':
+      if(archShapePts.length===1){
+        _prPts=[archShapePts[0],_sEp]; // Major axis preview
+      } else if(archShapePts.length===2){
+        var _eCtr=archShapePts[0],_eMaj=archShapePts[1];
+        var _eRx=Math.sqrt((_eMaj.x-_eCtr.x)**2+(_eMaj.y-_eCtr.y)**2);
+        var _eRot=Math.atan2(_eMaj.y-_eCtr.y,_eMaj.x-_eCtr.x);
+        var _eRy=_archPtToLineDistance(_sEp,_eCtr,_eMaj);if(_eRy<1)_eRy=1;
+        var _eSegs=Math.max(24,Math.min(72,Math.round(Math.max(_eRx,_eRy)*ppm/50)));
+        _prPts=_archEllipseSegments(_eCtr,_eRx,_eRy,_eRot,0,2*Math.PI,_eSegs);
+        _prClosed=true;
+      } break;
+    case 'parellipse':
+      if(archShapePts.length===1){_prPts=[archShapePts[0],_sEp];}
+      else if(archShapePts.length===2){
+        var _peCtr=archShapePts[0],_peMaj=archShapePts[1];
+        var _peRx=Math.sqrt((_peMaj.x-_peCtr.x)**2+(_peMaj.y-_peCtr.y)**2);
+        var _peRot=Math.atan2(_peMaj.y-_peCtr.y,_peMaj.x-_peCtr.x);
+        var _peRy=_archPtToLineDistance(_sEp,_peCtr,_peMaj);if(_peRy<1)_peRy=1;
+        var _peSegs=Math.max(24,Math.min(48,Math.round(Math.max(_peRx,_peRy)*ppm/50)));
+        _prPts=_archEllipseSegments(_peCtr,_peRx,_peRy,_peRot,0,2*Math.PI,_peSegs);
+        _prClosed=true;
+      } else if(archShapePts.length>=3&&archShapePts.length<=4){
+        var _pe2Ctr=archShapePts[0],_pe2Maj=archShapePts[1],_pe2Min=archShapePts[2];
+        var _pe2Rx=Math.sqrt((_pe2Maj.x-_pe2Ctr.x)**2+(_pe2Maj.y-_pe2Ctr.y)**2);
+        var _pe2Rot=Math.atan2(_pe2Maj.y-_pe2Ctr.y,_pe2Maj.x-_pe2Ctr.x);
+        var _pe2Ry=_archPtToLineDistance(_pe2Min,_pe2Ctr,_pe2Maj);if(_pe2Ry<1)_pe2Ry=1;
+        var _pe2A1=archShapePts.length===4?Math.atan2(archShapePts[3].y-_pe2Ctr.y,archShapePts[3].x-_pe2Ctr.x)-_pe2Rot:0;
+        var _pe2A2=Math.atan2(_sEp.y-_pe2Ctr.y,_sEp.x-_pe2Ctr.x)-_pe2Rot;
+        if(archShapePts.length===3)_pe2A1=_pe2A2; // Preview from start angle
+        var _pe2Segs=Math.max(12,Math.min(48,Math.round(Math.max(_pe2Rx,_pe2Ry)*ppm/80)));
+        _prPts=_archEllipseSegments(_pe2Ctr,_pe2Rx,_pe2Ry,_pe2Rot,_pe2A1,_pe2A2,_pe2Segs);
+      } break;
+    case 'pickline':
+      // Highlight nearest PL_VECTORS line
+      if(typeof PL_VECTORS!=='undefined'&&PL_VECTORS&&PL_VECTORS.length){
+        var _plBest=null,_plBestD=30/zm;
+        PL_VECTORS.forEach(function(v){var d=_archPtToSeg(_sEp,v.p1,v.p2);if(d<_plBestD){_plBestD=d;_plBest=v;}});
+        if(_plBest){
+          cx.save();cx.strokeStyle='#FF6D00';cx.lineWidth=3/zm;cx.setLineDash([4/zm,2/zm]);
+          cx.beginPath();cx.moveTo(_plBest.p1.x,_plBest.p1.y);cx.lineTo(_plBest.p2.x,_plBest.p2.y);cx.stroke();
+          cx.setLineDash([]);cx.restore();
+        }
+      } break;
+    case 'pickface':
+      // Highlight detected boundary
+      if(typeof PL_VECTORS!=='undefined'&&PL_VECTORS&&PL_VECTORS.length){
+        var _pfBound=_archFindEnclosedBoundary(_sEp,PL_VECTORS);
+        if(_pfBound&&_pfBound.length>=3){
+          cx.save();cx.fillStyle='rgba(255,109,0,0.15)';cx.strokeStyle='#FF6D00';cx.lineWidth=2/zm;cx.setLineDash([4/zm,2/zm]);
+          cx.beginPath();cx.moveTo(_pfBound[0].x,_pfBound[0].y);
+          for(var _pfi=1;_pfi<_pfBound.length;_pfi++)cx.lineTo(_pfBound[_pfi].x,_pfBound[_pfi].y);
+          cx.closePath();cx.fill();cx.stroke();cx.setLineDash([]);cx.restore();
+        }
+      } break;
+  }
+  // Render preview polyline with wall thickness
+  if(_prPts&&_prPts.length>=2){
+    var _prThkPx=(archCurrentProps.thk||200)/1000*ppm;
+    var _prHalf=_prThkPx/2;
+    cx.save();cx.globalAlpha=0.35;
+    cx.fillStyle=archCurrentProps.color||'#A0522D';
+    cx.strokeStyle=archDrawMode==='glazing'?'#0277BD':archDrawMode==='partition'?'#795548':'#3E2723';
+    cx.lineWidth=1.5/zm;
+    if(archDrawMode==='partition')cx.setLineDash([4/zm,3/zm]);
+    // Draw each segment as a thick wall body
+    var _prN=_prClosed?_prPts.length:_prPts.length-1;
+    for(var _pri=0;_pri<_prN;_pri++){
+      var _prA=_prPts[_pri],_prB=_prPts[(_pri+1)%_prPts.length];
+      var _prDx=_prB.x-_prA.x,_prDy=_prB.y-_prA.y;
+      var _prL=Math.sqrt(_prDx*_prDx+_prDy*_prDy);
+      if(_prL<0.1)continue;
+      var _prUx=_prDx/_prL,_prUy=_prDy/_prL;
+      var _prNx=-_prUy,_prNy=_prUx;
+      cx.beginPath();
+      cx.moveTo(_prA.x+_prNx*_prHalf,_prA.y+_prNy*_prHalf);
+      cx.lineTo(_prB.x+_prNx*_prHalf,_prB.y+_prNy*_prHalf);
+      cx.lineTo(_prB.x-_prNx*_prHalf,_prB.y-_prNy*_prHalf);
+      cx.lineTo(_prA.x-_prNx*_prHalf,_prA.y-_prNy*_prHalf);
+      cx.closePath();cx.fill();cx.stroke();
+    }
+    cx.setLineDash([]);cx.globalAlpha=1.0;
+    // Center line (dashed)
+    cx.strokeStyle=archDrawMode==='glazing'?'#01579B':'#5D4037';cx.lineWidth=lwMed();
+    cx.setLineDash([3/zm,3/zm]);cx.beginPath();
+    cx.moveTo(_prPts[0].x,_prPts[0].y);
+    for(var _prj=1;_prj<_prPts.length;_prj++)cx.lineTo(_prPts[_prj].x,_prPts[_prj].y);
+    if(_prClosed)cx.lineTo(_prPts[0].x,_prPts[0].y);
+    cx.stroke();cx.setLineDash([]);
+    // Dimension label: total perimeter/length
+    var _prTotalLen=0;
+    for(var _prk=0;_prk<_prN;_prk++){
+      var _prA2=_prPts[_prk],_prB2=_prPts[(_prk+1)%_prPts.length];
+      _prTotalLen+=Math.sqrt((_prB2.x-_prA2.x)**2+(_prB2.y-_prA2.y)**2);
+    }
+    var _prLenMM=_prTotalLen/ppm*1000;
+    var _prLenTxt=_prLenMM>=1000?(_prLenMM/1000).toFixed(2)+'m':Math.round(_prLenMM)+'mm';
+    // Show label near first point
+    var _prLblX=_prPts[0].x+15/zm,_prLblY=_prPts[0].y-15/zm;
+    var _prFs=Math.max(3,ductSubLabelSize/zm);
+    cx.font='bold '+_prFs+'px "JetBrains Mono"';cx.textAlign='left';cx.textBaseline='middle';
+    var _prLbl=archDrawShape.toUpperCase()+' | '+_prLenTxt+' | '+archCurrentProps.thk+'mm';
+    var _prTw=cx.measureText(_prLbl).width+8/zm;
+    cx.fillStyle='rgba(255,255,255,0.95)';cx.fillRect(_prLblX-2/zm,_prLblY-_prFs*0.7,_prTw,_prFs*1.4);
+    cx.strokeStyle='#E65100';cx.lineWidth=lwThin();cx.strokeRect(_prLblX-2/zm,_prLblY-_prFs*0.7,_prTw,_prFs*1.4);
+    cx.fillStyle='#E65100';cx.fillText(_prLbl,_prLblX,_prLblY);
+    cx.restore();
+  }
+  // Draw placed click point markers
+  cx.save();
+  archShapePts.forEach(function(sp){
+    cx.fillStyle='#E65100';cx.beginPath();cx.arc(sp.x,sp.y,3.5/zm,0,Math.PI*2);cx.fill();
+    cx.strokeStyle='#fff';cx.lineWidth=1/zm;cx.beginPath();cx.arc(sp.x,sp.y,3.5/zm,0,Math.PI*2);cx.stroke();
+  });
+  // For polygon/circle: show center cross + radius line
+  if((archDrawShape==='polygon5'||archDrawShape==='polygon6'||archDrawShape==='circle')&&archShapePts.length>=1){
+    var _ctrP=archShapePts[0];
+    cx.strokeStyle='#E65100';cx.lineWidth=lwThin();
+    cx.beginPath();cx.moveTo(_ctrP.x-5/zm,_ctrP.y);cx.lineTo(_ctrP.x+5/zm,_ctrP.y);cx.stroke();
+    cx.beginPath();cx.moveTo(_ctrP.x,_ctrP.y-5/zm);cx.lineTo(_ctrP.x,_ctrP.y+5/zm);cx.stroke();
+    // Radius line to mouse
+    cx.setLineDash([2/zm,2/zm]);cx.beginPath();cx.moveTo(_ctrP.x,_ctrP.y);cx.lineTo(_sEp.x,_sEp.y);cx.stroke();cx.setLineDash([]);
+    // Radius label
+    var _rLen=Math.sqrt((_sEp.x-_ctrP.x)**2+(_sEp.y-_ctrP.y)**2);
+    var _rMM=_rLen/ppm*1000;var _rTxt='R='+(_rMM>=1000?(_rMM/1000).toFixed(2)+'m':Math.round(_rMM)+'mm');
+    var _rMx=(_ctrP.x+_sEp.x)/2,_rMy=(_ctrP.y+_sEp.y)/2-8/zm;
+    cx.font='bold '+Math.max(3,ductSubLabelSize/zm)+'px "JetBrains Mono"';cx.textAlign='center';
+    cx.fillStyle='#E65100';cx.fillText(_rTxt,_rMx,_rMy);
+  }
+  cx.restore();
+}
+
+// ═══ AREA SHAPE PREVIEW (circle/polygon/ellipse for floor/ceiling/cutout) ═══
+if(areaMode==='shape'&&archShapePts.length>=1&&archDrawShape!=='rect'&&archDrawShape!=='poly'){
+  cx.save();
+  var _asColor=archDrawMode==='floor_opening'?'#D84315':archDrawMode==='ceiling_area'?'#7B1FA2':'#00695C';
+  var _asFill=archDrawMode==='floor_opening'?'rgba(216,67,21,0.10)':archDrawMode==='ceiling_area'?'rgba(123,31,162,0.10)':'rgba(0,105,92,0.10)';
+  // Generate preview points based on shape type
+  var _asPrev=null,_asClosed=false;
+  if((archDrawShape==='polygon5'||archDrawShape==='polygon6'||archDrawShape==='circle')&&archShapePts.length===1){
+    // Preview with mouse as radius point
+    var _asCtr=archShapePts[0],_asRad=Math.sqrt((_mp.x-_asCtr.x)**2+(_mp.y-_asCtr.y)**2);
+    if(_asRad>2/zm){
+      var _asSides=archDrawShape==='polygon5'?5:archDrawShape==='polygon6'?6:32;
+      _asPrev=[];
+      for(var _asi=0;_asi<_asSides;_asi++){
+        var _asA=(_asi/_asSides)*Math.PI*2-Math.PI/2;
+        _asPrev.push({x:_asCtr.x+Math.cos(_asA)*_asRad,y:_asCtr.y+Math.sin(_asA)*_asRad});
+      }
+      _asClosed=true;
+    }
+  }else if(archDrawShape==='ellipse'&&archShapePts.length>=1){
+    var _asCtrE=archShapePts[0];
+    if(archShapePts.length===1){
+      // Preview with mouse as major axis end
+      var _asMajR=Math.sqrt((_mp.x-_asCtrE.x)**2+(_mp.y-_asCtrE.y)**2);
+      if(_asMajR>2/zm){
+        _asPrev=[];
+        for(var _asi2=0;_asi2<32;_asi2++){
+          var _asA2=(_asi2/32)*Math.PI*2;
+          _asPrev.push({x:_asCtrE.x+Math.cos(_asA2)*_asMajR,y:_asCtrE.y+Math.sin(_asA2)*_asMajR});
+        }
+        _asClosed=true;
+      }
+    }else if(archShapePts.length===2){
+      // Preview with mouse defining minor axis
+      var _asMaj=archShapePts[1];
+      var _asMajDx=_asMaj.x-_asCtrE.x,_asMajDy=_asMaj.y-_asCtrE.y;
+      var _asMajLen=Math.sqrt(_asMajDx*_asMajDx+_asMajDy*_asMajDy);
+      var _asNx=-_asMajDy/_asMajLen,_asNy=_asMajDx/_asMajLen;
+      var _asMinLen=Math.abs((_mp.x-_asCtrE.x)*_asNx+(_mp.y-_asCtrE.y)*_asNy);
+      if(_asMajLen>2/zm&&_asMinLen>2/zm){
+        var _asAng=Math.atan2(_asMajDy,_asMajDx);
+        _asPrev=[];
+        for(var _asi3=0;_asi3<32;_asi3++){
+          var _asT=(_asi3/32)*Math.PI*2;
+          var _asLx=Math.cos(_asT)*_asMajLen,_asLy=Math.sin(_asT)*_asMinLen;
+          _asPrev.push({x:_asCtrE.x+_asLx*Math.cos(_asAng)-_asLy*Math.sin(_asAng),
+                        y:_asCtrE.y+_asLx*Math.sin(_asAng)+_asLy*Math.cos(_asAng)});
+        }
+        _asClosed=true;
+      }
+    }
+  }
+  if(_asPrev&&_asPrev.length>=3){
+    // Fill area
+    cx.fillStyle=_asFill;cx.beginPath();cx.moveTo(_asPrev[0].x,_asPrev[0].y);
+    for(var _asj=1;_asj<_asPrev.length;_asj++)cx.lineTo(_asPrev[_asj].x,_asPrev[_asj].y);
+    cx.closePath();cx.fill();
+    // Stroke outline
+    cx.strokeStyle=_asColor;cx.lineWidth=1.5/zm;cx.setLineDash([4/zm,3/zm]);
+    cx.beginPath();cx.moveTo(_asPrev[0].x,_asPrev[0].y);
+    for(var _ask=1;_ask<_asPrev.length;_ask++)cx.lineTo(_asPrev[_ask].x,_asPrev[_ask].y);
+    cx.closePath();cx.stroke();cx.setLineDash([]);
+    // Calculate area m²
+    var _asArea=0;
+    for(var _asq=0;_asq<_asPrev.length;_asq++){
+      var _asP1=_asPrev[_asq],_asP2=_asPrev[(_asq+1)%_asPrev.length];
+      _asArea+=(_asP1.x*_asP2.y-_asP2.x*_asP1.y);
+    }
+    _asArea=Math.abs(_asArea)/2;var _asM2=_asArea/(ppm*ppm);
+    // Centroid for label
+    var _asCx=0,_asCy=0;_asPrev.forEach(function(pp){_asCx+=pp.x;_asCy+=pp.y;});
+    _asCx/=_asPrev.length;_asCy/=_asPrev.length;
+    cx.font='bold '+Math.max(3,ductLabelSize/zm)+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillStyle=_asColor;cx.globalAlpha=0.9;cx.fillText(_asM2.toFixed(2)+' m²',_asCx,_asCy);
+    cx.font=Math.max(2.5,ductSubLabelSize/zm)+'px "JetBrains Mono"';
+    cx.fillText(archDrawShape.toUpperCase(),_asCx,_asCy+Math.max(3,ductLabelSize/zm)*1.2);
+    cx.globalAlpha=1.0;
+  }
+  // Draw placed click points
+  archShapePts.forEach(function(sp){
+    cx.fillStyle=_asColor;cx.beginPath();cx.arc(sp.x,sp.y,3.5/zm,0,Math.PI*2);cx.fill();
+    cx.strokeStyle='#fff';cx.lineWidth=1/zm;cx.beginPath();cx.arc(sp.x,sp.y,3.5/zm,0,Math.PI*2);cx.stroke();
+  });
+  // Center cross + radius line for polygon/circle
+  if((archDrawShape==='polygon5'||archDrawShape==='polygon6'||archDrawShape==='circle')&&archShapePts.length>=1){
+    var _asCtrM=archShapePts[0];
+    cx.strokeStyle=_asColor;cx.lineWidth=lwThin();
+    cx.beginPath();cx.moveTo(_asCtrM.x-5/zm,_asCtrM.y);cx.lineTo(_asCtrM.x+5/zm,_asCtrM.y);cx.stroke();
+    cx.beginPath();cx.moveTo(_asCtrM.x,_asCtrM.y-5/zm);cx.lineTo(_asCtrM.x,_asCtrM.y+5/zm);cx.stroke();
+    cx.setLineDash([2/zm,2/zm]);cx.beginPath();cx.moveTo(_asCtrM.x,_asCtrM.y);cx.lineTo(_mp.x,_mp.y);cx.stroke();cx.setLineDash([]);
+  }
+  cx.restore();
+}
 
 // ═══ STAIRCASE GHOST PREVIEW ═══
 if(archDrawMode==='stair'&&archCurrentProps){
@@ -2979,9 +3682,131 @@ if(archDrawMode&&(archDrawMode==='door'||archDrawMode==='window')){
   cx.globalAlpha=1.0;
 }
 
-// Alignment guides (existing feature)
-if((tool.t==='fixture'||tool.t==='paste'||tool.t==='valve')&&alignGuides.active){
+// Alignment guides — extended to ALL MEP fixture placement types
+// V9.23: Added revitCopy, copyDistance + M-Copy/Group-Copy modes for alignment guides
+if((tool.t==='fixture'||tool.t==='paste'||tool.t==='revitCopy'||tool.t==='copyDistance'||_isCopyPlacing||
+tool.t==='valve'||tool.t==='spk_bulk'||
+tool.t==='elec_socket'||tool.t==='elec_light'||tool.t==='elec_switch'||tool.t==='elec_db'||
+tool.t==='elec_condfit'||tool.t==='elec_jb'||tool.t==='elec_floorpanel'||
+tool.t==='lv_device'||tool.t==='term'||tool.t==='fit'||tool.t==='eq'||
+tool.t==='ctray_junction'||tool.t==='trunk_junction')&&alignGuides.active){
   drawAlignmentGuides(_mp.x,_mp.y,null);
+}
+
+// ═══ UNIVERSAL BULK PLACEMENT GHOST PREVIEW — for ALL fixture types with qty>1 (2D grid) ═══
+var _bgTotalQ=(tool.placeQty||1)*(tool.placeQtyY||1);
+if(_bgTotalQ>1&&_mp&&tool.t!=='spk_bulk'){
+var _bgQtyX=tool.placeQty||1;
+var _bgQtyY=tool.placeQtyY||1;
+var _bgSpacXMM=tool.placeSpacing||1200;
+var _bgSpacYMM=tool.placeSpacingY||_bgSpacXMM;
+var _bgSpacXPx=_bgSpacXMM/1000*ppm;
+var _bgSpacYPx=_bgSpacYMM/1000*ppm;
+var _bgR=5/zm;
+// Color map by tool type
+var _bgCol='#E91E63';
+if(tool.t==='fixture')_bgCol='#5D4037';
+else if(tool.t==='elec_socket')_bgCol='#1565C0';
+else if(tool.t==='elec_light')_bgCol='#FF8F00';
+else if(tool.t==='elec_switch')_bgCol='#E65100';
+else if(tool.t==='elec_db')_bgCol='#0D47A1';
+else if(tool.t==='lv_device')_bgCol='#C62828';
+else if(tool.t==='term')_bgCol='#E91E63';
+else if(tool.t==='fit')_bgCol='#6A1B9A';
+// Tool label
+var _bgLbl=tool.t==='fixture'?'FX':tool.t==='elec_socket'?'SK':tool.t==='elec_light'?'LT':
+tool.t==='elec_switch'?'SW':tool.t==='lv_device'?'LV':tool.t==='term'?'AT':
+tool.t==='elec_db'?'DB':tool.t==='fit'?'FT':'IT';
+cx.globalAlpha=0.45;
+// Draw grid dots
+for(var _bgYi=0;_bgYi<_bgQtyY;_bgYi++){
+for(var _bgXi=0;_bgXi<_bgQtyX;_bgXi++){
+var _bgX=_mp.x+_bgXi*_bgSpacXPx;
+var _bgY=_mp.y+_bgYi*_bgSpacYPx;
+cx.beginPath();cx.arc(_bgX,_bgY,_bgR,0,Math.PI*2);
+cx.fillStyle=_bgCol;cx.fill();
+cx.strokeStyle='#333';cx.lineWidth=0.8/zm;cx.stroke();
+}}
+// X dimension line (top row)
+if(_bgQtyX>1){
+var _bgLastX=_mp.x+(_bgQtyX-1)*_bgSpacXPx;
+cx.strokeStyle=_bgCol;cx.lineWidth=0.8/zm;cx.setLineDash([4/zm,3/zm]);
+cx.beginPath();cx.moveTo(_mp.x,_mp.y);cx.lineTo(_bgLastX,_mp.y);cx.stroke();
+cx.setLineDash([]);
+var _bgXTotalMM=(_bgQtyX-1)*_bgSpacXMM;
+cx.fillStyle=_bgCol;cx.font='bold '+Math.max(5,7/zm)+'px Outfit';cx.textAlign='center';
+cx.fillText(_bgQtyX+'× '+_bgLbl+' @ '+_bgSpacXMM+'mm = '+_bgXTotalMM+'mm',(_mp.x+_bgLastX)/2,_mp.y-14/zm);
+}
+// Y dimension line (left column)
+if(_bgQtyY>1){
+var _bgLastY=_mp.y+(_bgQtyY-1)*_bgSpacYPx;
+cx.strokeStyle=_bgCol;cx.lineWidth=0.8/zm;cx.setLineDash([4/zm,3/zm]);
+cx.beginPath();cx.moveTo(_mp.x,_mp.y);cx.lineTo(_mp.x,_bgLastY);cx.stroke();
+cx.setLineDash([]);
+var _bgYTotalMM=(_bgQtyY-1)*_bgSpacYMM;
+cx.fillStyle=_bgCol;cx.font='bold '+Math.max(5,7/zm)+'px Outfit';cx.textAlign='center';
+cx.save();cx.translate(_mp.x-14/zm,(_mp.y+_bgLastY)/2);cx.rotate(-Math.PI/2);
+cx.fillText(_bgQtyY+'× ↓ @ '+_bgSpacYMM+'mm = '+_bgYTotalMM+'mm',0,0);
+cx.restore();
+}
+// Total label
+if(_bgQtyY>1||_bgQtyX>1){
+cx.fillStyle=_bgCol;cx.font=Math.max(4,5.5/zm)+'px Outfit';cx.textAlign='left';
+cx.fillText(_bgTotalQ+' '+_bgLbl+' ('+_bgQtyX+'×'+_bgQtyY+')',_mp.x,_mp.y-22/zm);
+}
+cx.globalAlpha=1.0;
+}
+
+// ═══ SPRINKLER BULK PLACE GHOST PREVIEW — show planned sprinkler positions (2D grid) ═══
+if(tool.t==='spk_bulk'&&window._spkBulk){
+  var _sb=window._spkBulk;
+  var _sbQtyX=_sb.qtyX||_sb.qty||1;
+  var _sbQtyY=_sb.qtyY||1;
+  var _sbSpacXMM=_sb.spaceXMM||_sb.spaceMM||3000;
+  var _sbSpacYMM=_sb.spaceYMM||_sbSpacXMM;
+  var _sbSpacXPx=_sbSpacXMM/1000*ppm;
+  var _sbSpacYPx=_sbSpacYMM/1000*ppm;
+  var _sbR=6/zm;
+  cx.globalAlpha=0.5;
+  for(var _syi=0;_syi<_sbQtyY;_syi++){
+  for(var _sxi=0;_sxi<_sbQtyX;_sxi++){
+    var _sx=_mp.x+_sxi*_sbSpacXPx;
+    var _sy=_mp.y+_syi*_sbSpacYPx;
+    cx.beginPath();cx.arc(_sx,_sy,_sbR,0,Math.PI*2);
+    cx.fillStyle='#D50000';cx.fill();
+    cx.strokeStyle='#B71C1C';cx.lineWidth=1.2/zm;cx.stroke();
+    cx.beginPath();cx.moveTo(_sx-_sbR*0.6,_sy);cx.lineTo(_sx+_sbR*0.6,_sy);cx.stroke();
+    cx.beginPath();cx.moveTo(_sx,_sy-_sbR*0.6);cx.lineTo(_sx,_sy+_sbR*0.6);cx.stroke();
+  }}
+  var _sbTotal=_sbQtyX*_sbQtyY;
+  if(_sbTotal>1){
+    // X dimension line (top row)
+    if(_sbQtyX>1){
+      var _slx=_mp.x+(_sbQtyX-1)*_sbSpacXPx;
+      cx.strokeStyle='#D50000';cx.lineWidth=0.8/zm;cx.setLineDash([4/zm,3/zm]);
+      cx.beginPath();cx.moveTo(_mp.x,_mp.y);cx.lineTo(_slx,_mp.y);cx.stroke();
+      cx.setLineDash([]);
+      var _sXTotalMM=(_sbQtyX-1)*_sbSpacXMM;
+      cx.fillStyle='#D50000';cx.font='bold '+Math.max(5,7/zm)+'px Outfit';cx.textAlign='center';
+      cx.fillText(_sbQtyX+'x @ '+_sbSpacXMM+'mm = '+_sXTotalMM+'mm',(_mp.x+_slx)/2,_mp.y-14/zm);
+    }
+    // Y dimension line (left column)
+    if(_sbQtyY>1){
+      var _sly=_mp.y+(_sbQtyY-1)*_sbSpacYPx;
+      cx.strokeStyle='#D50000';cx.lineWidth=0.8/zm;cx.setLineDash([4/zm,3/zm]);
+      cx.beginPath();cx.moveTo(_mp.x,_mp.y);cx.lineTo(_mp.x,_sly);cx.stroke();
+      cx.setLineDash([]);
+      var _sYTotalMM=(_sbQtyY-1)*_sbSpacYMM;
+      cx.fillStyle='#D50000';cx.font='bold '+Math.max(5,7/zm)+'px Outfit';cx.textAlign='center';
+      cx.save();cx.translate(_mp.x-14/zm,(_mp.y+_sly)/2);cx.rotate(-Math.PI/2);
+      cx.fillText(_sbQtyY+'x @ '+_sbSpacYMM+'mm = '+_sYTotalMM+'mm',0,0);
+      cx.restore();
+    }
+    // Total label
+    cx.fillStyle='#B71C1C';cx.font=Math.max(4,5.5/zm)+'px Outfit';cx.textAlign='left';
+    cx.fillText(_sbTotal+' SPK ('+_sbQtyX+'×'+_sbQtyY+')',_mp.x,_mp.y-22/zm);
+  }
+  cx.globalAlpha=1.0;
 }
 
 // ═══ SPRINKLER CONNECT MODE VISUAL — show pipe highlight when sprinklers selected ═══
@@ -4752,6 +5577,7 @@ var actions=[
 {icon:'\u{1F4DD}',label:'Annotate',fn:'annotateDBDetails(window._selDB?.id)',color:'#00695C',key:'A'},
 {icon:'\u{1F504}',label:'Reassign',fn:'showCircuitReassignManager()',color:'#0D47A1'},
 {icon:'\u{1F441}',label:'Hide',fn:'hideSelectedElements()',color:'#455A64',key:'H'},
+{icon:'\u{1F50D}',label:'Hide Cat.',fn:'selectSimilarAndHide()',color:'#37474F'},
 {icon:'\u{1F5D1}',label:'Delete',fn:'ctxDeleteDB()',color:'#C62828',key:'Del'}
 ];
 actions.forEach(function(a){
@@ -4853,8 +5679,8 @@ var _origMouseDown_HR=null;
 document.addEventListener('mousedown',function(e){
 if(e.button!==0||tool.t!=='sel')return;
 var rect=cv.getBoundingClientRect();
-var sx=(e.clientX-rect.left)*(cv.width/rect.width);
-var sy=(e.clientY-rect.top)*(cv.height/rect.height);
+var sx=e.clientX-rect.left;
+var sy=e.clientY-rect.top;
 var wx=(sx-panX)/zm;var wy=(sy-panY)/zm;
 var hit=hitTestHomeRunWaypoint(wx,wy);
 if(hit){
@@ -4888,8 +5714,8 @@ document.getElementById('cMode').textContent='\u21C4 Drag home run waypoint \u20
 document.addEventListener('mousemove',function(e){
 if(!_hrDrag)return;
 var rect=cv.getBoundingClientRect();
-var sx=(e.clientX-rect.left)*(cv.width/rect.width);
-var sy=(e.clientY-rect.top)*(cv.height/rect.height);
+var sx=e.clientX-rect.left;
+var sy=e.clientY-rect.top;
 var wx=(sx-panX)/zm;var wy=(sy-panY)/zm;
 var ckt=EL_CIRCUITS.find(function(c){return c.id===_hrDrag.cktId;});
 if(ckt&&ckt._homeRunWaypoints&&ckt._homeRunWaypoints[_hrDrag.wpIndex]){
@@ -4904,8 +5730,8 @@ if(_hrDrag){_hrDrag=null;draw();document.getElementById('cMode').textContent='Se
 // Double-click to remove waypoint
 cv.addEventListener('dblclick',function(e){
 var rect=cv.getBoundingClientRect();
-var sx=(e.clientX-rect.left)*(cv.width/rect.width);
-var sy=(e.clientY-rect.top)*(cv.height/rect.height);
+var sx=e.clientX-rect.left;
+var sy=e.clientY-rect.top;
 var wx=(sx-panX)/zm;var wy=(sy-panY)/zm;
 var hit=hitTestHomeRunWaypoint(wx,wy);
 if(hit&&!hit.isNew){
@@ -4935,8 +5761,8 @@ return null;
 document.addEventListener('mousedown',function(e){
 if(e.button!==0||tool.t!=='sel'||_hrDrag)return;
 var rect=cv.getBoundingClientRect();
-var sx=(e.clientX-rect.left)*(cv.width/rect.width);
-var sy=(e.clientY-rect.top)*(cv.height/rect.height);
+var sx=e.clientX-rect.left;
+var sy=e.clientY-rect.top;
 var wx=(sx-panX)/zm;var wy=(sy-panY)/zm;
 var ckt=hitTestCircuitTag(wx,wy);
 if(ckt){
@@ -4952,8 +5778,8 @@ if(ckt){
 document.addEventListener('mousemove',function(e){
 if(!_cktTagDrag)return;
 var rect=cv.getBoundingClientRect();
-var sx=(e.clientX-rect.left)*(cv.width/rect.width);
-var sy=(e.clientY-rect.top)*(cv.height/rect.height);
+var sx=e.clientX-rect.left;
+var sy=e.clientY-rect.top;
 var wx=(sx-panX)/zm;var wy=(sy-panY)/zm;
 _cktTagDrag.ckt._tagOffset.dx=_cktTagDrag.origDx+(wx-_cktTagDrag.startX);
 _cktTagDrag.ckt._tagOffset.dy=_cktTagDrag.origDy+(wy-_cktTagDrag.startY);
@@ -4968,8 +5794,8 @@ if(_cktTagDrag){_cktTagDrag=null;draw();document.getElementById('cMode').textCon
 // Double-click — reset tag to default position
 cv.addEventListener('dblclick',function(e){
 var rect=cv.getBoundingClientRect();
-var sx=(e.clientX-rect.left)*(cv.width/rect.width);
-var sy=(e.clientY-rect.top)*(cv.height/rect.height);
+var sx=e.clientX-rect.left;
+var sy=e.clientY-rect.top;
 var wx=(sx-panX)/zm;var wy=(sy-panY)/zm;
 var ckt=hitTestCircuitTag(wx,wy);
 if(ckt){
@@ -5069,6 +5895,8 @@ h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px">
 {icon:'\u{1F504}',label:'Polar Arr',fn:'ctxPolarArrayLVDevice()',color:'#6A1B9A'},
 {icon:'\u{1F4DD}',label:'Annotate',fn:'quickAnnotateLV()',color:'#00695C'},
 {icon:'\u{1F512}',label:'Edit',fn:'ctxEditLVDevice()',color:'#455A64'},
+{icon:'\u{1F441}',label:'Hide',fn:'hideSelectedElements()',color:'#455A64',key:'H'},
+{icon:'\u{1F50D}',label:'Hide Cat.',fn:'selectSimilarAndHide()',color:'#37474F'},
 {icon:'\u{1F5D1}',label:'Delete',fn:'ctxDeleteLVDevice()',color:'#C62828'}
 ].forEach(function(a){
 h+='<button onclick="hideQuickActions();'+a.fn+'" style="display:flex;align-items:center;gap:3px;padding:4px 5px;border:1px solid #e8e8e8;border-radius:5px;background:#fff;cursor:pointer;font-size:0.58rem;font-family:Outfit;color:'+a.color+';font-weight:600;transition:background 0.1s" onmouseover="this.style.background=\'#f5f5f5\'" onmouseout="this.style.background=\'#fff\'">';
@@ -5095,8 +5923,7 @@ cv.addEventListener('mousemove',function(e){
 if(tool.t==='annotate'&&tool.step==='leader'&&tool._annotAnchor){
 try{
 var r=cv.getBoundingClientRect();
-var sx=cv.width/r.width,sy=cv.height/r.height;
-var mx=((e.clientX-r.left)*sx-panX)/zm;var my=((e.clientY-r.top)*sy-panY)/zm;
+var mx=((e.clientX-r.left)-panX)/zm;var my=((e.clientY-r.top)-panY)/zm;
 _lastAnnotPreview={x:mx,y:my};
 draw();
 // Draw preview leader
@@ -6152,6 +6979,7 @@ var ARCH_WALLS=[],ARCH_DOORS=[],ARCH_WINDOWS=[],ARCH_FLOORS=[],ARCH_CEILINGS=[],
 var archSurfaceCounter=1;
 var archWallCounter=1,archDoorCounter=1,archWinCounter=1,archFloorCounter=1,archCeilCounter=1,archRoofCounter=1,archFCCounter=1;
 var archDrawMode=null,archDrawPts=[],archCurrentProps={};
+var archDrawShape='line',archShapePts=[];
 var ARCH_FLOOR_HT={floorToFloor:3600,slabThk:150,floorFinish:50,ceilingThk:12,clearHeight:3000,levels:[{name:'Ground Floor',ffl:0},{name:'First Floor',ffl:3600}]};
 
 // ═══ COMPREHENSIVE DATABASES ═══
@@ -6621,13 +7449,107 @@ function archPickItem(key){
 if(window._archPickerCB)window._archPickerCB(key);
 }
 
+// ═══ DRAW SHAPE TOOL SWITCHER ═══
+function archSetDrawShape(shape){
+archDrawShape=shape;archShapePts=[];archDrawPts=[];
+document.querySelectorAll('.archDrawBtn').forEach(function(b){b.style.background='#fff';b.style.color='#3E2723';});
+var btnId={line:'adLine',rect:'adRect',polygon5:'adPent',polygon6:'adHex',circle:'adCirc',
+  arc2pt:'adArc2',arcctr:'adArcC',arctan:'adArcT',fillet:'adFill',
+  ellipse:'adEll',parellipse:'adPEll',pickline:'adPkL',pickface:'adPkF'}[shape];
+var btn=document.getElementById(btnId);
+if(btn){btn.style.background='#5D4037';btn.style.color='#fff';}
+var hints={line:'Click Pt1 → Pt2 (continuous)',rect:'Click corner 1 → opposite corner',
+  polygon5:'Click center → edge point (5 sides)',polygon6:'Click center → edge point (6 sides)',
+  circle:'Click center → radius point',arc2pt:'Click start → end → bulge point',
+  arcctr:'Click center → start → end',arctan:'Click end point (tangent from last wall)',
+  fillet:'Click 1st wall → 2nd wall (rounds corner)',ellipse:'Click center → major end → minor point',
+  parellipse:'Click center → major → minor → start → end angle',
+  pickline:'Click PDF vector line to convert to wall',pickface:'Click inside enclosed region'};
+var icon=archDrawMode==='wall'?'🧱':archDrawMode==='partition'?'┃':'🪟';
+document.getElementById('cMode').textContent=icon+' Draw ['+shape+']: '+(hints[shape]||'')+(orthoMode?' | ORTHO':'');
+draw();
+}
+
+// ═══ AREA SHAPE TOOL SWITCHER (floor/ceiling/cutout) ═══
+function archSetAreaShape(shape){
+archDrawShape=shape;archShapePts=[];
+document.querySelectorAll('.areaShapeBtn').forEach(function(b){b.style.background='#fff';b.style.color='#1A237E';});
+var btnId={rect:'asRect',poly:'asPoly',polygon5:'asPent',polygon6:'asHex',circle:'asCirc',ellipse:'asEll'}[shape];
+var btn=document.getElementById(btnId);
+if(btn){btn.style.background='#3949AB';btn.style.color='#fff';}
+if(shape==='rect'){areaMode='rect';areaPts=[];rectDragStart=null;}
+else if(shape==='poly'){areaMode='poly';areaPts=[];}
+else{areaMode='shape';areaPts=[];}
+var modeIcon=archDrawMode==='floor_area'?'⬒':archDrawMode==='ceiling_area'?'⬓':archDrawMode==='floor_opening'?'☐':'▭';
+var hints={rect:'Drag corners',poly:'Click points, Enter/DblClick to close',
+  polygon5:'Click center → edge (5 sides)',polygon6:'Click center → edge (6 sides)',
+  circle:'Click center → radius',ellipse:'Click center → major → minor'};
+document.getElementById('cMode').textContent=modeIcon+' Area ['+shape+']: '+(hints[shape]||'');
+draw();
+}
+
+function archShowAreaShapeBar(){
+var bar=document.getElementById('archAreaShapeBar');if(bar)bar.style.display='flex';
+// Set rect active by default
+document.querySelectorAll('.areaShapeBtn').forEach(function(b){b.style.background='#fff';b.style.color='#1A237E';});
+var rb=document.getElementById('asRect');if(rb){rb.style.background='#3949AB';rb.style.color='#fff';}
+}
+function archHideAreaShapeBar(){
+var bar=document.getElementById('archAreaShapeBar');if(bar)bar.style.display='none';
+}
+
+// ─── Area shape click handler (for circle/polygon/ellipse boundary generation) ───
+function _archAreaShapeClick(pt){
+archShapePts.push(pt);
+var done=false,boundaryPts=null;
+switch(archDrawShape){
+  case 'polygon5':
+    done=archShapePts.length>=2;
+    if(done)boundaryPts=_archPolygonPts(5);
+    break;
+  case 'polygon6':
+    done=archShapePts.length>=2;
+    if(done)boundaryPts=_archPolygonPts(6);
+    break;
+  case 'circle':
+    done=archShapePts.length>=2;
+    if(done)boundaryPts=_archCirclePts();
+    break;
+  case 'ellipse':
+    done=archShapePts.length>=3;
+    if(done)boundaryPts=_archEllipsePts();
+    break;
+}
+if(!done){
+  var modeIcon=archDrawMode==='floor_area'?'⬒':archDrawMode==='ceiling_area'?'⬓':'☐';
+  var n=archShapePts.length;
+  var msgs={polygon5:['Click center','Click edge'][Math.min(n,1)],
+    polygon6:['Click center','Click edge'][Math.min(n,1)],
+    circle:['Click center','Click radius'][Math.min(n,1)],
+    ellipse:['Click center','Click major end','Click minor point'][Math.min(n,2)]};
+  var msg=msgs[archDrawShape]||'';
+  document.getElementById('cMode').textContent=modeIcon+' '+archDrawShape+': '+msg+' ('+(n+1)+')';
+  draw();return;
+}
+if(boundaryPts&&boundaryPts.length>=3){
+  // Convert to areaPts and call finishArea as polygon
+  areaPts=boundaryPts;
+  var prevMode=areaMode;
+  areaMode='poly';
+  finishArea();
+  // Restore shape mode for continued use
+  areaMode='shape';archShapePts=[];
+  draw();
+}
+}
+
 // ═══ WALL DRAWING ═══
 function archDrawWall(){
 cancelAllModes();
 archShowPicker('🧱 Select Wall Type — IS 1905 / NBC 2016',ARCH_WALL_DB,function(key){
   document.getElementById('archPickerModal').remove();
   var wall=ARCH_WALL_DB[key];
-  archDrawMode='wall';archDrawPts=[];
+  archDrawMode='wall';archDrawPts=[];archDrawShape='line';archShapePts=[];
   archCurrentProps={type:'wall',key:key,name:wall.name,thk:wall.thk,mat:wall.mat,height:ARCH_FLOOR_HT.clearHeight,
     color:wall.color,uVal:wall.uVal,fire:wall.fire,code:wall.code,hatch:wall.hatch,cat:wall.cat};
   var htEl=document.getElementById('archExtra_wallHt');
@@ -6643,7 +7565,7 @@ cancelAllModes();
 archShowPicker('┃ Select Partition Type — IS 2095 / NBC',ARCH_PARTITION_DB,function(key){
   document.getElementById('archPickerModal').remove();
   var part=ARCH_PARTITION_DB[key];
-  archDrawMode='partition';archDrawPts=[];
+  archDrawMode='partition';archDrawPts=[];archDrawShape='line';archShapePts=[];
   archCurrentProps={type:'partition',key:key,name:part.name,thk:part.thk,mat:part.mat,height:ARCH_FLOOR_HT.clearHeight,
     color:part.color,uVal:part.uVal,fire:part.fire,sri:part.sri,code:part.code,cat:part.cat};
   var htEl=document.getElementById('archExtra_partHt');
@@ -6659,7 +7581,7 @@ cancelAllModes();
 archShowPicker('🪟 Select Glazing Type — IS 14900 / EN 673',ARCH_GLAZING_DB,function(key){
   document.getElementById('archPickerModal').remove();
   var gl=ARCH_GLAZING_DB[key];
-  archDrawMode='glazing';archDrawPts=[];
+  archDrawMode='glazing';archDrawPts=[];archDrawShape='line';archShapePts=[];
   archCurrentProps={type:'glazing',key:key,name:gl.name,thk:gl.thk,mat:gl.mat,height:ARCH_FLOOR_HT.clearHeight,
     color:gl.color,uVal:gl.uVal,shgc:gl.shgc,vlt:gl.vlt,code:gl.code,cat:gl.cat};
   var htEl=document.getElementById('archExtra_glzHt');
@@ -6706,7 +7628,8 @@ archShowPicker('⬒ Select Floor Finish — IS 13630 / NBC',ARCH_FLOOR_DB,functi
   archDrawMode='floor_area';archDrawPts=[];
   archCurrentProps={type:'floor',key:key,name:fl.name,thk:fl.thk,mat:fl.mat,color:fl.color,code:fl.code,cat:fl.cat,
     slabThk:parseInt(document.getElementById('archExtra_flrSlab')?.value)||ARCH_FLOOR_HT.slabThk};
-  areaMode='rect';areaPts=[];
+  areaMode='rect';areaPts=[];archDrawShape='rect';archShapePts=[];
+  archShowAreaShapeBar();
   document.getElementById('cMode').textContent='⬒ Floor ['+fl.name+']: Draw Rect Area — click corners | or switch to Poly';
   draw();
 },[{id:'flrSlab',label:'Floor Slab Thk (mm)',type:'number',def:ARCH_FLOOR_HT.slabThk,min:100,max:400,hint:'Structural slab per IS 456'}]);
@@ -6720,7 +7643,8 @@ archShowPicker('⬓ Select Ceiling Type',ARCH_CEILING_DB,function(key){
   archDrawMode='ceiling_area';archDrawPts=[];
   archCurrentProps={type:'ceiling',key:key,name:cl.name,thk:cl.thk,mat:cl.mat,color:cl.color,code:cl.code,cat:cl.cat,
     ceilThk:parseInt(document.getElementById('archExtra_ceilThk')?.value)||ARCH_FLOOR_HT.ceilingThk};
-  areaMode='rect';areaPts=[];
+  areaMode='rect';areaPts=[];archDrawShape='rect';archShapePts=[];
+  archShowAreaShapeBar();
   document.getElementById('cMode').textContent='⬓ Ceiling ['+cl.name+']: Draw Rect Area — click corners';
   draw();
 },[{id:'ceilThk',label:'Ceiling Board Thk (mm)',type:'number',def:ARCH_FLOOR_HT.ceilingThk,min:5,max:100,hint:'Board thickness only'}]);
@@ -6740,7 +7664,8 @@ archShowPicker('⌂ Select Roof Type — IS 875 / NBC',ARCH_ROOF_DB,function(key
     roofThk:parseInt(document.getElementById('archExtra_roofThk')?.value)||rf.thk,
     ridgeHt:parseInt(document.getElementById('archExtra_ridgeHt')?.value)||0,
     insulation:document.getElementById('archExtra_roofInsul')?.value||'None'};
-  areaMode='rect';areaPts=[];
+  areaMode='rect';areaPts=[];archDrawShape='rect';archShapePts=[];
+  archShowAreaShapeBar();
   document.getElementById('cMode').textContent='⌂ Roof ['+rf.name+'] Shape:'+archCurrentProps.shape+' Overhang:'+archCurrentProps.overhang+'mm — Draw Area';
   draw();
 },[
@@ -6848,6 +7773,10 @@ if(archDrawMode==='stair'){
 
 // WALL / PARTITION / GLAZING — Continuous pipe-like drawing with clean bends
 if(archDrawMode==='wall'||archDrawMode==='partition'||archDrawMode==='glazing'){
+  // ★ Shape tool dispatch — non-line shapes
+  if(archDrawShape!=='line'){
+    return _archShapeClick(pt);
+  }
   // ★ Apply ortho — lock to H/V from previous point
   if(orthoMode&&archDrawPts.length>=1){
     var _lastPt=archDrawPts[archDrawPts.length-1];
@@ -7005,6 +7934,438 @@ if(archDrawMode==='floor_area'){
   ARCH_PAINT_AREAS.push({id:area.id||Date.now(),tag:area._archTag,areaRef:area,props:area._archProps});
 }
 archDrawMode=null;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ARCH DRAW SHAPE TOOLS — Rectangle, Polygon, Circle, Arc, Ellipse, Pick
+// ═══════════════════════════════════════════════════════════════════
+
+function _archShapeClick(pt){
+archShapePts.push(pt);
+var done=false,wallPts=null,closeLoop=false;
+switch(archDrawShape){
+  case 'rect':
+    done=archShapePts.length>=2;
+    if(done){wallPts=_archRectPts();closeLoop=true;}
+    break;
+  case 'polygon5':
+    done=archShapePts.length>=2;
+    if(done){wallPts=_archPolygonPts(5);closeLoop=true;}
+    break;
+  case 'polygon6':
+    done=archShapePts.length>=2;
+    if(done){wallPts=_archPolygonPts(6);closeLoop=true;}
+    break;
+  case 'circle':
+    done=archShapePts.length>=2;
+    if(done){wallPts=_archCirclePts();closeLoop=true;}
+    break;
+  case 'arc2pt':
+    done=archShapePts.length>=3;
+    if(done){wallPts=_archArc2PtPts();}
+    break;
+  case 'arcctr':
+    done=archShapePts.length>=3;
+    if(done){wallPts=_archArcCtrPts();}
+    break;
+  case 'arctan':
+    done=archShapePts.length>=1;
+    if(done){wallPts=_archArcTanPts();}
+    break;
+  case 'fillet':
+    done=archShapePts.length>=2;
+    if(done){_archFilletExec();archShapePts=[];draw();return true;}
+    break;
+  case 'ellipse':
+    done=archShapePts.length>=3;
+    if(done){wallPts=_archEllipsePts();closeLoop=true;}
+    break;
+  case 'parellipse':
+    done=archShapePts.length>=5;
+    if(done){wallPts=_archPartEllipsePts();}
+    break;
+  case 'pickline':
+    _archPickLineExec(pt);archShapePts=[];return true;
+  case 'pickface':
+    _archPickFaceExec(pt);archShapePts=[];return true;
+}
+if(!done){_archShapeUpdateStatus();draw();return true;}
+if(wallPts&&wallPts.length>=2){_archCreateWallsFromPts(wallPts,closeLoop);}
+archShapePts=[];draw();
+return true;
+}
+
+// ─── Wall builder from ordered points ───
+function _archCreateWallsFromPts(pts,closeLoop){
+svU();
+var pfx=archDrawMode==='wall'?'W-':(archDrawMode==='glazing'?'G-':'P-');
+var barHt=document.getElementById('archWallHtBar');
+if(barHt)archCurrentProps.height=parseInt(barHt.value)||archCurrentProps.height;
+var n=closeLoop?pts.length:pts.length-1;
+var ct=0;
+for(var i=0;i<n;i++){
+  var pa=pts[i],pb=pts[(i+1)%pts.length];
+  var len=Math.sqrt((pb.x-pa.x)**2+(pb.y-pa.y)**2);
+  if(len<0.5)continue;
+  var tag=pfx+String(archWallCounter++).padStart(2,'0');
+  ARCH_WALLS.push({id:Date.now()+i,tag:tag,type:archDrawMode,
+    p1:{x:pa.x,y:pa.y},p2:{x:pb.x,y:pb.y},
+    props:JSON.parse(JSON.stringify(archCurrentProps)),lenPx:len,lenM:len/ppm});
+  ct++;
+}
+var icon=archDrawMode==='wall'?'🧱':archDrawMode==='partition'?'┃':'🪟';
+toast(icon+' '+ct+' segments created','ok');
+}
+
+// ─── Status bar update for multi-click shapes ───
+function _archShapeUpdateStatus(){
+var icon=archDrawMode==='wall'?'🧱':archDrawMode==='partition'?'┃':'🪟';
+var n=archShapePts.length;
+var msgs={
+  rect:['Click corner 1','Click opposite corner'][Math.min(n,1)],
+  polygon5:['Click center','Click edge point'][Math.min(n,1)],
+  polygon6:['Click center','Click edge point'][Math.min(n,1)],
+  circle:['Click center','Click radius point'][Math.min(n,1)],
+  arc2pt:['Click start','Click end','Click bulge direction'][Math.min(n,2)],
+  arcctr:['Click center','Click start','Click end'][Math.min(n,2)],
+  arctan:['Click end point (tangent from last wall)'][0],
+  fillet:['Click 1st wall','Click 2nd wall'][Math.min(n,1)],
+  ellipse:['Click center','Click major axis end','Click minor axis point'][Math.min(n,2)],
+  parellipse:['Click center','Click major end','Click minor point','Click start angle','Click end angle'][Math.min(n,4)]
+};
+var msg=msgs[archDrawShape];
+if(msg)document.getElementById('cMode').textContent=icon+' '+archDrawShape.charAt(0).toUpperCase()+archDrawShape.slice(1)+': '+msg+' ('+(n+1)+')'+(orthoMode?' | ORTHO':'');
+}
+
+// ─── Rectangle: 2 opposite corners → 4 vertices ───
+function _archRectPts(){
+var c1=archShapePts[0],c3=archShapePts[1];
+return [{x:c1.x,y:c1.y},{x:c3.x,y:c1.y},{x:c3.x,y:c3.y},{x:c1.x,y:c3.y}];
+}
+
+// ─── Regular polygon: center + edge point → N vertices ───
+function _archPolygonPts(sides){
+var cx0=archShapePts[0].x,cy0=archShapePts[0].y;
+var dx=archShapePts[1].x-cx0,dy=archShapePts[1].y-cy0;
+var r=Math.sqrt(dx*dx+dy*dy);
+var startA=Math.atan2(dy,dx);
+var pts=[];
+for(var i=0;i<sides;i++){
+  var a=startA+i*2*Math.PI/sides;
+  pts.push({x:cx0+r*Math.cos(a),y:cy0+r*Math.sin(a)});
+}
+return pts;
+}
+
+// ─── Circle: center + radius → N-segment polygon ───
+function _archCirclePts(){
+var cx0=archShapePts[0].x,cy0=archShapePts[0].y;
+var dx=archShapePts[1].x-cx0,dy=archShapePts[1].y-cy0;
+var r=Math.sqrt(dx*dx+dy*dy);
+var segs=Math.max(24,Math.min(72,Math.round(r*ppm/50)));
+var pts=[];
+for(var i=0;i<segs;i++){
+  var a=i*2*Math.PI/segs;
+  pts.push({x:cx0+r*Math.cos(a),y:cy0+r*Math.sin(a)});
+}
+return pts;
+}
+
+// ─── Arc utility: generate polyline along circular arc ───
+function _archArcSegments(center,r,a1,a2,dirPt){
+var sweep=a2-a1;
+// Normalize sweep
+if(dirPt){
+  var midA=(a1+a2)/2;
+  var midP={x:center.x+r*Math.cos(midA),y:center.y+r*Math.sin(midA)};
+  var d1=(dirPt.x-midP.x)**2+(dirPt.y-midP.y)**2;
+  var altA=midA+Math.PI;
+  var altP={x:center.x+r*Math.cos(altA),y:center.y+r*Math.sin(altA)};
+  var d2=(dirPt.x-altP.x)**2+(dirPt.y-altP.y)**2;
+  if(d2<d1)sweep=sweep>0?sweep-2*Math.PI:sweep+2*Math.PI;
+} else {
+  // Default CCW
+  if(sweep<=0)sweep+=2*Math.PI;
+}
+if(Math.abs(sweep)<0.01)sweep=2*Math.PI;
+var segs=Math.max(8,Math.min(72,Math.round(Math.abs(sweep)*r/(5/(typeof zm!=='undefined'?zm:1)))));
+segs=Math.min(segs,72);
+var pts=[];
+for(var i=0;i<=segs;i++){
+  var a=a1+sweep*i/segs;
+  pts.push({x:center.x+r*Math.cos(a),y:center.y+r*Math.sin(a)});
+}
+return pts;
+}
+
+// ─── Circumscribed circle center through 3 points ───
+function _archCircumCenter(p1,p2,p3){
+var ax=p1.x,ay=p1.y,bx=p2.x,by=p2.y,cx0=p3.x,cy0=p3.y;
+var D=2*(ax*(by-cy0)+bx*(cy0-ay)+cx0*(ay-by));
+if(Math.abs(D)<1e-10)return null;
+var ux=((ax*ax+ay*ay)*(by-cy0)+(bx*bx+by*by)*(cy0-ay)+(cx0*cx0+cy0*cy0)*(ay-by))/D;
+var uy=((ax*ax+ay*ay)*(cx0-bx)+(bx*bx+by*by)*(ax-cx0)+(cx0*cx0+cy0*cy0)*(bx-ax))/D;
+return {x:ux,y:uy};
+}
+
+// ─── Two-point arc: start, end, bulge point → arc segments ───
+function _archArc2PtPts(){
+var p1=archShapePts[0],p2=archShapePts[1],p3=archShapePts[2];
+var center=_archCircumCenter(p1,p2,p3);
+if(!center)return [p1,p2];
+var r=Math.sqrt((p1.x-center.x)**2+(p1.y-center.y)**2);
+var a1=Math.atan2(p1.y-center.y,p1.x-center.x);
+var a2=Math.atan2(p2.y-center.y,p2.x-center.x);
+return _archArcSegments(center,r,a1,a2,p3);
+}
+
+// ─── Center-end arc: center, start, end → arc segments ───
+function _archArcCtrPts(){
+var ctr=archShapePts[0],p1=archShapePts[1],p2=archShapePts[2];
+var r=Math.sqrt((p1.x-ctr.x)**2+(p1.y-ctr.y)**2);
+var a1=Math.atan2(p1.y-ctr.y,p1.x-ctr.x);
+var a2=Math.atan2(p2.y-ctr.y,p2.x-ctr.x);
+return _archArcSegments(ctr,r,a1,a2,null);
+}
+
+// ─── Tangent arc: end point, tangent from last wall ───
+function _archArcTanPts(){
+var lastWall=ARCH_WALLS.length?ARCH_WALLS[ARCH_WALLS.length-1]:null;
+if(!lastWall){toast('No previous wall for tangent','warn');return [];}
+var startPt={x:lastWall.p2.x,y:lastWall.p2.y};
+var endPt=archShapePts[0];
+var tdx=lastWall.p2.x-lastWall.p1.x,tdy=lastWall.p2.y-lastWall.p1.y;
+var tLen=Math.sqrt(tdx*tdx+tdy*tdy);
+if(tLen<0.01)return [startPt,endPt];
+tdx/=tLen;tdy/=tLen;
+// Perpendicular bisector of start-end chord
+var mx=(startPt.x+endPt.x)/2,my=(startPt.y+endPt.y)/2;
+var cdx=endPt.x-startPt.x,cdy=endPt.y-startPt.y;
+// Normal to tangent at start: (-tdy, tdx)
+var nx=-tdy,ny=tdx;
+// Center lies on line through startPt in direction (nx,ny) AND on perpendicular bisector of chord
+// Solve: startPt + t*(nx,ny) = perpBisector intersection
+// perpBisector direction: (-cdy, cdx)
+var denom=nx*cdx+ny*cdy;
+if(Math.abs(denom)<1e-10)return [startPt,endPt]; // Degenerate
+var t=((mx-startPt.x)*cdx+(my-startPt.y)*cdy)/denom;
+var center={x:startPt.x+t*nx,y:startPt.y+t*ny};
+var r=Math.sqrt((startPt.x-center.x)**2+(startPt.y-center.y)**2);
+var a1=Math.atan2(startPt.y-center.y,startPt.x-center.x);
+var a2=Math.atan2(endPt.y-center.y,endPt.x-center.x);
+// Determine direction: the arc should curve away from the tangent
+var cross=tdx*(center.y-startPt.y)-tdy*(center.x-startPt.x);
+var sweep=a2-a1;
+if(cross>0){if(sweep>0)sweep-=2*Math.PI;}
+else{if(sweep<0)sweep+=2*Math.PI;}
+if(Math.abs(sweep)<0.01)sweep=Math.PI;
+var segs=Math.max(8,Math.min(72,Math.round(Math.abs(sweep)*r/(5/(typeof zm!=='undefined'?zm:1)))));
+var pts=[];
+for(var i=0;i<=segs;i++){
+  var a=a1+sweep*i/segs;
+  pts.push({x:center.x+r*Math.cos(a),y:center.y+r*Math.sin(a)});
+}
+return pts;
+}
+
+// ─── Fillet: round corner between two walls ───
+function _archFilletExec(){
+var w1=_archNearestWall(archShapePts[0]);
+var w2=_archNearestWall(archShapePts[1]);
+if(!w1||!w2||w1.id===w2.id){toast('Select two different walls','warn');return;}
+var radiusMm=parseFloat(document.getElementById('archWallRadius')?.value||1000);
+var radius=radiusMm/1000*ppm;
+_archFilletWalls(w1,w2,radius);
+}
+
+function _archNearestWall(pt){
+var best=null,bestD=Infinity;
+ARCH_WALLS.forEach(function(w){
+  var d=_archPtToSeg(pt,w.p1,w.p2);
+  if(d<bestD){bestD=d;best=w;}
+});
+return bestD<50/(typeof zm!=='undefined'?zm:1)?best:null;
+}
+
+function _archPtToSeg(p,a,b){
+var dx=b.x-a.x,dy=b.y-a.y;
+var lenSq=dx*dx+dy*dy;
+if(lenSq<0.01)return Math.sqrt((p.x-a.x)**2+(p.y-a.y)**2);
+var t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/lenSq));
+var proj={x:a.x+t*dx,y:a.y+t*dy};
+return Math.sqrt((p.x-proj.x)**2+(p.y-proj.y)**2);
+}
+
+function _archFilletWalls(w1,w2,radius){
+// Find intersection of wall center lines
+var inter=_archLineIntersect(w1.p1,w1.p2,w2.p1,w2.p2);
+if(!inter){toast('Walls do not intersect','warn');return;}
+// Direction vectors
+var d1x=w1.p2.x-w1.p1.x,d1y=w1.p2.y-w1.p1.y;
+var l1=Math.sqrt(d1x*d1x+d1y*d1y);d1x/=l1;d1y/=l1;
+var d2x=w2.p2.x-w2.p1.x,d2y=w2.p2.y-w2.p1.y;
+var l2=Math.sqrt(d2x*d2x+d2y*d2y);d2x/=l2;d2y/=l2;
+// Angle bisector to find arc center
+var angle=Math.acos(Math.max(-1,Math.min(1,d1x*d2x+d1y*d2y)));
+if(Math.abs(angle)<0.01||Math.abs(angle-Math.PI)<0.01){toast('Walls are parallel','warn');return;}
+var dist=radius/Math.sin(angle/2);
+// Bisector direction
+var bx=d1x+d2x,by=d1y+d2y;
+var bLen=Math.sqrt(bx*bx+by*by);
+if(bLen<0.001){toast('Cannot compute fillet','warn');return;}
+bx/=bLen;by/=bLen;
+var center={x:inter.x+bx*dist,y:inter.y+by*dist};
+// Tangent points on each wall
+var t1=((center.x-w1.p1.x)*d1x+(center.y-w1.p1.y)*d1y);
+var tan1={x:w1.p1.x+t1*d1x,y:w1.p1.y+t1*d1y};
+var t2=((center.x-w2.p1.x)*d2x+(center.y-w2.p1.y)*d2y);
+var tan2={x:w2.p1.x+t2*d2x,y:w2.p1.y+t2*d2y};
+// Trim walls to tangent points
+svU();
+// Determine which end of each wall is closer to intersection and trim that end
+var d1p1=Math.sqrt((w1.p1.x-inter.x)**2+(w1.p1.y-inter.y)**2);
+var d1p2=Math.sqrt((w1.p2.x-inter.x)**2+(w1.p2.y-inter.y)**2);
+if(d1p1<d1p2){w1.p1={x:tan1.x,y:tan1.y};}else{w1.p2={x:tan1.x,y:tan1.y};}
+var d2p1=Math.sqrt((w2.p1.x-inter.x)**2+(w2.p1.y-inter.y)**2);
+var d2p2=Math.sqrt((w2.p2.x-inter.x)**2+(w2.p2.y-inter.y)**2);
+if(d2p1<d2p2){w2.p1={x:tan2.x,y:tan2.y};}else{w2.p2={x:tan2.x,y:tan2.y};}
+// Recalc lengths
+w1.lenPx=Math.sqrt((w1.p2.x-w1.p1.x)**2+(w1.p2.y-w1.p1.y)**2);w1.lenM=w1.lenPx/ppm;
+w2.lenPx=Math.sqrt((w2.p2.x-w2.p1.x)**2+(w2.p2.y-w2.p1.y)**2);w2.lenM=w2.lenPx/ppm;
+// Create arc segments between tangent points
+var a1=Math.atan2(tan1.y-center.y,tan1.x-center.x);
+var a2=Math.atan2(tan2.y-center.y,tan2.x-center.x);
+var arcPts=_archArcSegments(center,radius,a1,a2,null);
+if(arcPts.length>=2){
+  var pfx=archDrawMode==='wall'?'W-':(archDrawMode==='glazing'?'G-':'P-');
+  var barHt=document.getElementById('archWallHtBar');
+  if(barHt)archCurrentProps.height=parseInt(barHt.value)||archCurrentProps.height;
+  for(var i=0;i<arcPts.length-1;i++){
+    var pa=arcPts[i],pb=arcPts[i+1];
+    var len=Math.sqrt((pb.x-pa.x)**2+(pb.y-pa.y)**2);
+    if(len<0.5)continue;
+    var tag=pfx+String(archWallCounter++).padStart(2,'0');
+    ARCH_WALLS.push({id:Date.now()+i,tag:tag,type:archDrawMode,
+      p1:{x:pa.x,y:pa.y},p2:{x:pb.x,y:pb.y},
+      props:JSON.parse(JSON.stringify(archCurrentProps)),lenPx:len,lenM:len/ppm});
+  }
+}
+toast('Fillet applied: R='+radiusMm+'mm','ok');
+}
+
+function _archLineIntersect(p1,p2,p3,p4){
+var d1x=p2.x-p1.x,d1y=p2.y-p1.y;
+var d2x=p4.x-p3.x,d2y=p4.y-p3.y;
+var denom=d1x*d2y-d1y*d2x;
+if(Math.abs(denom)<1e-10)return null;
+var t=((p3.x-p1.x)*d2y-(p3.y-p1.y)*d2x)/denom;
+return {x:p1.x+t*d1x,y:p1.y+t*d1y};
+}
+
+// ─── Ellipse utilities ───
+function _archPtToLineDistance(pt,lp1,lp2){
+var dx=lp2.x-lp1.x,dy=lp2.y-lp1.y;
+var len=Math.sqrt(dx*dx+dy*dy);
+if(len<0.01)return Math.sqrt((pt.x-lp1.x)**2+(pt.y-lp1.y)**2);
+return Math.abs((pt.x-lp1.x)*dy-(pt.y-lp1.y)*dx)/len;
+}
+
+function _archEllipseSegments(ctr,rx,ry,rotation,a1,a2,segs){
+var pts=[];
+var cosR=Math.cos(rotation),sinR=Math.sin(rotation);
+var sweep=a2-a1;
+if(Math.abs(sweep)<0.01)sweep=2*Math.PI;
+for(var i=0;i<=segs;i++){
+  var a=a1+sweep*i/segs;
+  var ex=rx*Math.cos(a),ey=ry*Math.sin(a);
+  pts.push({x:ctr.x+ex*cosR-ey*sinR,y:ctr.y+ex*sinR+ey*cosR});
+}
+return pts;
+}
+
+// ─── Ellipse: center, major end, minor point → closed ───
+function _archEllipsePts(){
+var ctr=archShapePts[0],majEnd=archShapePts[1],minPt=archShapePts[2];
+var dx=majEnd.x-ctr.x,dy=majEnd.y-ctr.y;
+var rx=Math.sqrt(dx*dx+dy*dy);
+var majAngle=Math.atan2(dy,dx);
+var ry=_archPtToLineDistance(minPt,ctr,majEnd);
+if(ry<1)ry=1;
+var segs=Math.max(24,Math.min(72,Math.round(Math.max(rx,ry)*ppm/50)));
+return _archEllipseSegments(ctr,rx,ry,majAngle,0,2*Math.PI,segs);
+}
+
+// ─── Partial ellipse: center, major, minor, start angle, end angle ───
+function _archPartEllipsePts(){
+var ctr=archShapePts[0],majEnd=archShapePts[1],minPt=archShapePts[2];
+var dx=majEnd.x-ctr.x,dy=majEnd.y-ctr.y;
+var rx=Math.sqrt(dx*dx+dy*dy);
+var majAngle=Math.atan2(dy,dx);
+var ry=_archPtToLineDistance(minPt,ctr,majEnd);
+if(ry<1)ry=1;
+var a1=Math.atan2(archShapePts[3].y-ctr.y,archShapePts[3].x-ctr.x)-majAngle;
+var a2=Math.atan2(archShapePts[4].y-ctr.y,archShapePts[4].x-ctr.x)-majAngle;
+var segs=Math.max(12,Math.min(48,Math.round(Math.max(rx,ry)*ppm/80)));
+return _archEllipseSegments(ctr,rx,ry,majAngle,a1,a2,segs);
+}
+
+// ─── Pick Lines: click PDF vector → convert to wall ───
+function _archPickLineExec(pt){
+if(typeof PL_VECTORS==='undefined'||!PL_VECTORS||!PL_VECTORS.length){toast('No PDF vectors — extract vectors first via Build Layout','warn');return;}
+var best=null,bestD=30/(typeof zm!=='undefined'?zm:1);
+PL_VECTORS.forEach(function(v){
+  var d=_archPtToSeg(pt,v.p1,v.p2);
+  if(d<bestD){bestD=d;best=v;}
+});
+if(!best){toast('No line found near click','info');return;}
+svU();
+var pfx=archDrawMode==='wall'?'W-':(archDrawMode==='glazing'?'G-':'P-');
+var tag=pfx+String(archWallCounter++).padStart(2,'0');
+var len=Math.sqrt((best.p2.x-best.p1.x)**2+(best.p2.y-best.p1.y)**2);
+var barHt=document.getElementById('archWallHtBar');
+if(barHt)archCurrentProps.height=parseInt(barHt.value)||archCurrentProps.height;
+ARCH_WALLS.push({id:Date.now(),tag:tag,type:archDrawMode,
+  p1:{x:best.p1.x,y:best.p1.y},p2:{x:best.p2.x,y:best.p2.y},
+  props:JSON.parse(JSON.stringify(archCurrentProps)),lenPx:len,lenM:len/ppm});
+toast(tag+' from PDF vector','ok');draw();
+}
+
+// ─── Pick Faces: click inside enclosed region → boundary walls ───
+function _archPickFaceExec(pt){
+if(typeof PL_VECTORS==='undefined'||!PL_VECTORS||!PL_VECTORS.length){toast('No PDF vectors — extract vectors first via Build Layout','warn');return;}
+var boundary=_archFindEnclosedBoundary(pt,PL_VECTORS);
+if(!boundary||boundary.length<3){toast('No enclosed region found','warn');return;}
+_archCreateWallsFromPts(boundary,true);
+draw();
+}
+
+function _archFindEnclosedBoundary(pt,vectors){
+// Find nearest H/V vectors forming a rectangular boundary
+var hLines=[],vLines=[];
+vectors.forEach(function(v){
+  if(!v.visible)return;
+  if(v.orient==='H')hLines.push(v);
+  else if(v.orient==='V')vLines.push(v);
+});
+// Find nearest H-line above, below and V-line left, right of pt
+var above=null,below=null,left=null,right=null;
+var abD=Infinity,blD=Infinity,ltD=Infinity,rtD=Infinity;
+hLines.forEach(function(h){
+  var minX=Math.min(h.p1.x,h.p2.x),maxX=Math.max(h.p1.x,h.p2.x);
+  if(pt.x<minX||pt.x>maxX)return;
+  var y=(h.p1.y+h.p2.y)/2;
+  if(y<pt.y&&pt.y-y<abD){abD=pt.y-y;above=y;}
+  if(y>pt.y&&y-pt.y<blD){blD=y-pt.y;below=y;}
+});
+vLines.forEach(function(v){
+  var minY=Math.min(v.p1.y,v.p2.y),maxY=Math.max(v.p1.y,v.p2.y);
+  if(pt.y<minY||pt.y>maxY)return;
+  var x=(v.p1.x+v.p2.x)/2;
+  if(x<pt.x&&pt.x-x<ltD){ltD=pt.x-x;left=x;}
+  if(x>pt.x&&x-pt.x<rtD){rtD=x-pt.x;right=x;}
+});
+if(above===null||below===null||left===null||right===null)return null;
+return [{x:left,y:above},{x:right,y:above},{x:right,y:below},{x:left,y:below}];
 }
 
 // ═══ ARCH RENDERING — walls, partitions, glazing, doors, windows, FC grids ═══
@@ -7719,6 +9080,8 @@ function _vgApplyFilters(){
 _hiddenSets.sockets.clear();_hiddenSets.dbs.clear();_hiddenSets.lvDevices.clear();
 _hiddenSets.ducts.clear();_hiddenSets.pipes.clear();_hiddenSets.fixtures.clear();
 _hiddenSets.fittings.clear();_hiddenSets.valves.clear();_hiddenSets.sprinklers.clear();
+_hiddenSets.vrfItems.clear();_hiddenSets.raceways.clear();_hiddenSets.jboxes.clear();
+_hiddenSets.switches.clear();_hiddenSets.ctrays.clear();_hiddenSets.trunks.clear();_hiddenSets.plumbFix.clear();
 
 // Sockets: filter by system
 if(typeof EL_SOCKETS!=='undefined')EL_SOCKETS.forEach(function(sk){
@@ -7735,11 +9098,11 @@ EL_DBS.forEach(function(db){_hiddenSets.dbs.add(db.id);});
 }
 // Raceways
 if(typeof EL_RACEWAYS!=='undefined'&&!_vgLayers.RACEWAY.active){
-EL_RACEWAYS.forEach(function(rw){_hiddenSets.sockets.add(rw.id);});
+EL_RACEWAYS.forEach(function(rw){_hiddenSets.raceways.add(rw.id);});
 }
 // Cable trays
 if(typeof EL_CTRAYS!=='undefined'&&!_vgLayers.CABLE_TRAY.active){
-EL_CTRAYS.forEach(function(ct){_hiddenSets.sockets.add(ct.id);});
+EL_CTRAYS.forEach(function(ct){_hiddenSets.ctrays.add(ct.id);});
 }
 // LV Devices: filter by cat
 if(typeof LV_DEVICES!=='undefined')LV_DEVICES.forEach(function(d){
@@ -7765,6 +9128,10 @@ if(!_vgLayers.FIRE.active){
 PP.forEach(function(p){if(p.sys&&p.sys.startsWith('FS'))_hiddenSets.pipes.add(p.id);});
 PV.forEach(function(v){if(v._fireValve)_hiddenSets.sprinklers.add(v.id);});
 if(typeof PX!=='undefined')PX.forEach(function(px){_hiddenSets.sprinklers.add(px.id);});
+}
+// VRF
+if(typeof _vgLayers.VRF!=='undefined'&&!_vgLayers.VRF.active&&typeof VRF_ITEMS!=='undefined'){
+VRF_ITEMS.forEach(function(v){_hiddenSets.vrfItems.add(v.id);});
 }
 _updateHiddenBadge();draw();
 }
@@ -9023,6 +10390,9 @@ function archShowWallBar(){
   // Sync height value
   var htInput=document.getElementById('archWallHtBar');
   if(htInput)htInput.value=archCurrentProps.height||ARCH_FLOOR_HT.clearHeight;
+  // Set Line draw tool active by default
+  document.querySelectorAll('.archDrawBtn').forEach(function(b){b.style.background='#fff';b.style.color='#3E2723';});
+  var lb=document.getElementById('adLine');if(lb){lb.style.background='#5D4037';lb.style.color='#fff';}
 }
 function archHideWallBar(){
   var bar=document.getElementById('archWallBar');
@@ -9378,9 +10748,10 @@ var ARCH_PAINT_AREAS=[];var archPaintCounter=1;
 function archFloorOpening(){
 cancelAllModes();
 archDrawMode='floor_opening';archDrawPts=[];
-areaMode='rect';areaPts=[];
+areaMode='rect';areaPts=[];archDrawShape='rect';archShapePts=[];
 var label=prompt('Opening Label:','Shaft / Stair / Ramp / Duct / Lift');
 archCurrentProps={type:'floor_opening',label:label||'Opening',color:'#D84315'};
+archShowAreaShapeBar();
 document.getElementById('cMode').textContent='☐ Floor Opening: Draw Rectangle — click 2 corners | Label: '+archCurrentProps.label;
 draw();
 }
@@ -9418,7 +10789,8 @@ archShowPicker('🎨 Select Paint Type — IS 5411',paintDB,function(key){
   archDrawMode='paint_area';archDrawPts=[];
   archCurrentProps={type:'paint',key:key,name:pt.name,cat:pt.cat,coats:pt.coats,
     coverage:pt.coverage,color:pt.color,code:pt.code,surface:'Wall'};
-  areaMode='rect';areaPts=[];
+  areaMode='rect';areaPts=[];archDrawShape='rect';archShapePts=[];
+  archShowAreaShapeBar();
   document.getElementById('cMode').textContent='🎨 Paint ['+pt.name+']: Draw Rect/Poly Area — click corners';
   draw();
 },[
@@ -9838,9 +11210,8 @@ var _origCanvasMouseDown = null;
 
   function skGetWorldPt(e){
     var rect = cv.getBoundingClientRect();
-    var sx = cv.width/rect.width, sy = cv.height/rect.height;
-    var wx = ((e.clientX-rect.left)*sx - panX)/zm;
-    var wy = ((e.clientY-rect.top)*sy - panY)/zm;
+    var wx = ((e.clientX-rect.left) - panX)/zm;
+    var wy = ((e.clientY-rect.top) - panY)/zm;
     if(document.getElementById('skSnap') && document.getElementById('skSnap').checked){
       var snapSp = gridSp || 50;
       wx = Math.round(wx/snapSp)*snapSp;
@@ -10730,6 +12101,16 @@ function createProject(){
   var numLayouts = Math.min(20, Math.max(1, parseInt(document.getElementById('projNumLayouts').value) || 3));
   var defaultSvc = document.getElementById('projDefaultSvc').value;
 
+  // Capture existing drawing state (from quickStart) before creating canvases
+  var _existingState = captureCurrentState();
+  var _hasExistingWork = (D.length > 0 || PP.length > 0 || PX.length > 0 ||
+    (typeof EL_SOCKETS!=='undefined' && EL_SOCKETS.length > 0) ||
+    (typeof MEAS!=='undefined' && MEAS.length > 0) ||
+    (typeof AREAS!=='undefined' && AREAS.length > 0) ||
+    (typeof ARCH_WALLS!=='undefined' && ARCH_WALLS.length > 0) ||
+    (typeof IT!=='undefined' && IT.length > 0) ||
+    (typeof TX!=='undefined' && TX.length > 0));
+
   // Create canvases
   CANVASES = [];
   for(var i=0; i<numLayouts; i++){
@@ -10740,6 +12121,11 @@ function createProject(){
     CANVASES.push(createCanvasState(i+1, svc));
   }
   activeCanvasIdx = 0;
+
+  // If user had existing work (from quickStart), preserve it in the first canvas
+  if(_hasExistingWork && CANVASES.length > 0){
+    CANVASES[0].savedState = _existingState;
+  }
 
   // Apply project settings to existing app
   applyProjectToApp();
@@ -10865,7 +12251,19 @@ function captureCurrentState(){
     ARCH_OPENINGS:typeof ARCH_OPENINGS!=='undefined'?ARCH_OPENINGS:[],
     ARCH_PAINT_AREAS:typeof ARCH_PAINT_AREAS!=='undefined'?ARCH_PAINT_AREAS:[],
     SKETCH_STROKES:typeof SKETCH_STROKES!=='undefined'?SKETCH_STROKES:[],
-    VRF_DATA:typeof vrfSerialize==='function'?vrfSerialize():null
+    VRF_DATA:typeof vrfSerialize==='function'?vrfSerialize():null,
+    // Background / PDF layers — must be preserved across Edit Project
+    bgPdf:typeof bgPdfData!=='undefined'&&bgPdfData?_u8toB64(bgPdfData):null,
+    bgImg:typeof bgPdfData!=='undefined'&&!bgPdfData&&typeof bgImgObj!=='undefined'&&bgImgObj?bgImgObj.src:null,
+    bgAlpha:typeof bgAlpha!=='undefined'?bgAlpha:1.0,
+    bgBright:typeof bgBright!=='undefined'?bgBright:100,
+    bgRotation:typeof bgRotation!=='undefined'?bgRotation:0,
+    bgFit:typeof bgFit!=='undefined'?bgFit:'fit',
+    bgOrigW:typeof bgOrigW!=='undefined'?bgOrigW:0,
+    bgOrigH:typeof bgOrigH!=='undefined'?bgOrigH:0,
+    bgLocked:typeof bgLocked!=='undefined'?bgLocked:false,
+    BG_LAYERS:typeof BG_LAYERS!=='undefined'&&BG_LAYERS.length>0?BG_LAYERS.map(function(_sl){if(typeof _activeBgIdx!=='undefined'&&_activeBgIdx>=0&&typeof _writeBgToLayer==='function')_writeBgToLayer();return{id:_sl.id,name:_sl.name,origW:_sl.origW,origH:_sl.origH,alpha:_sl.alpha,bright:_sl.bright,fit:_sl.fit,rotation:_sl.rotation,locked:_sl.locked,visible:_sl.visible,x:_sl.x||0,y:_sl.y||0,pdfData:_sl.pdfData?_u8toB64(_sl.pdfData):null,imgSrc:(!_sl.pdfData&&_sl.imgObj)?(_sl.imgSrc||_sl.imgObj.src):null};}):[]  ,
+    _activeBgIdx:typeof _activeBgIdx!=='undefined'?_activeBgIdx:-1
   };
   return JSON.parse(JSON.stringify(state)); // deep clone
 }
@@ -10935,6 +12333,20 @@ function restoreAppStateFromJSON(p){
   if(p.SKETCH_STROKES) SKETCH_STROKES = p.SKETCH_STROKES;
   if(p.VRF_DATA && typeof vrfDeserialize==='function') vrfDeserialize(p.VRF_DATA);
   if(p.SECTION_LINES&&typeof _sectionLines!=="undefined")_sectionLines=p.SECTION_LINES;if(p.sectionCounter)_sectionCounter=p.sectionCounter;
+
+  // Restore PDF/Image background (multi-layer or legacy)
+  if(p.BG_LAYERS&&p.BG_LAYERS.length>0&&typeof BG_LAYERS!=='undefined'){
+    BG_LAYERS=[];_activeBgIdx=-1;
+    var _blP2=p.BG_LAYERS.length,_blD2=0;
+    p.BG_LAYERS.forEach(function(_sl,_si){
+      var _nL2={id:_sl.id||Date.now()+_si,name:_sl.name||('Layer '+(_si+1)),imgObj:null,pdfData:null,origW:_sl.origW||0,origH:_sl.origH||0,alpha:_sl.alpha!==undefined?_sl.alpha:1.0,bright:_sl.bright||100,fit:_sl.fit||'fit',rotation:_sl.rotation||0,locked:!!_sl.locked,visible:_sl.visible!==false,x:_sl.x||0,y:_sl.y||0,imgSrc:_sl.imgSrc||null};
+      BG_LAYERS.push(_nL2);
+      if(_sl.pdfData&&window.pdfjsLib){var _u82=_b64toU8(_sl.pdfData);_nL2.pdfData=_u82;pdfjsLib.getDocument(_u82).promise.then(function(pdf){pdf.getPage(1).then(function(page){var vp=page.getViewport({scale:2});var oc=document.createElement('canvas');oc.width=vp.width;oc.height=vp.height;page.render({canvasContext:oc.getContext('2d'),viewport:vp}).promise.then(function(){var img=new Image();img.onload=function(){_nL2.imgObj=img;_nL2.origW=_nL2.origW||img.width;_nL2.origH=_nL2.origH||img.height;_blD2++;if(_blD2===_blP2){_activeBgIdx=p._activeBgIdx!==undefined?Math.min(p._activeBgIdx,BG_LAYERS.length-1):0;if(typeof _syncBgGlobals==='function')_syncBgGlobals();if(typeof _refreshBgLayerUI==='function')_refreshBgLayerUI();if(typeof draw==='function')draw();}};img.src=oc.toDataURL();});});});}
+      else if(_sl.imgSrc){var _im2=new Image();_im2.onload=function(){_nL2.imgObj=_im2;_nL2.origW=_nL2.origW||_im2.width;_nL2.origH=_nL2.origH||_im2.height;_nL2.imgSrc=_sl.imgSrc;_blD2++;if(_blD2===_blP2){_activeBgIdx=p._activeBgIdx!==undefined?Math.min(p._activeBgIdx,BG_LAYERS.length-1):0;if(typeof _syncBgGlobals==='function')_syncBgGlobals();if(typeof _refreshBgLayerUI==='function')_refreshBgLayerUI();if(typeof draw==='function')draw();}};_im2.src=_sl.imgSrc;}
+      else{_blD2++;if(_blD2===_blP2){_activeBgIdx=p._activeBgIdx!==undefined?Math.min(p._activeBgIdx,BG_LAYERS.length-1):0;if(typeof _syncBgGlobals==='function')_syncBgGlobals();if(typeof _refreshBgLayerUI==='function')_refreshBgLayerUI();if(typeof draw==='function')draw();}}
+    });
+  }else if(p.bgPdf&&typeof _restorePdfBg==='function'){_restorePdfBg(_b64toU8(p.bgPdf),p.bgAlpha||1.0,p.bgRotation||0,p.bgFit||'fit',p.bgOrigW||0,p.bgOrigH||0,!!p.bgLocked,p.bgBright||100);}
+  else if(p.bgImg){var _ri=new Image();_ri.onload=function(){bgImgObj=_ri;bgOrigW=p.bgOrigW||_ri.width;bgOrigH=p.bgOrigH||_ri.height;bgAlpha=p.bgAlpha||1.0;bgBright=p.bgBright||100;bgRotation=p.bgRotation||0;bgFit=p.bgFit||'fit';bgLocked=!!p.bgLocked;var _brI2=document.getElementById('imgBr');if(_brI2)_brI2.value=bgBright;var _brV2=document.getElementById('brV');if(_brV2)_brV2.textContent=bgBright+'%';document.getElementById('imgBar').classList.add('vis');if(typeof draw==='function')draw();};_ri.src=p.bgImg;}
 
   // Clear selection
   selEl = selIT = selTx = null;
@@ -11230,7 +12642,9 @@ function editProjectInfo(){ openProjectDialog(); }
 
 function applyProjectToApp(){
   // Apply project settings to the app
-  ppm = PROJECT.scale;
+  // Only set ppm as default if no scale calibration exists (ppm still at initial 50)
+  // Preserve user's calibrated scale from Set Scale tool
+  if(ppm === 50 || !ppm) ppm = PROJECT.scale;
   // Update LEGEND_PROJECT if it exists
   if(typeof LEGEND_PROJECT!=='undefined'){
     LEGEND_PROJECT.client = PROJECT.customer;
@@ -11264,10 +12678,16 @@ function applyPaperSize(){
   canvasW = Math.max(900, Math.min(4200, canvasW));
   canvasH = Math.max(600, Math.min(3000, canvasH));
 
-  var cvEl = document.getElementById('cv');
-  if(cvEl){
-    cvEl.width = canvasW;
-    cvEl.height = canvasH;
+  // Update logical size globals and re-apply DPR scaling
+  if(typeof _cvLogW !== 'undefined'){
+    _cvLogW = canvasW;
+    _cvLogH = canvasH;
+  }
+  if(typeof _applyDPR === 'function'){
+    _applyDPR();
+  } else {
+    var cvEl = document.getElementById('cv');
+    if(cvEl){ cvEl.width = canvasW; cvEl.height = canvasH; }
   }
 }
 
@@ -12661,17 +14081,49 @@ var SCH_CATS={
       var area=0;if(fc.areaRef&&fc.areaRef.pts&&fc.areaRef.pts.length>=3){var pts=fc.areaRef.pts;for(var i=0,j=pts.length-1;i<pts.length;j=i++){area+=pts[j].x*pts[i].y-pts[i].x*pts[j].y;}area=Math.abs(area/2);area=Math.round(px2m(Math.sqrt(area))*px2m(Math.sqrt(area))*10000)/10000;}
       return{tag:fc.tag,type:fc.props?fc.props.type||'Grid':'Grid',height:fc.props?fc.props.fcHeight||ARCH_FLOOR_HT.clearHeight:ARCH_FLOOR_HT.clearHeight,area:area,grid:fc.props?fc.props.gridW||600:600,thickness:fc.props?fc.props.thk||12:12,_raw:fc};});}
   },
-  area_schedule:{name:'Area Schedule',icon:'📐',group:'Architecture',color:'#E65100',
-    fields:['tag','name','area','type','department'],
-    fieldLabels:['Tag','Area Name','Area (m²)','Type','Department'],
-    getData:function(){return AREAS.map(function(a){var area=0;if(a.pts&&a.pts.length>=3){for(var i=0,j=a.pts.length-1;i<a.pts.length;j=i++){area+=a.pts[j].x*a.pts[i].y-a.pts[i].x*a.pts[j].y;}area=Math.abs(area/2);area=Math.round(px2m(Math.sqrt(area))*px2m(Math.sqrt(area))*10000)/10000;}
-      return{tag:a.tag,name:a.name||a.tag,area:area,type:a.type||'',department:a.dept||'',_raw:a};});}
+  area_schedule:{name:'Room Area Schedule',icon:'📐',group:'Architecture',color:'#E65100',
+    fields:['srno','tag','name','area','perimeter','wallArea','glassArea','partitionArea','netWallArea','type'],
+    fieldLabels:['Sr.No','Tag','Room / Area Name','Area (m²)','Perimeter (m)','Wall (m²-w)','Glass (m²-g)','Partition (m²-p)','Net Wall (m²)','Shape'],
+    getData:function(){var _n=0;return AREAS.filter(function(a){return a.type==='rect'||a.type==='poly';}).map(function(a){
+      _n++;var m2=(a.pts&&a.pts.length>=3)?calcPolyArea(a.pts)/(ppm*ppm):0;
+      var perim=(a.pts&&a.pts.length>=2)?px2m(calcPolyPerimeter(a.pts)):0;
+      // Sum wall, glass, partition areas that fall inside or on boundary of this room
+      var wallM2=0,glassM2=0,partM2=0;
+      AREAS.forEach(function(b){
+        if(b.type==='wall'||b.type==='glazing'||b.type==='partition'){
+          if(_surfaceBelongsToRoom(b,a)){
+            var bLen=Math.sqrt((b.pts[1].x-b.pts[0].x)**2+(b.pts[1].y-b.pts[0].y)**2);
+            var bm2=px2m(bLen)*(b.height||3);
+            if(b.type==='wall')wallM2+=bm2;
+            else if(b.type==='glazing')glassM2+=bm2;
+            else if(b.type==='partition')partM2+=bm2;
+          }
+        }
+      });
+      var netWall=Math.max(0,wallM2-glassM2);
+      return{srno:String(_n),tag:a.tag||'',name:a.name||'Unnamed',area:Math.round(m2*100)/100,perimeter:Math.round(perim*100)/100,wallArea:Math.round(wallM2*100)/100,glassArea:Math.round(glassM2*100)/100,partitionArea:Math.round(partM2*100)/100,netWallArea:Math.round(netWall*100)/100,type:a.type==='rect'?'Rectangle':a.pts?a.pts.length+'-sided':'',_raw:a};});}
   },
   room_schedule:{name:'Room/Zone Schedule',icon:'🏠',group:'Architecture',color:'#BF360C',
-    fields:['tag','name','area','type'],
-    fieldLabels:['Tag','Zone Name','Area (m²)','Type'],
-    getData:function(){return ZONES.map(function(z){var area=0;if(z.pts&&z.pts.length>=3){for(var i=0,j=z.pts.length-1;i<z.pts.length;j=i++){area+=z.pts[j].x*z.pts[i].y-z.pts[i].x*z.pts[j].y;}area=Math.abs(area/2);area=Math.round(px2m(Math.sqrt(area))*px2m(Math.sqrt(area))*10000)/10000;}
-      return{tag:z.tag,name:z.name||z.tag,area:area,type:z.type||'',_raw:z};});}
+    fields:['tag','name','area','perimeter','wallArea','glassArea','partitionArea','netWallArea','type'],
+    fieldLabels:['Tag','Zone Name','Area (m²)','Perimeter (m)','Wall (m²-w)','Glass (m²-g)','Partition (m²-p)','Net Wall (m²)','Type'],
+    getData:function(){return ZONES.map(function(z){
+      var area=(z.pts&&z.pts.length>=3)?calcPolyArea(z.pts)/(ppm*ppm):0;
+      var perim=(z.pts&&z.pts.length>=2)?px2m(calcPolyPerimeter(z.pts)):0;
+      // Sum wall, glass, partition areas that belong to this zone
+      var wallM2=0,glassM2=0,partM2=0;
+      AREAS.forEach(function(b){
+        if((b.type==='wall'||b.type==='glazing'||b.type==='partition')&&z.pts&&z.pts.length>=3){
+          if(_surfaceBelongsToRoom(b,z)){
+            var bLen=Math.sqrt((b.pts[1].x-b.pts[0].x)**2+(b.pts[1].y-b.pts[0].y)**2);
+            var bm2=px2m(bLen)*(b.height||3);
+            if(b.type==='wall')wallM2+=bm2;
+            else if(b.type==='glazing')glassM2+=bm2;
+            else if(b.type==='partition')partM2+=bm2;
+          }
+        }
+      });
+      var netWall=Math.max(0,wallM2-glassM2);
+      return{tag:z.tag||z.label||'',name:z.name||z.label||'',area:Math.round(area*100)/100,perimeter:Math.round(perim*100)/100,wallArea:Math.round(wallM2*100)/100,glassArea:Math.round(glassM2*100)/100,partitionArea:Math.round(partM2*100)/100,netWallArea:Math.round(netWall*100)/100,type:z.type||'',_raw:z};});}
   },
   // ─── DETAILED DOOR SCHEDULE ───
   door_schedule_detail:{name:'Door Schedule (Detailed)',icon:'🚪',group:'Architecture',color:'#6D4C41',
@@ -13793,7 +15245,12 @@ function archOpenFinishPanel(wall){
   
   // Current finish preview
   h+='<div id="afpCurPreview"></div>';
-  
+
+  // ─── WALL CATEGORY (HVAC) ───
+  h+='<div class="afp-row" style="margin-bottom:6px;"><span class="afp-lbl">Wall Category (HVAC):</span><select class="afp-sel" id="afpWallCat" onchange="_afpWallCatChange()">';
+  h+='<option value="External">External</option><option value="Internal">Internal</option><option value="Partition">Partition</option></select>';
+  h+='<span id="afpWallCatHint" style="font-size:.42rem;color:#888;margin-left:6px;">Affects cooling load calculation</span></div>';
+
   // ─── SIDE A ───
   h+='<div class="afp-section"><div class="afp-sec-hdr" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'block\':\'none\'">Side A (Left / Interior) <span style="font-size:.7rem">▾</span></div>';
   h+='<div class="afp-sec-body">';
@@ -13889,6 +15346,10 @@ function _afpPopulate(wall){
     document.getElementById('afpDetailB').textContent='';
   }
   
+  // Wall category for HVAC
+  var catEl=document.getElementById('afpWallCat');
+  if(catEl)catEl.value=p.cat||'External';
+
   // Check if both sides same
   var same=(!fA&&!fB)||(fA&&fB&&fA.key===fB.key&&fA.shade===fB.shade);
   document.getElementById('afpSameBoth').checked=same;
@@ -13984,6 +15445,15 @@ function _afpSyncSides(){
   document.getElementById('afpFinishB').value=document.getElementById('afpFinishA').value;
   document.getElementById('afpShadeB').value=document.getElementById('afpShadeA').value;
   _afpFinishChange('B');
+}
+
+// ─── Wall category change (HVAC) ───
+function _afpWallCatChange(){
+  var wall=window._afpWall;if(!wall)return;
+  var catEl=document.getElementById('afpWallCat');if(!catEl)return;
+  if(!wall.props)wall.props={};
+  wall.props.cat=catEl.value;
+  draw();
 }
 
 // ─── Preview cards ───
@@ -14882,5 +16352,839 @@ SCH_CATS.cladding_qty={name:'Cladding Schedule',icon:'🧱',group:'Architecture'
     });
     return rows;}
 };
+
+// ═══════════════════════════════════════════════════════════════════════════
+// HVAC COOLING LOAD — Room Properties Popup, Project Settings, Group Manager
+// ═══════════════════════════════════════════════════════════════════════════
+
+function _hvacDefaultObj(){return{
+  roomType:'',application:'',occupancy:0,
+  floorLoad:'applicable',ceilingLoad:'applicable',roofLoad:'na',
+  freshAirMethod:'ashrae',freshAirCFM:0,greenStd:'none',
+  freshAirSource:'base',exhaustCFM:0,hvacSystem:'vrf',
+  infiltrationACH:0.15,exfiltrationACH:0,
+  roofMaterial:null,floorMaterial:null,ceilingMaterial:null,
+  doorType:null,doorArea:2.1,doorQty:1,
+  lightingMode:'wpm2',lightingWpM2:0,lightingWatts:0,lightingFromFixtures:false,
+  powerMode:'wpm2',powerWpM2:0,powerWatts:0,
+  indoorTempC:null,indoorRH:null,outdoorTempC:null,outdoorRH:null,
+  walls:[],glazing:[],
+  calc:{envelopeW:0,solarW:0,lightingW:0,powerW:0,peopleW_sensible:0,peopleW_latent:0,
+    infiltrationW:0,freshAirW:0,totalSensibleW:0,totalLatentW:0,totalW:0,totalTR:0,totalCFM:0,freshAirCFM:0},
+  iduSelected:null,iduAuto:true,groupId:null,
+  customLoadW:0,templateKey:null,templateType:null,dcBreakdown:null,dcTotalHeatW:0,exhaustACH:0
+};}
+
+function openRoomPropertiesPopup(areaArg){
+  var area=areaArg||selArea;
+  if(!area||(area.type!=='rect'&&area.type!=='poly')){toast('Select a rect/poly area first','warn');return;}
+  var ex=document.getElementById('hvacRoomPopup');if(ex)ex.remove();
+  if(!area.hvac)area.hvac=_hvacDefaultObj();
+  var hv=area.hvac;
+  var areaM2=calcPolyArea(area.pts)/(ppm*ppm);
+  // Room type options
+  var rtOpts='<option value="">— Select —</option>';
+  if(typeof ROOM_TYPE_PRESETS!=='undefined'){Object.keys(ROOM_TYPE_PRESETS).forEach(function(k){
+    var p=ROOM_TYPE_PRESETS[k];rtOpts+='<option value="'+k+'"'+(hv.roomType===k?' selected':'')+'>'+p.name+'</option>';
+  });}
+  // HVAC system options
+  var sysOpts=[['vrf','VRF/VRV'],['ahu','AHU'],['fcu','FCU'],['split','Split AC'],['chilled_beam','Chilled Beam'],['doas','DOAS'],['none','None']];
+  var sysHtml='';sysOpts.forEach(function(s){sysHtml+='<option value="'+s[0]+'"'+(hv.hvacSystem===s[0]?' selected':'')+'>'+s[1]+'</option>';});
+  // Green standard
+  var gsOpts=[['none','None'],['leed','LEED'],['griha','GRIHA']];
+  var gsHtml='';gsOpts.forEach(function(g){gsHtml+='<option value="'+g[0]+'"'+(hv.greenStd===g[0]?' selected':'')+'>'+g[1]+'</option>';});
+  // FA source
+  var fasSrc=[['base','Base Builder'],['tenant','Tenant']];
+  var fasHtml='';fasSrc.forEach(function(f){fasHtml+='<option value="'+f[0]+'"'+(hv.freshAirSource===f[0]?' selected':'')+'>'+f[1]+'</option>';});
+  // Group options
+  var grpHtml='<option value="">— None —</option>';
+  if(typeof HVAC_GROUPS!=='undefined'){HVAC_GROUPS.forEach(function(g){
+    grpHtml+='<option value="'+g.id+'"'+(hv.groupId===g.id?' selected':'')+'>'+g.name+'</option>';
+  });}
+  function ldSel(val){return '<option value="applicable"'+(val==='applicable'?' selected':'')+'>Applicable</option><option value="na"'+(val==='na'?' selected':'')+'>N/A</option>';}
+  // IDU brands
+  var iduBrands={};
+  if(typeof VRF_IDU_DB!=='undefined'){VRF_IDU_DB.forEach(function(idu){iduBrands[idu.brand]=1;});}
+  var brandHtml='<option value="">Auto</option>';Object.keys(iduBrands).forEach(function(b){brandHtml+='<option value="'+b+'">'+b+'</option>';});
+  // Lighting/Power modes
+  var lmWpm2=hv.lightingMode==='wpm2',lmW=hv.lightingMode==='watts',lmFix=hv.lightingMode==='fixtures';
+  var pmWpm2=hv.powerMode==='wpm2',pmW=hv.powerMode==='watts';
+  var hasOvr=hv.indoorTempC!==null||hv.outdoorTempC!==null;
+  var defIn=typeof PROJECT_HVAC_DESIGN!=='undefined'?PROJECT_HVAC_DESIGN:{indoorDB:24,indoorRH:50,outdoorDB:43,outdoorRH:50};
+
+  var ov=document.createElement('div');ov.id='hvacRoomPopup';
+  ov.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.55);z-index:100010;display:flex;align-items:center;justify-content:center;font-family:"Outfit",sans-serif;';
+  var html='<div style="background:#fff;border-radius:10px;width:680px;max-height:90vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,0.3);position:relative;">';
+  // Header
+  html+='<div style="background:linear-gradient(135deg,#00695C,#00838F);color:#fff;padding:14px 20px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;">';
+  html+='<div><div style="font-size:1.1rem;font-weight:700;">HVAC Room Properties</div>';
+  html+='<div style="font-size:.75rem;opacity:.8;">'+(area.name||'Unnamed Area')+' | '+areaM2.toFixed(1)+' m\u00B2</div></div>';
+  html+='<button onclick="document.getElementById(\'hvacRoomPopup\').remove()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">\u2715</button></div>';
+  html+='<div style="padding:16px 20px;">';
+
+  // SEC 0: Template Selector
+  var tmplCabinOpts='<option value="">— None —</option>';
+  if(typeof CABIN_TEMPLATES!=='undefined'){
+    var _tmplCats={};Object.keys(CABIN_TEMPLATES).forEach(function(k){
+      var t=CABIN_TEMPLATES[k];var cat=t.cat||'Meeting';
+      if(!_tmplCats[cat])_tmplCats[cat]=[];
+      _tmplCats[cat].push({key:k,t:t});
+    });
+    Object.keys(_tmplCats).forEach(function(cat){
+      tmplCabinOpts+='<optgroup label="'+cat+'">';
+      _tmplCats[cat].forEach(function(e){
+        tmplCabinOpts+='<option value="'+e.key+'"'+(hv.templateKey===e.key&&hv.templateType==='cabin'?' selected':'')+'>'+e.t.name+' ('+e.t.desc+')</option>';
+      });
+      tmplCabinOpts+='</optgroup>';
+    });
+  }
+  var tmplDcOpts='<option value="">— None —</option>';
+  if(typeof DATACOM_TEMPLATES!=='undefined'){Object.keys(DATACOM_TEMPLATES).forEach(function(k){
+    var t=DATACOM_TEMPLATES[k];
+    var lbl=t.name;if(t.type==='ups'&&t.upsQty>1)lbl+=' ['+t.upsQty+' units]';
+    tmplDcOpts+='<option value="'+k+'"'+(hv.templateKey===k&&hv.templateType==='datacom'?' selected':'')+'>'+lbl+'</option>';
+  });}
+  html+='<div style="margin-bottom:12px;background:#E0F2F1;border-radius:6px;padding:10px 12px;border:1px solid #80CBC4;">';
+  html+='<div style="font-weight:700;font-size:.85rem;color:#00695C;margin-bottom:6px;">Quick Template</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;">';
+  html+='<div><label style="font-size:.68rem;color:#555;">Room Template</label><select id="hrpTmplCabin" style="width:100%;padding:4px 6px;border:1px solid #80CBC4;border-radius:4px;font-size:.72rem;background:#fff;" onchange="if(this.value)document.getElementById(\'hrpTmplDC\').value=\'\'">'+tmplCabinOpts+'</select></div>';
+  html+='<div><label style="font-size:.68rem;color:#555;">Server / UPS / Battery</label><select id="hrpTmplDC" style="width:100%;padding:4px 6px;border:1px solid #80CBC4;border-radius:4px;font-size:.72rem;background:#fff;" onchange="if(this.value)document.getElementById(\'hrpTmplCabin\').value=\'\'">'+tmplDcOpts+'</select></div>';
+  html+='</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;margin-top:6px;align-items:end;">';
+  html+='<div><label style="font-size:.68rem;color:#555;">Custom Load (Watts) — extra heat to add</label><input id="hrpTmplCustomW" type="number" min="0" step="50" value="'+(hv.customLoadW||0)+'" style="width:100%;padding:4px 6px;border:1px solid #80CBC4;border-radius:4px;font-size:.75rem;background:#fff;box-sizing:border-box;" placeholder="0"></div>';
+  html+='<button onclick="_hrpApplyTemplate()" style="padding:5px 14px;background:#00695C;color:#fff;border:none;border-radius:4px;font-size:.72rem;cursor:pointer;font-weight:600;white-space:nowrap;">Apply Template</button>';
+  html+='<span id="hrpTmplStatus" style="font-size:.68rem;color:#00838F;"></span></div></div>';
+
+  // SEC 1: Room Identity
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#00695C;border-bottom:2px solid #00695C;padding-bottom:3px;margin-bottom:8px;">Room Identity</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;">';
+  html+='<div><label style="font-size:.7rem;color:#666;">Room Type</label><select id="hrpRoomType" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;" onchange="_hrpTypeChange()">'+rtOpts+'</select></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Application</label><input id="hrpApp" value="'+(hv.application||'')+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;" placeholder="e.g. Open Plan Office"></div>';
+  html+='</div></div>';
+
+  // SEC 2: Occupancy & Ventilation
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#00695C;border-bottom:2px solid #00695C;padding-bottom:3px;margin-bottom:8px;">Occupancy & Ventilation</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 12px;">';
+  html+='<div><label style="font-size:.7rem;color:#666;">Occupancy (people)</label><input id="hrpOcc" type="number" min="0" value="'+(hv.occupancy||0)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;" onchange="_hrpCalcFA()"></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Fresh Air (CFM)</label><input id="hrpFA" type="number" min="0" value="'+(hv.freshAirCFM||0)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;background:'+(hv.freshAirMethod==='ashrae'?'#e8f5e9':'#fff')+';" '+(hv.freshAirMethod==='ashrae'?'readonly':'')+' title="'+(hv.freshAirMethod==='ashrae'?'Auto from ASHRAE 62.1':'Manual entry')+'"></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Exhaust (CFM)</label><input id="hrpExh" type="number" min="0" value="'+(hv.exhaustCFM||0)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 12px;margin-top:6px;">';
+  html+='<div><label style="font-size:.7rem;color:#666;">FA Method</label><select id="hrpFAMethod" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;" onchange="_hrpFAMethodChange()"><option value="ashrae"'+(hv.freshAirMethod==='ashrae'?' selected':'')+'>ASHRAE 62.1</option><option value="manual"'+(hv.freshAirMethod==='manual'?' selected':'')+'>Manual</option></select></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Green Standard</label><select id="hrpGreen" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;" onchange="_hrpCalcFA()">'+gsHtml+'</select></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">FA Source</label><select id="hrpFASrc" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;">'+fasHtml+'</select></div>';
+  html+='</div></div>';
+
+  // SEC 3: HVAC System
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#00695C;border-bottom:2px solid #00695C;padding-bottom:3px;margin-bottom:8px;">HVAC System</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;">';
+  html+='<div><label style="font-size:.7rem;color:#666;">System Type</label><select id="hrpSys" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;">'+sysHtml+'</select></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Group</label><select id="hrpGroup" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;">'+grpHtml+'</select></div>';
+  html+='</div></div>';
+
+  // SEC 4: Envelope
+  // Helper to build material dropdown from BUILDING_MATERIALS
+  function matSel(catKey,curVal){
+    var opts='<option value="">— Default —</option>';
+    if(typeof BUILDING_MATERIALS!=='undefined'&&BUILDING_MATERIALS[catKey]){
+      var db=BUILDING_MATERIALS[catKey];var cats={};
+      Object.keys(db).forEach(function(k){var m=db[k];if(!cats[m.cat])cats[m.cat]=[];cats[m.cat].push({key:k,m:m});});
+      Object.keys(cats).forEach(function(c){
+        opts+='<optgroup label="'+c+'">';
+        cats[c].forEach(function(e){opts+='<option value="'+e.key+'"'+(curVal===e.key?' selected':'')+'>'+e.m.name+' ('+e.m.u+')'+'</option>';});
+        opts+='</optgroup>';
+      });
+    }return opts;
+  }
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#00695C;border-bottom:2px solid #00695C;padding-bottom:3px;margin-bottom:8px;">Envelope Loads</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:6px 12px;">';
+  html+='<div><label style="font-size:.7rem;color:#666;">Floor Load</label><select id="hrpFloor" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.72rem;">'+ldSel(hv.floorLoad)+'</select></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Ceiling Load</label><select id="hrpCeil" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.72rem;">'+ldSel(hv.ceilingLoad)+'</select></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Roof Load</label><select id="hrpRoof" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.72rem;">'+ldSel(hv.roofLoad)+'</select></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Infiltration ACH</label><input id="hrpInfACH" type="number" step="0.05" min="0" value="'+(hv.infiltrationACH||0)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Exfiltration ACH</label><input id="hrpExfACH" type="number" step="0.05" min="0" value="'+(hv.exfiltrationACH||0)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='</div>';
+  // Material dropdowns
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 12px;margin-top:6px;">';
+  html+='<div><label style="font-size:.68rem;color:#666;">Roof Material</label><select id="hrpRoofMat" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.68rem;">'+matSel('roof',hv.roofMaterial)+'</select></div>';
+  html+='<div><label style="font-size:.68rem;color:#666;">Floor Material</label><select id="hrpFloorMat" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.68rem;">'+matSel('floor',hv.floorMaterial)+'</select></div>';
+  html+='<div><label style="font-size:.68rem;color:#666;">Ceiling Material</label><select id="hrpCeilMat" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.68rem;">'+matSel('ceiling',hv.ceilingMaterial)+'</select></div>';
+  html+='</div>';
+  // Door section
+  html+='<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px 12px;margin-top:6px;">';
+  html+='<div><label style="font-size:.68rem;color:#666;">Door Type</label><select id="hrpDoorType" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.68rem;">'+matSel('door',hv.doorType)+'</select></div>';
+  html+='<div><label style="font-size:.68rem;color:#666;">Door Area m\u00B2</label><input id="hrpDoorArea" type="number" step="0.1" min="0" value="'+(hv.doorArea||2.1)+'" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.68rem;color:#666;">Door Qty</label><input id="hrpDoorQty" type="number" min="0" value="'+(hv.doorQty||1)+'" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='</div></div>';
+
+  // SEC 5: Internal Loads
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#00695C;border-bottom:2px solid #00695C;padding-bottom:3px;margin-bottom:8px;">Internal Loads</div>';
+  // Lighting row
+  html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">';
+  html+='<span style="font-size:.72rem;color:#666;min-width:55px;">Lighting:</span>';
+  html+='<label style="font-size:.7rem;display:flex;align-items:center;gap:3px;"><input type="radio" name="hrpLtMode" value="wpm2"'+(lmWpm2?' checked':'')+' onchange="_hrpLtModeChange()">W/m\u00B2</label>';
+  html+='<input id="hrpLtWpm2" type="number" step="0.5" min="0" value="'+(hv.lightingWpM2||0)+'" style="width:70px;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;'+(lmWpm2?'':'opacity:.4;pointer-events:none;')+'" onchange="_hrpLtValChange(\'wpm2\')">';
+  html+='<label style="font-size:.7rem;display:flex;align-items:center;gap:3px;"><input type="radio" name="hrpLtMode" value="watts"'+(lmW?' checked':'')+' onchange="_hrpLtModeChange()">Watts</label>';
+  html+='<input id="hrpLtWatts" type="number" step="1" min="0" value="'+(hv.lightingWatts||0)+'" style="width:80px;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;'+(lmW?'':'opacity:.4;pointer-events:none;')+'" onchange="_hrpLtValChange(\'watts\')">';
+  html+='<label style="font-size:.7rem;display:flex;align-items:center;gap:3px;"><input type="radio" name="hrpLtMode" value="fixtures"'+(lmFix?' checked':'')+' onchange="_hrpLtModeChange()">From Fixtures</label>';
+  html+='<span id="hrpLtFixVal" style="font-size:.72rem;color:#00838F;font-weight:600;">'+(lmFix?'detecting...':'\u2014')+'</span>';
+  html+='</div>';
+  // Power row
+  html+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">';
+  html+='<span style="font-size:.72rem;color:#666;min-width:55px;">Power:</span>';
+  html+='<label style="font-size:.7rem;display:flex;align-items:center;gap:3px;"><input type="radio" name="hrpPwMode" value="wpm2"'+(pmWpm2?' checked':'')+' onchange="_hrpPwModeChange()">W/m\u00B2</label>';
+  html+='<input id="hrpPwWpm2" type="number" step="0.5" min="0" value="'+(hv.powerWpM2||0)+'" style="width:70px;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;'+(pmWpm2?'':'opacity:.4;pointer-events:none;')+'">';
+  html+='<label style="font-size:.7rem;display:flex;align-items:center;gap:3px;"><input type="radio" name="hrpPwMode" value="watts"'+(pmW?' checked':'')+' onchange="_hrpPwModeChange()">Watts</label>';
+  html+='<input id="hrpPwWatts" type="number" step="1" min="0" value="'+(hv.powerWatts||0)+'" style="width:80px;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;'+(pmW?'':'opacity:.4;pointer-events:none;')+'">';
+  html+='</div></div>';
+
+  // SEC 6: Design Override
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#00695C;border-bottom:2px solid #00695C;padding-bottom:3px;margin-bottom:8px;">Design Conditions Override</div>';
+  html+='<label style="font-size:.72rem;display:flex;align-items:center;gap:4px;margin-bottom:6px;"><input type="checkbox" id="hrpOvrChk"'+(hasOvr?' checked':'')+' onchange="_hrpOvrToggle()"> Override project defaults for this room</label>';
+  html+='<div id="hrpOvrFields" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px 12px;'+(hasOvr?'':'opacity:.4;pointer-events:none;')+'">';
+  html+='<div><label style="font-size:.68rem;color:#666;">Indoor Temp \u00B0C</label><input id="hrpIndoorT" type="number" step="0.5" value="'+(hv.indoorTempC!==null?hv.indoorTempC:defIn.indoorDB)+'" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.68rem;color:#666;">Indoor RH %</label><input id="hrpIndoorRH" type="number" step="1" value="'+(hv.indoorRH!==null?hv.indoorRH:defIn.indoorRH)+'" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.68rem;color:#666;">Outdoor DB \u00B0C</label><input id="hrpOutdoorT" type="number" step="0.5" value="'+(hv.outdoorTempC!==null?hv.outdoorTempC:defIn.outdoorDB)+'" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.68rem;color:#666;">Outdoor RH %</label><input id="hrpOutdoorRH" type="number" step="1" value="'+(hv.outdoorRH!==null?hv.outdoorRH:defIn.outdoorRH)+'" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='</div></div>';
+
+  // SEC 7: Walls
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#00695C;border-bottom:2px solid #00695C;padding-bottom:3px;margin-bottom:8px;">Detected Walls <button onclick="_hrpDetectWalls()" style="float:right;font-size:.65rem;padding:2px 8px;border:1px solid #00838F;background:#E0F7FA;border-radius:3px;cursor:pointer;color:#00695C;">Detect Walls</button></div>';
+  html+='<div id="hrpWallsTable" style="max-height:120px;overflow-y:auto;font-size:.7rem;">';
+  html+='<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#E0F7FA;"><th style="padding:2px 4px;text-align:left;">Tag</th><th>Type</th><th>Cat</th><th>U-Val</th><th>Area m\u00B2</th></tr></thead>';
+  html+='<tbody id="hrpWallsTbody"></tbody></table></div></div>';
+
+  // SEC 8: Results
+  html+='<div style="margin-bottom:12px;background:#F1F8E9;border-radius:6px;padding:10px;">';
+  html+='<div style="font-weight:700;font-size:.85rem;color:#33691E;margin-bottom:8px;">Cooling Load Results</div>';
+  html+='<div id="hrpResults" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:.72rem;">';
+  html+='<div>Envelope (Walls/Roof/Floor): <b id="hrpResEnv">\u2014</b> W</div><div>Solar Gain: <b id="hrpResSol">\u2014</b> W</div>';
+  html+='<div>Doors: <b id="hrpResDoor">\u2014</b> W</div><div>Partitions: <b id="hrpResPart">\u2014</b> W</div>';
+  html+='<div>Lighting: <b id="hrpResLt">\u2014</b> W</div><div>Equipment: <b id="hrpResPw">\u2014</b> W</div>';
+  html+='<div>People (Sensible): <b id="hrpResPpS">\u2014</b> W</div><div>People (Latent): <b id="hrpResPpL">\u2014</b> W</div>';
+  html+='<div>Infiltration + Doors: <b id="hrpResInf">\u2014</b> W</div><div>Fresh Air: <b id="hrpResFA">\u2014</b> W</div>';
+  html+='<div style="color:#E65100;">Custom Load: <b id="hrpResCust">\u2014</b> W</div><div></div>';
+  html+='</div>';
+  html+='<div style="margin-top:8px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;">';
+  html+='<div style="font-size:1rem;font-weight:800;color:#00695C;">Total: <span id="hrpResTot">\u2014</span> W</div>';
+  html+='<div style="font-size:1.1rem;font-weight:800;color:#00838F;">= <span id="hrpResTR">\u2014</span> TR</div>';
+  html+='<div style="font-size:.9rem;font-weight:700;color:#558B2F;"><span id="hrpResCFM">\u2014</span> CFM</div>';
+  html+='<div style="font-size:.75rem;color:#666;">Fresh Air: <span id="hrpResFACFM">\u2014</span> CFM</div>';
+  html+='</div></div>';
+
+  // SEC 9: IDU Sizing
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#00695C;border-bottom:2px solid #00695C;padding-bottom:3px;margin-bottom:8px;">IDU Sizing</div>';
+  html+='<div style="display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px 12px;align-items:center;">';
+  html+='<label style="font-size:.72rem;display:flex;align-items:center;gap:3px;"><input type="checkbox" id="hrpIDUAuto"'+(hv.iduAuto!==false?' checked':'')+' onchange="_hrpIDUAutoToggle()"> Auto-size</label>';
+  html+='<div><label style="font-size:.68rem;color:#666;">Brand</label><select id="hrpIDUBrand" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.72rem;" onchange="_hrpIDUBrandChange()">'+brandHtml+'</select></div>';
+  html+='<div><label style="font-size:.68rem;color:#666;">Type</label><select id="hrpIDUType" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.72rem;" onchange="_hrpIDUTypeChange()"><option value="">\u2014</option></select></div>';
+  html+='<div><label style="font-size:.68rem;color:#666;">Model</label><select id="hrpIDUModel" style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:4px;font-size:.72rem;"><option value="">\u2014</option></select></div>';
+  html+='</div>';
+  html+='<div id="hrpIDUInfo" style="font-size:.7rem;color:#00838F;margin-top:4px;"></div></div>';
+
+  // Actions
+  html+='<div style="display:flex;gap:10px;justify-content:flex-end;padding-top:10px;border-top:1px solid #e0e0e0;">';
+  html+='<button onclick="_hrpCalcLoad()" style="padding:8px 20px;background:#00838F;color:#fff;border:none;border-radius:5px;font-weight:700;cursor:pointer;font-size:.8rem;">Calculate</button>';
+  html+='<button onclick="_hrpSaveClose()" style="padding:8px 20px;background:#00695C;color:#fff;border:none;border-radius:5px;font-weight:700;cursor:pointer;font-size:.8rem;">Save & Close</button>';
+  html+='<button onclick="document.getElementById(\'hvacRoomPopup\').remove()" style="padding:8px 20px;background:#757575;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:.8rem;">Cancel</button>';
+  html+='</div></div></div>';
+
+  ov.innerHTML=html;document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+  window._hrpArea=area;window._hrpM2=areaM2;
+  _hrpDetectWalls();
+  if(hv.lightingMode==='fixtures')_hrpDetectFixtures();
+  if(hv.calc&&hv.calc.totalW>0)_hrpDisplayResults(hv.calc);
+}
+
+// ─── Room type auto-fill ───
+// ─── Apply Template (cabin or datacom) ───
+function _hrpApplyTemplate(){
+  var cabSel=document.getElementById('hrpTmplCabin');
+  var dcSel=document.getElementById('hrpTmplDC');
+  var custWEl=document.getElementById('hrpTmplCustomW');
+  var statusEl=document.getElementById('hrpTmplStatus');
+  var cabKey=cabSel?cabSel.value:'';
+  var dcKey=dcSel?dcSel.value:'';
+  var custW=custWEl?parseFloat(custWEl.value)||0:0;
+  if(!cabKey&&!dcKey){if(statusEl)statusEl.textContent='Select a template first';return;}
+  var area=window._hrpArea;if(!area)return;
+  if(cabKey){
+    if(typeof applyCabinTemplate==='function')applyCabinTemplate(area,cabKey,custW);
+    // Update all popup fields from area.hvac
+    _hrpRefreshFields(area);
+    if(statusEl)statusEl.textContent='Applied: '+CABIN_TEMPLATES[cabKey].name+(custW>0?' + '+custW+'W custom':'');
+    toast('Meeting room template applied: '+CABIN_TEMPLATES[cabKey].name,'ok');
+  } else if(dcKey){
+    if(typeof applyDatacomTemplate==='function')applyDatacomTemplate(area,dcKey,{customLoadW:custW});
+    _hrpRefreshFields(area);
+    if(statusEl)statusEl.textContent='Applied: '+DATACOM_TEMPLATES[dcKey].name+(custW>0?' + '+custW+'W custom':'');
+    toast('Datacom template applied: '+DATACOM_TEMPLATES[dcKey].name,'ok');
+  }
+  // Trigger recalculate display
+  _hrpCalcAndDisplay();
+}
+
+// ─── Refresh popup fields from area.hvac after template apply ───
+function _hrpRefreshFields(area){
+  if(!area||!area.hvac)return;
+  var h=area.hvac;
+  var el=function(id){return document.getElementById(id);};
+  // Room type
+  var rtSel=el('hrpRoomType');
+  if(rtSel){for(var i=0;i<rtSel.options.length;i++){if(rtSel.options[i].value===h.roomType){rtSel.selectedIndex=i;break;}}}
+  if(el('hrpApp'))el('hrpApp').value=h.application||'';
+  if(el('hrpOcc'))el('hrpOcc').value=h.occupancy||0;
+  if(el('hrpFA'))el('hrpFA').value=h.freshAirCFM||0;
+  if(el('hrpExh'))el('hrpExh').value=h.exhaustCFM||0;
+  if(el('hrpInfACH'))el('hrpInfACH').value=h.infiltrationACH||0;
+  // FA method
+  var fmSel=el('hrpFAMethod');
+  if(fmSel){for(var j=0;j<fmSel.options.length;j++){if(fmSel.options[j].value===h.freshAirMethod){fmSel.selectedIndex=j;break;}}}
+  // Lighting
+  var ltRadios=document.getElementsByName('hrpLtMode');
+  ltRadios.forEach(function(r){r.checked=(r.value===h.lightingMode);});
+  if(el('hrpLtWpm2')){el('hrpLtWpm2').value=h.lightingWpM2||0;el('hrpLtWpm2').style.opacity=h.lightingMode==='wpm2'?'1':'.4';el('hrpLtWpm2').style.pointerEvents=h.lightingMode==='wpm2'?'auto':'none';}
+  if(el('hrpLtWatts')){el('hrpLtWatts').value=h.lightingWatts||0;el('hrpLtWatts').style.opacity=h.lightingMode==='watts'?'1':'.4';el('hrpLtWatts').style.pointerEvents=h.lightingMode==='watts'?'auto':'none';}
+  // Power
+  var pwRadios=document.getElementsByName('hrpPwMode');
+  pwRadios.forEach(function(r){r.checked=(r.value===h.powerMode);});
+  if(el('hrpPwWpm2')){el('hrpPwWpm2').value=h.powerWpM2||0;el('hrpPwWpm2').style.opacity=h.powerMode==='wpm2'?'1':'.4';el('hrpPwWpm2').style.pointerEvents=h.powerMode==='wpm2'?'auto':'none';}
+  if(el('hrpPwWatts')){el('hrpPwWatts').value=h.powerWatts||0;el('hrpPwWatts').style.opacity=h.powerMode==='watts'?'1':'.4';el('hrpPwWatts').style.pointerEvents=h.powerMode==='watts'?'auto':'none';}
+  // Exhaust ACH
+  if(el('hrpExfACH'))el('hrpExfACH').value=h.exfiltrationACH||0;
+  // Custom load
+  if(el('hrpTmplCustomW'))el('hrpTmplCustomW').value=h.customLoadW||0;
+}
+
+function _hrpTypeChange(){
+  var sel=document.getElementById('hrpRoomType');if(!sel)return;
+  var k=sel.value;if(!k||typeof ROOM_TYPE_PRESETS==='undefined'||!ROOM_TYPE_PRESETS[k])return;
+  var p=ROOM_TYPE_PRESETS[k];var m2=window._hrpM2||1;
+  document.getElementById('hrpApp').value=p.name;
+  document.getElementById('hrpOcc').value=Math.max(1,Math.round(p.occPer100m2*m2/100));
+  document.getElementById('hrpInfACH').value=p.infiltACH||0.15;
+  var sysEl=document.getElementById('hrpSys');
+  if(sysEl){for(var i=0;i<sysEl.options.length;i++){if(sysEl.options[i].value===p.hvac){sysEl.selectedIndex=i;break;}}}
+  var ltRadios=document.getElementsByName('hrpLtMode');
+  ltRadios.forEach(function(r){if(r.value==='wpm2')r.checked=true;});
+  document.getElementById('hrpLtWpm2').value=p.lightWpM2||0;
+  document.getElementById('hrpLtWpm2').style.cssText+='opacity:1;pointer-events:auto;';
+  document.getElementById('hrpLtWatts').style.cssText+='opacity:.4;pointer-events:none;';
+  var pwRadios=document.getElementsByName('hrpPwMode');
+  pwRadios.forEach(function(r){if(r.value==='wpm2')r.checked=true;});
+  document.getElementById('hrpPwWpm2').value=p.powerWpM2||0;
+  document.getElementById('hrpPwWpm2').style.cssText+='opacity:1;pointer-events:auto;';
+  document.getElementById('hrpPwWatts').style.cssText+='opacity:.4;pointer-events:none;';
+  _hrpCalcFA();
+  toast('Auto-filled from '+p.name,'ok');
+}
+
+// ─── Fresh air calculation ───
+function _hrpCalcFA(){
+  var method=document.getElementById('hrpFAMethod');if(!method||method.value!=='ashrae')return;
+  var roomType=document.getElementById('hrpRoomType').value;
+  var occ=parseInt(document.getElementById('hrpOcc').value)||0;
+  var m2=window._hrpM2||0;
+  var green=document.getElementById('hrpGreen').value;
+  if(typeof calcASHRAE62FreshAir==='function'){
+    document.getElementById('hrpFA').value=Math.round(calcASHRAE62FreshAir(roomType,occ,m2,green));
+  }
+}
+function _hrpFAMethodChange(){
+  var method=document.getElementById('hrpFAMethod').value;
+  var faInput=document.getElementById('hrpFA');
+  if(method==='ashrae'){faInput.readOnly=true;faInput.style.background='#e8f5e9';_hrpCalcFA();}
+  else{faInput.readOnly=false;faInput.style.background='#fff';}
+}
+
+// ─── Lighting/power mode toggles ───
+function _hrpLtModeChange(){
+  var mode=document.querySelector('input[name="hrpLtMode"]:checked').value;
+  var wpm2=document.getElementById('hrpLtWpm2'),w=document.getElementById('hrpLtWatts');
+  wpm2.style.opacity=mode==='wpm2'?'1':'.4';wpm2.style.pointerEvents=mode==='wpm2'?'auto':'none';
+  w.style.opacity=mode==='watts'?'1':'.4';w.style.pointerEvents=mode==='watts'?'auto':'none';
+  if(mode==='fixtures')_hrpDetectFixtures();
+}
+function _hrpLtValChange(which){
+  var m2=window._hrpM2||1;
+  if(which==='wpm2'){document.getElementById('hrpLtWatts').value=Math.round((parseFloat(document.getElementById('hrpLtWpm2').value)||0)*m2);}
+  else{document.getElementById('hrpLtWpm2').value=((parseFloat(document.getElementById('hrpLtWatts').value)||0)/m2).toFixed(1);}
+}
+function _hrpPwModeChange(){
+  var mode=document.querySelector('input[name="hrpPwMode"]:checked').value;
+  var wpm2=document.getElementById('hrpPwWpm2'),w=document.getElementById('hrpPwWatts');
+  wpm2.style.opacity=mode==='wpm2'?'1':'.4';wpm2.style.pointerEvents=mode==='wpm2'?'auto':'none';
+  w.style.opacity=mode==='watts'?'1':'.4';w.style.pointerEvents=mode==='watts'?'auto':'none';
+}
+function _hrpDetectFixtures(){
+  var area=window._hrpArea;if(!area)return;
+  var w=0;if(typeof _sumFixtureLightingInArea==='function')w=_sumFixtureLightingInArea(area);
+  var el=document.getElementById('hrpLtFixVal');
+  if(el)el.textContent=w>0?w.toFixed(0)+' W':'0 W (no fixtures)';
+}
+
+// ─── Design override toggle ───
+function _hrpOvrToggle(){
+  var chk=document.getElementById('hrpOvrChk').checked;
+  var fields=document.getElementById('hrpOvrFields');
+  fields.style.opacity=chk?'1':'.4';fields.style.pointerEvents=chk?'auto':'none';
+}
+
+// ─── Detect walls ───
+function _hrpDetectWalls(){
+  var area=window._hrpArea;if(!area)return;
+  var walls=[];if(typeof detectWallsForArea==='function')walls=detectWallsForArea(area);
+  var tbody=document.getElementById('hrpWallsTbody');if(!tbody)return;
+  if(walls.length===0){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:#999;padding:8px;">No walls detected near this area</td></tr>';return;}
+  var h='';walls.forEach(function(w){
+    var catColor=w.cat==='External'?'#D32F2F':w.cat==='Internal'?'#1565C0':'#757575';
+    h+='<tr style="border-bottom:1px solid #eee;"><td style="padding:2px 4px;">'+w.wallId+'</td>';
+    h+='<td style="padding:2px 4px;">'+(w.mat||'\u2014')+'</td>';
+    h+='<td style="padding:2px 4px;color:'+catColor+';font-weight:600;">'+w.cat+'</td>';
+    h+='<td style="padding:2px 4px;text-align:center;">'+(w.uVal||0).toFixed(2)+'</td>';
+    h+='<td style="padding:2px 4px;text-align:center;">'+(w.area_m2||0).toFixed(1)+'</td></tr>';
+  });
+  tbody.innerHTML=h;area.hvac.walls=walls;
+}
+
+// ─── IDU controls ───
+function _hrpIDUAutoToggle(){
+  var auto=document.getElementById('hrpIDUAuto').checked;
+  ['hrpIDUBrand','hrpIDUType','hrpIDUModel'].forEach(function(id){
+    var el=document.getElementById(id);if(el){el.disabled=auto;el.style.opacity=auto?'.5':'1';}
+  });
+}
+function _hrpIDUBrandChange(){
+  var brand=document.getElementById('hrpIDUBrand').value;
+  var typeEl=document.getElementById('hrpIDUType');if(!typeEl)return;
+  var types={};
+  if(typeof VRF_IDU_DB!=='undefined'){VRF_IDU_DB.forEach(function(idu){
+    if(brand&&idu.brand!==brand)return;types[idu.type]=idu.typeName||idu.type;
+  });}
+  typeEl.innerHTML='<option value="">\u2014 All \u2014</option>';
+  Object.keys(types).forEach(function(t){typeEl.innerHTML+='<option value="'+t+'">'+types[t]+'</option>';});
+}
+function _hrpIDUTypeChange(){
+  var brand=document.getElementById('hrpIDUBrand').value;
+  var type=document.getElementById('hrpIDUType').value;
+  var modelEl=document.getElementById('hrpIDUModel');if(!modelEl)return;
+  modelEl.innerHTML='<option value="">\u2014</option>';
+  if(typeof VRF_IDU_DB!=='undefined'){VRF_IDU_DB.forEach(function(idu){
+    if(brand&&idu.brand!==brand)return;if(type&&idu.type!==type)return;
+    modelEl.innerHTML+='<option value="'+idu.model+'">'+idu.model+' ('+idu.cap+'kW)</option>';
+  });}
+}
+
+// ─── Calc and display (used by template apply) ───
+function _hrpCalcAndDisplay(){
+  var area=window._hrpArea;if(!area)return;
+  if(typeof calcRoomCoolingLoad==='function'){
+    var calc=calcRoomCoolingLoad(area);
+    _hrpDisplayResults(calc);
+  }
+}
+
+// ─── Calculate cooling load ───
+function _hrpCalcLoad(){
+  var area=window._hrpArea;if(!area)return;
+  _hrpSaveToArea(false);
+  if(typeof calcRoomCoolingLoad==='function'){
+    var calc=calcRoomCoolingLoad(area);
+    _hrpDisplayResults(calc);
+    if(document.getElementById('hrpIDUAuto').checked&&typeof autoSelectIDU==='function'){
+      var idu=autoSelectIDU(area);
+      var info=document.getElementById('hrpIDUInfo');
+      if(idu&&info)info.innerHTML='<b>'+idu.brand+' '+idu.model+'</b> \u2014 '+idu.capKW+' kW ('+idu.typeName+')';
+      else if(info)info.innerHTML='<span style="color:#D32F2F;">No suitable IDU found</span>';
+    }
+    draw();toast('Cooling load: '+calc.totalTR.toFixed(2)+' TR | '+Math.round(calc.totalCFM)+' CFM','ok');
+  }
+}
+function _hrpDisplayResults(calc){
+  var ids={hrpResEnv:'envelopeW',hrpResSol:'solarW',hrpResDoor:'doorW',hrpResPart:'partitionW',
+    hrpResLt:'lightingW',hrpResPw:'powerW',hrpResCust:'customLoadW',
+    hrpResPpS:'peopleW_sensible',hrpResPpL:'peopleW_latent',hrpResInf:'infiltrationW',hrpResFA:'freshAirW'};
+  Object.keys(ids).forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=Math.round(calc[ids[id]]||0);});
+  var el;
+  el=document.getElementById('hrpResTot');if(el)el.textContent=Math.round(calc.totalW||0);
+  el=document.getElementById('hrpResTR');if(el)el.textContent=(calc.totalTR||0).toFixed(2);
+  el=document.getElementById('hrpResCFM');if(el)el.textContent=Math.round(calc.totalCFM||0);
+  el=document.getElementById('hrpResFACFM');if(el)el.textContent=Math.round(calc.freshAirCFM||0);
+}
+
+// ─── Save to area.hvac ───
+function _hrpSaveToArea(close){
+  var area=window._hrpArea;if(!area||!area.hvac)return;var hv=area.hvac;
+  hv.roomType=document.getElementById('hrpRoomType').value;
+  hv.application=document.getElementById('hrpApp').value;
+  hv.occupancy=parseInt(document.getElementById('hrpOcc').value)||0;
+  hv.freshAirCFM=parseFloat(document.getElementById('hrpFA').value)||0;
+  hv.exhaustCFM=parseFloat(document.getElementById('hrpExh').value)||0;
+  hv.freshAirMethod=document.getElementById('hrpFAMethod').value;
+  hv.greenStd=document.getElementById('hrpGreen').value;
+  hv.freshAirSource=document.getElementById('hrpFASrc').value;
+  hv.hvacSystem=document.getElementById('hrpSys').value;
+  hv.groupId=document.getElementById('hrpGroup').value||null;
+  hv.floorLoad=document.getElementById('hrpFloor').value;
+  hv.ceilingLoad=document.getElementById('hrpCeil').value;
+  hv.roofLoad=document.getElementById('hrpRoof').value;
+  hv.infiltrationACH=parseFloat(document.getElementById('hrpInfACH').value)||0;
+  hv.exfiltrationACH=parseFloat(document.getElementById('hrpExfACH').value)||0;
+  hv.roofMaterial=document.getElementById('hrpRoofMat').value||null;
+  hv.floorMaterial=document.getElementById('hrpFloorMat').value||null;
+  hv.ceilingMaterial=document.getElementById('hrpCeilMat').value||null;
+  hv.doorType=document.getElementById('hrpDoorType').value||null;
+  hv.doorArea=parseFloat(document.getElementById('hrpDoorArea').value)||2.1;
+  hv.doorQty=parseInt(document.getElementById('hrpDoorQty').value)||0;
+  var custWEl=document.getElementById('hrpTmplCustomW');
+  hv.customLoadW=custWEl?parseFloat(custWEl.value)||0:0;
+  var ltMode=document.querySelector('input[name="hrpLtMode"]:checked');
+  hv.lightingMode=ltMode?ltMode.value:'wpm2';
+  hv.lightingWpM2=parseFloat(document.getElementById('hrpLtWpm2').value)||0;
+  hv.lightingWatts=parseFloat(document.getElementById('hrpLtWatts').value)||0;
+  hv.lightingFromFixtures=hv.lightingMode==='fixtures';
+  var pwMode=document.querySelector('input[name="hrpPwMode"]:checked');
+  hv.powerMode=pwMode?pwMode.value:'wpm2';
+  hv.powerWpM2=parseFloat(document.getElementById('hrpPwWpm2').value)||0;
+  hv.powerWatts=parseFloat(document.getElementById('hrpPwWatts').value)||0;
+  var ovr=document.getElementById('hrpOvrChk').checked;
+  if(ovr){
+    hv.indoorTempC=parseFloat(document.getElementById('hrpIndoorT').value);
+    hv.indoorRH=parseFloat(document.getElementById('hrpIndoorRH').value);
+    hv.outdoorTempC=parseFloat(document.getElementById('hrpOutdoorT').value);
+    hv.outdoorRH=parseFloat(document.getElementById('hrpOutdoorRH').value);
+  }else{hv.indoorTempC=null;hv.indoorRH=null;hv.outdoorTempC=null;hv.outdoorRH=null;}
+  hv.iduAuto=document.getElementById('hrpIDUAuto').checked;
+  var model=document.getElementById('hrpIDUModel').value;
+  if(model&&!hv.iduAuto&&typeof VRF_IDU_DB!=='undefined'){
+    VRF_IDU_DB.forEach(function(idu){if(idu.model===model)hv.iduSelected={brand:idu.brand,type:idu.type,model:idu.model,capKW:idu.cap};});
+  }
+  if(close){var popup=document.getElementById('hvacRoomPopup');if(popup)popup.remove();draw();toast('HVAC room properties saved','ok');}
+}
+function _hrpSaveClose(){_hrpSaveToArea(true);}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PROJECT HVAC SETTINGS POPUP
+// ═══════════════════════════════════════════════════════════════════════════
+function showProjectHVACSettings(){
+  var ex=document.getElementById('hvacProjSettings');if(ex)ex.remove();
+  var p=typeof PROJECT_HVAC_DESIGN!=='undefined'?PROJECT_HVAC_DESIGN:{};
+  var cityHtml='';
+  if(typeof CITY_DESIGN_DB!=='undefined'){Object.keys(CITY_DESIGN_DB).forEach(function(k){
+    var c=CITY_DESIGN_DB[k];cityHtml+='<option value="'+k+'"'+(p.cityPreset===k?' selected':'')+'>'+c.name+'</option>';
+  });}
+  var ov=document.createElement('div');ov.id='hvacProjSettings';
+  ov.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:100020;display:flex;align-items:center;justify-content:center;font-family:"Outfit",sans-serif;';
+  var html='<div style="background:#fff;border-radius:10px;width:580px;max-height:85vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,0.3);">';
+  html+='<div style="background:linear-gradient(135deg,#1565C0,#0D47A1);color:#fff;padding:14px 20px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;">';
+  html+='<div style="font-size:1.1rem;font-weight:700;">Project HVAC Design Conditions</div>';
+  html+='<button onclick="document.getElementById(\'hvacProjSettings\').remove()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">\u2715</button></div>';
+  html+='<div style="padding:16px 20px;">';
+  // City
+  // Calculation method
+  var methodHtml='';
+  if(typeof CALC_METHOD_FACTORS!=='undefined'){Object.keys(CALC_METHOD_FACTORS).forEach(function(k){
+    var mf=CALC_METHOD_FACTORS[k];methodHtml+='<option value="'+k+'"'+(p.calcMethod===k?' selected':'')+'>'+mf.name+'</option>';
+  });}
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#1565C0;border-bottom:2px solid #1565C0;padding-bottom:3px;margin-bottom:8px;">Calculation Method</div>';
+  html+='<select id="hpsCalcMethod" style="width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;font-weight:700;">'+methodHtml+'</select>';
+  html+='<div style="font-size:.65rem;color:#888;margin-top:3px;">RTS = ASHRAE Radiant Time Series | HB = Heat Balance | CLTD = Traditional | TFM = Transfer Function</div></div>';
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#1565C0;border-bottom:2px solid #1565C0;padding-bottom:3px;margin-bottom:8px;">City / Climate</div>';
+  html+='<select id="hpsCityPreset" style="width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;" onchange="_hpsApplyCity()">'+cityHtml+'</select></div>';
+  // Outdoor
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#1565C0;border-bottom:2px solid #1565C0;padding-bottom:3px;margin-bottom:8px;">Outdoor Design</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 12px;">';
+  html+='<div><label style="font-size:.7rem;color:#666;">Dry Bulb \u00B0C</label><input id="hpsOutDB" type="number" step="0.5" value="'+(p.outdoorDB||43)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Wet Bulb \u00B0C</label><input id="hpsOutWB" type="number" step="0.5" value="'+(p.outdoorWB||27)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">RH %</label><input id="hpsOutRH" type="number" step="1" value="'+(p.outdoorRH||50)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;box-sizing:border-box;"></div>';
+  html+='</div></div>';
+  // Indoor
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#1565C0;border-bottom:2px solid #1565C0;padding-bottom:3px;margin-bottom:8px;">Indoor Design</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;">';
+  html+='<div><label style="font-size:.7rem;color:#666;">Dry Bulb \u00B0C</label><input id="hpsInDB" type="number" step="0.5" value="'+(p.indoorDB||24)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">RH %</label><input id="hpsInRH" type="number" step="1" value="'+(p.indoorRH||50)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;box-sizing:border-box;"></div>';
+  html+='</div></div>';
+  // Factors & CLTD
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#1565C0;border-bottom:2px solid #1565C0;padding-bottom:3px;margin-bottom:8px;">Factors & CLTD</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 12px;">';
+  html+='<div><label style="font-size:.7rem;color:#666;">Safety Factor</label><input id="hpsSafety" type="number" step="0.01" value="'+(p.safetyFactor||1.10)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Duct Leakage</label><input id="hpsDuctLeak" type="number" step="0.01" value="'+(p.ductLeakage||1.05)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Supply \u0394T \u00B0C</label><input id="hpsDeltaT" type="number" step="0.5" value="'+(p.supplyDeltaT||11)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;box-sizing:border-box;"></div>';
+  html+='</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:6px 8px;margin-top:6px;">';
+  html+='<div><label style="font-size:.65rem;color:#666;">CLTD Roof</label><input id="hpsCltdRoof" type="number" step="1" value="'+(p.cltdRoof||38)+'" style="width:100%;padding:3px 4px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.65rem;color:#666;">Wall Heavy</label><input id="hpsCltdWH" type="number" step="1" value="'+(p.cltdWallHeavy||12)+'" style="width:100%;padding:3px 4px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.65rem;color:#666;">Wall Light</label><input id="hpsCltdWL" type="number" step="1" value="'+(p.cltdWallLight||18)+'" style="width:100%;padding:3px 4px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.65rem;color:#666;">Glass</label><input id="hpsCltdGlass" type="number" step="1" value="'+(p.cltdGlass||5)+'" style="width:100%;padding:3px 4px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.65rem;color:#666;">Floor</label><input id="hpsCltdFloor" type="number" step="1" value="'+(p.cltdFloor||3)+'" style="width:100%;padding:3px 4px;border:1px solid #ccc;border-radius:4px;font-size:.75rem;box-sizing:border-box;"></div>';
+  html+='</div></div>';
+  // Person heat
+  html+='<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:.85rem;color:#1565C0;border-bottom:2px solid #1565C0;padding-bottom:3px;margin-bottom:8px;">Occupant Heat Gain</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;">';
+  html+='<div><label style="font-size:.7rem;color:#666;">Sensible (W/person)</label><input id="hpsPersSen" type="number" step="5" value="'+(p.personSensible||75)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;box-sizing:border-box;"></div>';
+  html+='<div><label style="font-size:.7rem;color:#666;">Latent (W/person)</label><input id="hpsPersLat" type="number" step="5" value="'+(p.personLatent||55)+'" style="width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;box-sizing:border-box;"></div>';
+  html+='</div></div>';
+  // Actions
+  html+='<div style="display:flex;gap:10px;justify-content:flex-end;padding-top:10px;border-top:1px solid #e0e0e0;">';
+  html+='<button onclick="_hpsSave()" style="padding:8px 20px;background:#1565C0;color:#fff;border:none;border-radius:5px;font-weight:700;cursor:pointer;">Save</button>';
+  html+='<button onclick="_hpsRecalcAll()" style="padding:8px 20px;background:#E65100;color:#fff;border:none;border-radius:5px;font-weight:700;cursor:pointer;">Recalculate All Rooms</button>';
+  html+='<button onclick="document.getElementById(\'hvacProjSettings\').remove()" style="padding:8px 16px;background:#757575;color:#fff;border:none;border-radius:5px;cursor:pointer;">Cancel</button>';
+  html+='</div></div></div>';
+  ov.innerHTML=html;document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+}
+function _hpsApplyCity(){
+  var k=document.getElementById('hpsCityPreset').value;
+  if(!k||typeof CITY_DESIGN_DB==='undefined'||!CITY_DESIGN_DB[k])return;var c=CITY_DESIGN_DB[k];
+  document.getElementById('hpsOutDB').value=c.db;document.getElementById('hpsOutWB').value=c.wb;document.getElementById('hpsOutRH').value=c.rh;
+}
+function _hpsSave(){
+  if(typeof PROJECT_HVAC_DESIGN==='undefined')return;var p=PROJECT_HVAC_DESIGN;
+  p.calcMethod=document.getElementById('hpsCalcMethod').value||'rts';
+  p.cityPreset=document.getElementById('hpsCityPreset').value;
+  p.outdoorDB=parseFloat(document.getElementById('hpsOutDB').value)||43;
+  p.outdoorWB=parseFloat(document.getElementById('hpsOutWB').value)||27;
+  p.outdoorRH=parseFloat(document.getElementById('hpsOutRH').value)||50;
+  p.indoorDB=parseFloat(document.getElementById('hpsInDB').value)||24;
+  p.indoorRH=parseFloat(document.getElementById('hpsInRH').value)||50;
+  p.safetyFactor=parseFloat(document.getElementById('hpsSafety').value)||1.10;
+  p.ductLeakage=parseFloat(document.getElementById('hpsDuctLeak').value)||1.05;
+  p.supplyDeltaT=parseFloat(document.getElementById('hpsDeltaT').value)||11;
+  p.cltdRoof=parseFloat(document.getElementById('hpsCltdRoof').value)||38;
+  p.cltdWallHeavy=parseFloat(document.getElementById('hpsCltdWH').value)||12;
+  p.cltdWallLight=parseFloat(document.getElementById('hpsCltdWL').value)||18;
+  p.cltdGlass=parseFloat(document.getElementById('hpsCltdGlass').value)||5;
+  p.cltdFloor=parseFloat(document.getElementById('hpsCltdFloor').value)||3;
+  p.personSensible=parseFloat(document.getElementById('hpsPersSen').value)||75;
+  p.personLatent=parseFloat(document.getElementById('hpsPersLat').value)||55;
+  document.getElementById('hvacProjSettings').remove();toast('Project HVAC settings saved','ok');
+}
+function _hpsRecalcAll(){
+  _hpsSave();if(typeof AREAS==='undefined')return;var count=0;
+  AREAS.forEach(function(a){if(a.hvac&&a.hvac.roomType&&typeof calcRoomCoolingLoad==='function'){calcRoomCoolingLoad(a);count++;}});
+  draw();toast('Recalculated '+count+' rooms','ok');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// HVAC GROUP MANAGER — AHU / ODU Sizing
+// ═══════════════════════════════════════════════════════════════════════════
+function showHVACGroupManager(){
+  var ex=document.getElementById('hvacGroupMgr');if(ex)ex.remove();
+  var ov=document.createElement('div');ov.id='hvacGroupMgr';
+  ov.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:100015;display:flex;align-items:center;justify-content:center;font-family:"Outfit",sans-serif;';
+  var html='<div style="background:#fff;border-radius:10px;width:720px;max-height:85vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,0.3);">';
+  html+='<div style="background:linear-gradient(135deg,#4A148C,#7B1FA2);color:#fff;padding:14px 20px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;">';
+  html+='<div style="font-size:1.1rem;font-weight:700;">HVAC Group Manager \u2014 AHU / ODU Sizing</div>';
+  html+='<button onclick="document.getElementById(\'hvacGroupMgr\').remove()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">\u2715</button></div>';
+  html+='<div style="padding:16px 20px;">';
+  html+='<div style="margin-bottom:12px;display:flex;gap:8px;align-items:center;">';
+  html+='<input id="hgmNewName" placeholder="Group name (e.g. AHU-1, ODU-A)" style="flex:1;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;">';
+  html+='<select id="hgmNewType" style="padding:6px 8px;border:1px solid #ccc;border-radius:4px;font-size:.8rem;"><option value="vrf">VRF ODU</option><option value="ahu">AHU</option></select>';
+  html+='<button onclick="_hgmAddGroup()" style="padding:6px 16px;background:#7B1FA2;color:#fff;border:none;border-radius:4px;font-weight:700;cursor:pointer;">+ Add Group</button>';
+  html+='</div>';
+  html+='<div id="hgmGroupList"></div>';
+  html+='<div style="margin-top:12px;"><div style="font-weight:700;font-size:.85rem;color:#4A148C;border-bottom:2px solid #7B1FA2;padding-bottom:3px;margin-bottom:8px;">Unassigned Rooms</div>';
+  html+='<div id="hgmUnassigned" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>';
+  html+='<div style="display:flex;gap:10px;justify-content:flex-end;padding-top:12px;border-top:1px solid #e0e0e0;margin-top:12px;">';
+  html+='<button onclick="_hgmSizeAll()" style="padding:8px 20px;background:#E65100;color:#fff;border:none;border-radius:5px;font-weight:700;cursor:pointer;">Size All Equipment</button>';
+  html+='<button onclick="document.getElementById(\'hvacGroupMgr\').remove()" style="padding:8px 16px;background:#757575;color:#fff;border:none;border-radius:5px;cursor:pointer;">Close</button>';
+  html+='</div></div></div>';
+  ov.innerHTML=html;document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+  _hgmRefresh();
+}
+function _hgmRefresh(){
+  if(typeof HVAC_GROUPS==='undefined')return;
+  var gList=document.getElementById('hgmGroupList'),uList=document.getElementById('hgmUnassigned');
+  if(!gList||!uList)return;
+  var gh='';
+  HVAC_GROUPS.forEach(function(g,gi){
+    var rooms=[];if(typeof AREAS!=='undefined'){AREAS.forEach(function(a){if(a.hvac&&a.hvac.groupId===g.id)rooms.push(a);});}
+    var totalTR=0,totalCFM=0;rooms.forEach(function(r){if(r.hvac&&r.hvac.calc){totalTR+=r.hvac.calc.totalTR||0;totalCFM+=r.hvac.calc.totalCFM||0;}});
+    gh+='<div style="background:#F3E5F5;border-radius:6px;padding:10px;margin-bottom:8px;">';
+    gh+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
+    gh+='<div style="font-weight:700;color:#4A148C;">'+g.name+' <span style="font-size:.7rem;background:#7B1FA2;color:#fff;padding:1px 6px;border-radius:3px;">'+g.type.toUpperCase()+'</span></div>';
+    gh+='<div style="font-size:.8rem;font-weight:700;color:#E65100;">'+totalTR.toFixed(2)+' TR | '+Math.round(totalCFM)+' CFM</div>';
+    gh+='<button onclick="_hgmRemoveGroup('+gi+')" style="font-size:.7rem;padding:2px 8px;background:#D32F2F;color:#fff;border:none;border-radius:3px;cursor:pointer;">Remove</button>';
+    gh+='</div><div style="display:flex;flex-wrap:wrap;gap:4px;">';
+    rooms.forEach(function(r){
+      gh+='<span style="font-size:.7rem;background:#fff;border:1px solid #7B1FA2;border-radius:3px;padding:2px 8px;cursor:pointer;" onclick="_hgmUnassign(\''+r.id+'\')">'+(r.name||r.id)+' ('+(r.hvac.calc?r.hvac.calc.totalTR.toFixed(1):'?')+' TR) \u2715</span>';
+    });
+    gh+='</div>';
+    if(g.equipment)gh+='<div style="font-size:.72rem;color:#00695C;margin-top:4px;">Equipment: <b>'+g.equipment+'</b></div>';
+    gh+='</div>';
+  });
+  gList.innerHTML=gh||'<div style="color:#999;font-size:.8rem;text-align:center;padding:12px;">No groups created yet</div>';
+  var uh='';
+  if(typeof AREAS!=='undefined'){AREAS.forEach(function(a){
+    if(!a.hvac||a.hvac.groupId)return;if(a.type!=='rect'&&a.type!=='poly')return;
+    uh+='<span style="font-size:.7rem;background:#E8F5E9;border:1px solid #4CAF50;border-radius:3px;padding:2px 8px;cursor:pointer;" onclick="_hgmShowAssign(\''+a.id+'\')">'+(a.name||a.id)+' ('+(a.hvac.calc?a.hvac.calc.totalTR.toFixed(1):'?')+' TR)</span>';
+  });}
+  uList.innerHTML=uh||'<div style="color:#999;font-size:.8rem;">All rooms assigned or no HVAC data</div>';
+}
+function _hgmAddGroup(){
+  var nameEl=document.getElementById('hgmNewName'),typeEl=document.getElementById('hgmNewType');
+  if(!nameEl||!nameEl.value.trim()){toast('Enter group name','warn');return;}
+  if(typeof HVAC_GROUPS==='undefined')HVAC_GROUPS=[];
+  HVAC_GROUPS.push({id:'hg_'+Date.now(),name:nameEl.value.trim(),type:typeEl.value,equipment:null});
+  nameEl.value='';_hgmRefresh();
+}
+function _hgmRemoveGroup(idx){
+  if(typeof HVAC_GROUPS==='undefined')return;var g=HVAC_GROUPS[idx];if(!g)return;
+  if(typeof AREAS!=='undefined'){AREAS.forEach(function(a){if(a.hvac&&a.hvac.groupId===g.id)a.hvac.groupId=null;});}
+  HVAC_GROUPS.splice(idx,1);_hgmRefresh();
+}
+function _hgmUnassign(areaId){
+  if(typeof AREAS==='undefined')return;
+  AREAS.forEach(function(a){if(a.id===areaId&&a.hvac)a.hvac.groupId=null;});_hgmRefresh();
+}
+function _hgmShowAssign(areaId){
+  if(typeof HVAC_GROUPS==='undefined'||HVAC_GROUPS.length===0){toast('Create a group first','warn');return;}
+  var idx=0;
+  if(HVAC_GROUPS.length>1){
+    var choice=prompt('Assign to group:\n'+HVAC_GROUPS.map(function(g,i){return(i+1)+'. '+g.name;}).join('\n')+'\n\nEnter number:');
+    if(!choice)return;idx=parseInt(choice)-1;if(isNaN(idx)||idx<0||idx>=HVAC_GROUPS.length)return;
+  }
+  if(typeof AREAS!=='undefined'){AREAS.forEach(function(a){if(a.id===areaId&&a.hvac)a.hvac.groupId=HVAC_GROUPS[idx].id;});}
+  _hgmRefresh();
+}
+function _hgmSizeAll(){
+  if(typeof HVAC_GROUPS==='undefined')return;
+  HVAC_GROUPS.forEach(function(g){
+    if(g.type==='vrf'&&typeof autoSelectODU==='function'){
+      var odu=autoSelectODU(g.id);g.equipment=odu?(odu.brand+' '+odu.model+' '+odu.capKW+'kW'):'No match';
+    }else if(g.type==='ahu'&&typeof calcGroupTotal==='function'){
+      var tot=calcGroupTotal(g.id);g.equipment='AHU '+tot.totalTR.toFixed(1)+' TR / '+Math.round(tot.totalCFM)+' CFM';
+    }
+  });
+  _hgmRefresh();toast('Equipment sized for all groups','ok');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BLOCK TEMPLATE LIBRARY — Save/Load reusable element groups
+// ═══════════════════════════════════════════════════════════════
+var BLOCK_TEMPLATES=[];
+function loadBlockTemplates(){try{var s=localStorage.getItem('MEP_BLOCK_TEMPLATES');BLOCK_TEMPLATES=s?JSON.parse(s):[];}catch(e){BLOCK_TEMPLATES=[];}}
+function saveBlockTemplates(){try{localStorage.setItem('MEP_BLOCK_TEMPLATES',JSON.stringify(BLOCK_TEMPLATES));}catch(e){alert('Block save failed — localStorage may be full.');}}
+function _countCBElements(cb){if(!cb)return 0;if(cb.t!=='multi')return 1;var ct=0;['ducts','items','texts','pipes','valves','fixtures','fittings','risers','flowArrows','pipeDrops','grease','lifting','vrfItems','elSockets','lvDevices','raceways','ctrays','trunks','jboxes','archWalls','archDoors','archWindows','archStairs','archFalseceils'].forEach(function(k){ct+=(cb[k]?cb[k].length:0);});return ct;}
+function _escBlk(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function saveSelectionAsBlock(){
+  var hasMulti=false;if(typeof multiSel!=='undefined'){for(var k in multiSel){if(multiSel[k]&&multiSel[k].length){hasMulti=true;break;}}}
+  if(!hasMulti&&!selEl&&!selIT&&!selTx&&!selPP&&!selPV&&!selPX&&!window._selElecSocket&&!window._ctxLVDevice){alert('Select elements first, then save as block.');return;}
+  doCopy();if(!CB){alert('Nothing to save.');return;}
+  var ct=_countCBElements(CB);
+  document.getElementById('blockSaveName').value='';
+  document.getElementById('blockSaveCount').textContent=ct+' items';
+  document.getElementById('blockSaveM').classList.add('act');
+  document.getElementById('blockSaveName').focus();
+}
+function confirmSaveBlock(){
+  var name=document.getElementById('blockSaveName').value.trim();
+  if(!name){alert('Please enter a block name.');return;}
+  if(!CB){alert('No selection to save.');closeBlockSave();return;}
+  var exists=BLOCK_TEMPLATES.find(function(b){return b.name===name;});
+  if(exists){if(!confirm('Block "'+name+'" already exists. Overwrite?'))return;BLOCK_TEMPLATES=BLOCK_TEMPLATES.filter(function(b){return b.name!==name;});}
+  var cat=document.getElementById('blockSaveCat').value;
+  var tmpl={name:name,category:cat,created:new Date().toISOString(),modified:new Date().toISOString(),elementCount:_countCBElements(CB),data:JSON.parse(JSON.stringify(CB))};
+  BLOCK_TEMPLATES.push(tmpl);saveBlockTemplates();closeBlockSave();
+  document.getElementById('cMode').textContent='Block "'+name+'" saved ('+tmpl.elementCount+' items)';
+  showToast('Block "'+name+'" saved','green');
+}
+function closeBlockSave(){document.getElementById('blockSaveM').classList.remove('act');}
+function selBarSaveBlock(){hideSelBar();saveSelectionAsBlock();}
+
+function openBlockLibrary(){loadBlockTemplates();renderBlockList();document.getElementById('blockLibM').classList.add('act');}
+function closeBlockLibrary(){document.getElementById('blockLibM').classList.remove('act');}
+
+function renderBlockList(){
+  var container=document.getElementById('blockList');
+  var search=(document.getElementById('blockSearch').value||'').toLowerCase();
+  var catF=document.getElementById('blockCatFilter').value;
+  var filtered=BLOCK_TEMPLATES.filter(function(b){if(catF&&b.category!==catF)return false;if(search&&b.name.toLowerCase().indexOf(search)===-1)return false;return true;});
+  document.getElementById('blockCount').textContent=BLOCK_TEMPLATES.length+' blocks'+(filtered.length!==BLOCK_TEMPLATES.length?' ('+filtered.length+' shown)':'');
+  if(!filtered.length){container.innerHTML='<div style="padding:20px;text-align:center;color:#999;font-size:0.7rem">'+(BLOCK_TEMPLATES.length?'No blocks match filter':'No saved blocks yet. Select elements and click Save Block.')+'</div>';return;}
+  var catColors={HVAC:'#1565C0',Plumbing:'#2E7D32',Electrical:'#FF6F00',Fire:'#C62828',Architectural:'#6A1B9A',Other:'#455A64'};
+  var html='';
+  filtered.forEach(function(b){
+    var ri=BLOCK_TEMPLATES.indexOf(b);
+    var cc=catColors[b.category]||'#455A64';
+    html+='<div style="display:flex;align-items:center;gap:6px;padding:8px 6px;border-bottom:1px solid #eee;transition:background 0.15s" onmouseover="this.style.background=\'#f5f5f5\'" onmouseout="this.style.background=\'#fff\'">';
+    html+='<div style="flex:1"><div style="font-weight:700;font-size:0.76rem;color:#1a237e">'+_escBlk(b.name)+'</div>';
+    html+='<div style="font-size:0.56rem;color:#666">'+b.elementCount+' elements | <span style="color:'+cc+';font-weight:600">'+b.category+'</span> | '+new Date(b.created).toLocaleDateString()+'</div></div>';
+    html+='<button onclick="insertBlock('+ri+')" style="background:#2E7D32;color:#fff;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;font-size:0.62rem;font-weight:700" title="Insert block onto canvas">Insert</button>';
+    html+='<button onclick="saveOverBlock('+ri+')" style="background:#FF6F00;color:#fff;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;font-size:0.62rem;font-weight:700" title="Overwrite block with current selection">Save</button>';
+    html+='<button onclick="editBlock('+ri+')" style="background:#1565C0;color:#fff;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;font-size:0.62rem;font-weight:700" title="Edit block name and category">Edit</button>';
+    html+='<button onclick="deleteBlock('+ri+')" style="background:#C62828;color:#fff;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;font-size:0.62rem;font-weight:700" title="Delete block permanently">Delete</button>';
+    html+='</div>';
+  });
+  container.innerHTML=html;
+}
+function filterBlockList(){renderBlockList();}
+
+function insertBlock(idx){
+  var block=BLOCK_TEMPLATES[idx];if(!block){alert('Block not found.');return;}
+  CB=JSON.parse(JSON.stringify(block.data));
+  closeBlockLibrary();doPaste();
+  document.getElementById('cMode').textContent='Inserting block "'+block.name+'" ('+block.elementCount+' items) — Click to place, ESC=cancel';
+}
+function deleteBlock(idx){var b=BLOCK_TEMPLATES[idx];if(!b)return;if(!confirm('Delete block "'+b.name+'"?'))return;BLOCK_TEMPLATES.splice(idx,1);saveBlockTemplates();renderBlockList();showToast('Block deleted','red');}
+function saveOverBlock(idx){
+  var b=BLOCK_TEMPLATES[idx];if(!b)return;
+  var has=false;if(typeof multiSel!=='undefined'){for(var k in multiSel){if(Array.isArray(multiSel[k])&&multiSel[k].length){has=true;break;}}}
+  if(!has&&typeof sel!=='undefined'&&sel)has=true;
+  if(!has){alert('Select elements on canvas first, then click Save to overwrite this block.');return;}
+  if(!confirm('Overwrite block "'+b.name+'" with current selection?'))return;
+  closeBlockLibrary();doCopy();
+  if(!CB){alert('Nothing copied.');openBlockLibrary();return;}
+  b.data=JSON.parse(JSON.stringify(CB));b.elementCount=_countCBElements(CB);b.modified=new Date().toISOString();
+  saveBlockTemplates();openBlockLibrary();showToast('Block "'+b.name+'" updated','green');
+}
+function editBlock(idx){
+  var b=BLOCK_TEMPLATES[idx];if(!b)return;
+  var cats=['HVAC','Plumbing','Electrical','Fire','Architectural','Other'];
+  var d=document.createElement('div');d.id='blockEditOverlay';
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100001;display:flex;align-items:center;justify-content:center';
+  var catOpts='';cats.forEach(function(c){catOpts+='<option value="'+c+'"'+(b.category===c?' selected':'')+'>'+c+'</option>';});
+  d.innerHTML='<div style="background:#fff;border-radius:10px;padding:18px 22px;min-width:340px;box-shadow:0 8px 32px rgba(0,0,0,0.3);font-family:Outfit,sans-serif">'
+    +'<h3 style="margin:0 0 12px;font-size:0.85rem;color:#1a237e">Edit Block</h3>'
+    +'<div class="pg"><div class="pl">Block Name</div><input type="text" id="blockEditName" class="pi" value="'+_escBlk(b.name)+'"></div>'
+    +'<div class="pg" style="margin-top:8px"><div class="pl">Category</div><select id="blockEditCat" class="pi" style="padding:6px">'+catOpts+'</select></div>'
+    +'<div style="font-size:0.58rem;color:#888;margin-top:6px">'+b.elementCount+' elements | Created: '+new Date(b.created).toLocaleDateString()+'</div>'
+    +'<div class="ma" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end">'
+    +'<button class="bs" onclick="document.getElementById(\'blockEditOverlay\').remove()">Cancel</button>'
+    +'<button class="bp" onclick="confirmEditBlock('+idx+')">Save Changes</button>'
+    +'</div></div>';
+  document.body.appendChild(d);
+  document.getElementById('blockEditName').focus();
+}
+function confirmEditBlock(idx){
+  var b=BLOCK_TEMPLATES[idx];if(!b)return;
+  var name=document.getElementById('blockEditName').value.trim();
+  if(!name){alert('Please enter a block name.');return;}
+  var cat=document.getElementById('blockEditCat').value;
+  b.name=name;b.category=cat;b.modified=new Date().toISOString();
+  saveBlockTemplates();
+  var ov=document.getElementById('blockEditOverlay');if(ov)ov.remove();
+  renderBlockList();showToast('Block updated','green');
+}
+
+function exportBlocksToFile(){
+  if(!BLOCK_TEMPLATES.length){alert('No blocks to export.');return;}
+  var blob=new Blob([JSON.stringify(BLOCK_TEMPLATES,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MEP_Blocks_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+function importBlocksFromFile(ev){
+  var f=ev.target.files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(e){try{var imp=JSON.parse(e.target.result);if(!Array.isArray(imp)){alert('Invalid block file.');return;}var added=0;imp.forEach(function(b){if(!b.name||!b.data)return;if(BLOCK_TEMPLATES.find(function(x){return x.name===b.name;}))b.name+=' (imported)';BLOCK_TEMPLATES.push(b);added++;});saveBlockTemplates();renderBlockList();showToast('Imported '+added+' blocks','green');}catch(err){alert('Import error: '+err.message);}};
+  reader.readAsText(f);ev.target.value='';
+}
+
+loadBlockTemplates();
+
 console.log('✅ Project Manager + Multi-Canvas System loaded');
 console.log('📋 Features: Project Setup, Multi-Canvas Tabs, Shared Background, Auto-save');
+console.log('❄ HVAC Cooling Load System: Room Properties, ASHRAE 62.1, CLTD Engine, IDU/ODU Sizing');
+console.log('🧱 Block Template Library loaded — '+BLOCK_TEMPLATES.length+' blocks');

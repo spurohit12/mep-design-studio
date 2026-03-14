@@ -431,7 +431,7 @@ function autoLoopLVDevices(cat) {
   var loopColors = { FAS: '#D50000', PA: '#283593', CCTV: '#37474F', SCS: '#0D47A1', ACS: '#6A1B9A', BMS: '#00695C', WIFI: '#0D47A1' };
   var cblDef = LV_CABLE_DEFAULTS[cat] || { wiringClass: 'B', cableSpec: 'FAS_DET_FLEX' };
   var loop = {
-    id: Date.now(), cat: cat, tag: cat + '-L' + (_lvLoopCounter++),
+    id: _uid(), cat: cat, tag: cat + '-L' + (_lvLoopCounter++),
     devices: sorted.map(function(d) { return d.id; }),
     panelId: panel ? panel.id : null,
     color: loopColors[cat] || '#455A64',
@@ -972,7 +972,7 @@ function _fasCompAutoAdd(devType, count) {
     if (targets.length > i) { px = targets[i].x; py = targets[i].y; }
     else { px = refX + (1 + i) * 1.2; py = refY + 0.8; }
     var newD = {
-      id: Date.now() + i * 10, devType: devType, cat: info.cat || 'FAS',
+      id: _uid(), devType: devType, cat: info.cat || 'FAS',
       x: px, y: py,
       tag: (devType === 'FAS_CTRL_MOD' ? 'CM' : devType === 'FAS_MON_MOD' ? 'MM' : 'FAS') + '-' + String(lvIdCounter++).padStart(3, '0'),
       watts: info.watts || 0, _angle: 0
@@ -1218,7 +1218,7 @@ for(var i=0;i<positions.length;i++){
     var cgs=ceilGridSnap(px,py);px=cgs.x;py=cgs.y;
   }
   var dev={
-    id:Date.now()+i*10+(Math.random()*1000|0),
+    id:_uid(),
     devType:type,cat:'FAS',subcat:type,
     tag:abbr+'-'+String((typeof lvIdCounter!=='undefined'?lvIdCounter++:i+1)).padStart(3,'0'),
     x:px,y:py,
@@ -1257,5 +1257,24 @@ function getLVLoopsForSave() { return LV_LOOPS || []; }
 function restoreLVLoops(data) { if (data && Array.isArray(data)) LV_LOOPS = data; }
 function getLVCounterForSave() { return _lvLoopCounter; }
 function restoreLVCounter(val) { if (val) _lvLoopCounter = val; }
+
+// ═══ FAS HAZARD POPUP UPDATE ═══
+function _updateFASPopupHazard(hazKey,devType){
+window._fasHazardClass=hazKey;
+var hc=FAS_HAZARD_CLASSES[hazKey];if(!hc)return;
+var rule=FAS_COVERAGE_RULES[devType];if(!rule)return;
+var adjArea=(rule.maxArea*hc.spacingMult).toFixed(1);
+var adjSp=(rule.maxSpacing*hc.spacingMult).toFixed(2);
+var adjR=Math.sqrt(parseFloat(adjArea)/Math.PI).toFixed(2);
+var banner=document.getElementById('fasHazardBanner');
+if(banner){
+  var title=banner.querySelector('span');if(title){title.textContent='\uD83D\uDD14 '+hc.name;title.style.color='#E65100';}
+  var e1=document.getElementById('fasAdjArea');if(e1)e1.textContent=adjArea;
+  var e2=document.getElementById('fasAdjSp');if(e2)e2.textContent=adjSp;
+  var e3=document.getElementById('fasAdjR');if(e3)e3.textContent=adjR;
+  var e4=document.getElementById('fasMult');if(e4)e4.textContent=hc.spacingMult;
+}
+draw();
+}
 
 console.log('\u2705 lv-fas.js loaded — FAS Coverage (NBC 2016/NFPA 72/IS 2189) + LV Auto-Loop + Smoke Overlay');

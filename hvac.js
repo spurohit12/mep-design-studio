@@ -31,10 +31,10 @@ FLEX:{name:'Flexible Drop/Sprinkler',sys:['FSD'],sizes:[15,20,25]}};
 const PIPE_FIT={
 elbow90:{name:'90° Elbow',symbol:'L',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FHM','FHB']},
 elbow45:{name:'45° Elbow',symbol:'∠',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FHM','FHB']},
-tee:{name:'Tee',symbol:'T',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FHM','FHB']},
+tee:{name:'Tee',symbol:'T',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FHM','FHB','REF_L','REF_S','REF_D']},
 cross:{name:'Cross / 4-Way',symbol:'+',types:['CWS','HWS','DOM','CHWS','CHWR']},
-yJoint:{name:'Y-Joint',symbol:'Y',types:['WST','SOL','RWP','DRN']},
-doubleY:{name:'Double Y-Joint',symbol:'YY',types:['WST','SOL','DRN']},
+yJoint:{name:'Y-Joint',symbol:'Y',types:['WST','SOL','RWP','DRN','REF_L','REF_S','REF_D']},
+doubleY:{name:'Double Y-Joint',symbol:'YY',types:['WST','SOL','DRN','REF_L','REF_S','REF_D']},
 reducer:{name:'Reducer',symbol:'><',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FHM','FHB']},
 coupling:{name:'Coupling',symbol:'||',types:['CWS','HWS','HWR','DOM','FLS','WST','SOL','VNT','RWP','CHWS','CHWR','DRN','FSM','FSB','FSD','FHM','FHB']},
 union:{name:'Union',symbol:'U',types:['CWS','HWS','HWR','DOM','FLS','CHWS','CHWR','FSM','FSB','FHM','FHB']},
@@ -525,6 +525,979 @@ vrf_odu_xl:{name:'ODU Module (50+HP)',cat:'ODU',icon:'▣',
 }
 };
 
+// ═══════════════════════════════════════════════════════════════════════
+// ═══ HVAC COOLING LOAD CALCULATION SYSTEM ═══
+// ═══════════════════════════════════════════════════════════════════════
+
+// ─── PROJECT HVAC DESIGN CONDITIONS ───
+if(typeof PROJECT_HVAC_DESIGN==='undefined') var PROJECT_HVAC_DESIGN={
+outdoorDB:43,outdoorWB:27,outdoorRH:50,
+indoorDB:24,indoorRH:50,
+safetyFactor:1.10,ductLeakage:1.05,
+cltdRoof:38,cltdWallHeavy:12,cltdWallLight:18,cltdGlass:5,cltdFloor:3,cltdFloorUnCond:8,
+shgfNorth:80,shgfSouth:200,shgfEast:250,shgfWest:250,shgfDefault:200,
+supplyDeltaT:11,
+personSensible:75,personLatent:55,
+cityPreset:'mumbai',
+calcMethod:'rts',
+wallMaterial:'aac_150p',glassMaterial:'dgu_lowe',roofMaterial:'rcc_xps50',
+floorMaterial:'adiabatic',ceilingMaterial:'adiabatic',partitionMaterial:'adiabatic',
+doorType:'wood_50',doorArea:2.1,doorQty:1
+};
+if(typeof HVAC_GROUPS==='undefined') var HVAC_GROUPS=[];
+
+// ─── CITY DESIGN CONDITIONS DATABASE (Summer Peak) ───
+var CITY_DESIGN_DB={
+mumbai:{name:'Mumbai',db:38,wb:27,rh:70,zone:'Warm & Humid'},
+delhi:{name:'New Delhi',db:43,wb:25,rh:30,zone:'Composite'},
+chennai:{name:'Chennai',db:40,wb:28,rh:65,zone:'Warm & Humid'},
+bangalore:{name:'Bengaluru',db:36,wb:21,rh:45,zone:'Temperate'},
+kolkata:{name:'Kolkata',db:40,wb:28,rh:75,zone:'Warm & Humid'},
+hyderabad:{name:'Hyderabad',db:42,wb:24,rh:35,zone:'Composite'},
+pune:{name:'Pune',db:40,wb:24,rh:40,zone:'Composite'},
+ahmedabad:{name:'Ahmedabad',db:44,wb:25,rh:25,zone:'Hot & Dry'},
+jaipur:{name:'Jaipur',db:44,wb:24,rh:20,zone:'Hot & Dry'},
+lucknow:{name:'Lucknow',db:43,wb:26,rh:35,zone:'Composite'},
+nagpur:{name:'Nagpur',db:45,wb:25,rh:25,zone:'Hot & Dry'},
+chandigarh:{name:'Chandigarh',db:42,wb:24,rh:30,zone:'Composite'},
+goa:{name:'Goa',db:35,wb:27,rh:75,zone:'Warm & Humid'},
+kochi:{name:'Kochi',db:35,wb:28,rh:80,zone:'Warm & Humid'},
+dubai:{name:'Dubai',db:46,wb:29,rh:50,zone:'Hot & Humid'},
+riyadh:{name:'Riyadh',db:48,wb:22,rh:10,zone:'Hot & Dry'},
+singapore:{name:'Singapore',db:34,wb:27,rh:80,zone:'Tropical'},
+london:{name:'London',db:30,wb:20,rh:55,zone:'Temperate'},
+custom:{name:'Custom',db:43,wb:27,rh:50,zone:'Custom'}
+};
+
+// ─── ROOM TYPE PRESETS (suggested values) ───
+var ROOM_TYPE_PRESETS={
+office_open:{name:'Office - Open Plan',lightWpM2:12,powerWpM2:15,occPer100m2:5,infiltACH:0.15,hvac:'vrf',indoorT:24},
+office_private:{name:'Office - Private',lightWpM2:12,powerWpM2:15,occPer100m2:5,infiltACH:0.15,hvac:'vrf',indoorT:24},
+office_reception:{name:'Reception / Front Office',lightWpM2:15,powerWpM2:5,occPer100m2:30,infiltACH:0.25,hvac:'vrf',indoorT:24},
+conference_sm:{name:'Conference Room (Small)',lightWpM2:12,powerWpM2:10,occPer100m2:50,infiltACH:0.10,hvac:'vrf',indoorT:23},
+conference_lg:{name:'Conference Room (Large)',lightWpM2:15,powerWpM2:10,occPer100m2:50,infiltACH:0.10,hvac:'ahu',indoorT:23},
+lobby:{name:'Lobby / Waiting Area',lightWpM2:10,powerWpM2:3,occPer100m2:10,infiltACH:0.30,hvac:'ahu',indoorT:24},
+corridor:{name:'Corridor / Passage',lightWpM2:5,powerWpM2:0,occPer100m2:0,infiltACH:0.05,hvac:'ahu',indoorT:25},
+storage:{name:'Storage / Utility Room',lightWpM2:5,powerWpM2:2,occPer100m2:0,infiltACH:0.10,hvac:'split',indoorT:27},
+retail:{name:'Retail Sales Area',lightWpM2:20,powerWpM2:5,occPer100m2:15,infiltACH:0.20,hvac:'ahu',indoorT:24},
+restaurant:{name:'Restaurant / Dining',lightWpM2:15,powerWpM2:10,occPer100m2:70,infiltACH:0.15,hvac:'ahu',indoorT:24},
+kitchen_comm:{name:'Commercial Kitchen',lightWpM2:20,powerWpM2:50,occPer100m2:20,infiltACH:0.30,hvac:'ahu',indoorT:26},
+classroom:{name:'Classroom / Training',lightWpM2:12,powerWpM2:10,occPer100m2:35,infiltACH:0.15,hvac:'ahu',indoorT:24},
+lecture:{name:'Lecture Hall / Auditorium',lightWpM2:15,powerWpM2:5,occPer100m2:65,infiltACH:0.10,hvac:'ahu',indoorT:23},
+gym:{name:'Gym / Exercise Room',lightWpM2:12,powerWpM2:8,occPer100m2:40,infiltACH:0.20,hvac:'ahu',indoorT:22},
+hotel_room:{name:'Hotel Guest Room',lightWpM2:8,powerWpM2:10,occPer100m2:10,infiltACH:0.15,hvac:'fcu',indoorT:24},
+hotel_lobby:{name:'Hotel Lobby',lightWpM2:15,powerWpM2:5,occPer100m2:10,infiltACH:0.25,hvac:'ahu',indoorT:24},
+hospital_patient:{name:'Hospital Patient Room',lightWpM2:10,powerWpM2:8,occPer100m2:10,infiltACH:0.10,hvac:'ahu',indoorT:24},
+hospital_or:{name:'Operating Room',lightWpM2:30,powerWpM2:50,occPer100m2:20,infiltACH:0.05,hvac:'ahu',indoorT:21},
+lab:{name:'Laboratory',lightWpM2:20,powerWpM2:30,occPer100m2:25,infiltACH:0.10,hvac:'ahu',indoorT:22},
+server_room:{name:'Server / Data Room',lightWpM2:8,powerWpM2:500,occPer100m2:2,infiltACH:0.05,hvac:'split',indoorT:22},
+toilet:{name:'Toilet / Washroom',lightWpM2:8,powerWpM2:2,occPer100m2:0,infiltACH:0.10,hvac:'none',indoorT:25},
+parking:{name:'Parking Garage',lightWpM2:3,powerWpM2:0,occPer100m2:0,infiltACH:0.50,hvac:'none',indoorT:30},
+data_center:{name:'Data Center',lightWpM2:5,powerWpM2:1000,occPer100m2:2,infiltACH:0.05,hvac:'ahu',indoorT:22},
+bank:{name:'Bank / Financial Office',lightWpM2:12,powerWpM2:15,occPer100m2:15,infiltACH:0.15,hvac:'vrf',indoorT:24},
+museum:{name:'Museum / Gallery',lightWpM2:15,powerWpM2:3,occPer100m2:40,infiltACH:0.10,hvac:'ahu',indoorT:22},
+library:{name:'Library / Reading Room',lightWpM2:12,powerWpM2:5,occPer100m2:20,infiltACH:0.10,hvac:'ahu',indoorT:24},
+cafeteria:{name:'Cafeteria / Pantry',lightWpM2:12,powerWpM2:20,occPer100m2:50,infiltACH:0.20,hvac:'ahu',indoorT:24},
+// Hospital subtypes
+hospital_single:{name:'Hospital - Single Patient',lightWpM2:10,powerWpM2:8,occPer100m2:5,infiltACH:0.10,hvac:'ahu',indoorT:24},
+hospital_double:{name:'Hospital - Double Patient',lightWpM2:10,powerWpM2:10,occPer100m2:8,infiltACH:0.10,hvac:'ahu',indoorT:24},
+hospital_icu:{name:'Hospital - ICU',lightWpM2:15,powerWpM2:30,occPer100m2:10,infiltACH:0.05,hvac:'ahu',indoorT:22},
+// Hotel subtypes
+hotel_single:{name:'Hotel Room - Single',lightWpM2:8,powerWpM2:8,occPer100m2:5,infiltACH:0.15,hvac:'fcu',indoorT:24},
+hotel_double:{name:'Hotel Room - Double',lightWpM2:8,powerWpM2:10,occPer100m2:8,infiltACH:0.15,hvac:'fcu',indoorT:24},
+hotel_suite:{name:'Hotel Suite',lightWpM2:10,powerWpM2:12,occPer100m2:5,infiltACH:0.15,hvac:'fcu',indoorT:24},
+// Education subtypes
+classroom_sm:{name:'Classroom (Small)',lightWpM2:12,powerWpM2:10,occPer100m2:35,infiltACH:0.15,hvac:'ahu',indoorT:24},
+classroom_lg:{name:'Classroom (Large)',lightWpM2:12,powerWpM2:10,occPer100m2:40,infiltACH:0.15,hvac:'ahu',indoorT:24},
+// Retail subtypes
+retail_sm:{name:'Retail - Small Shop',lightWpM2:18,powerWpM2:5,occPer100m2:15,infiltACH:0.25,hvac:'split',indoorT:24},
+retail_lg:{name:'Retail - Department Store',lightWpM2:20,powerWpM2:5,occPer100m2:15,infiltACH:0.20,hvac:'ahu',indoorT:24},
+// Restaurant subtypes
+restaurant_fine:{name:'Fine Dining Restaurant',lightWpM2:15,powerWpM2:12,occPer100m2:70,infiltACH:0.15,hvac:'ahu',indoorT:23},
+restaurant_fast:{name:'Fast Food / QSR',lightWpM2:18,powerWpM2:15,occPer100m2:100,infiltACH:0.25,hvac:'ahu',indoorT:24},
+dining_hall:{name:'Dining Hall / Banquet',lightWpM2:15,powerWpM2:10,occPer100m2:70,infiltACH:0.20,hvac:'ahu',indoorT:24},
+// Recreation
+game_room:{name:'Game Room / Arcade',lightWpM2:15,powerWpM2:20,occPer100m2:30,infiltACH:0.20,hvac:'ahu',indoorT:24},
+gymnasium:{name:'Gymnasium / Sports Hall',lightWpM2:12,powerWpM2:5,occPer100m2:30,infiltACH:0.25,hvac:'ahu',indoorT:22},
+spa_wellness:{name:'Spa / Wellness Center',lightWpM2:10,powerWpM2:8,occPer100m2:15,infiltACH:0.20,hvac:'ahu',indoorT:24}
+};
+
+// ─── ASHRAE 62.1-2022 Table 6.2.2.1 — Minimum Ventilation Rates ───
+// Rp = L/s per person, Ra = L/s per m², Dp = default occupants per 100m²
+var ASHRAE_62_1={
+office_open:{Rp:2.5,Ra:0.3,Dp:5,name:'Office - Open Plan'},
+office_private:{Rp:2.5,Ra:0.3,Dp:5,name:'Office - Private'},
+office_reception:{Rp:2.5,Ra:0.3,Dp:30,name:'Reception Area'},
+conference_sm:{Rp:2.5,Ra:0.3,Dp:50,name:'Conference Room'},
+conference_lg:{Rp:2.5,Ra:0.3,Dp:50,name:'Conference Room'},
+lobby:{Rp:2.5,Ra:0.3,Dp:10,name:'Lobby / Waiting'},
+corridor:{Rp:0,Ra:0.3,Dp:0,name:'Corridor'},
+storage:{Rp:0,Ra:0.6,Dp:0,name:'Storage'},
+retail:{Rp:3.8,Ra:0.6,Dp:15,name:'Retail Sales'},
+restaurant:{Rp:3.8,Ra:0.9,Dp:70,name:'Restaurant Dining'},
+kitchen_comm:{Rp:3.8,Ra:0.9,Dp:20,name:'Commercial Kitchen'},
+classroom:{Rp:5.0,Ra:0.6,Dp:35,name:'Classroom'},
+lecture:{Rp:3.8,Ra:0.3,Dp:65,name:'Lecture Hall'},
+gym:{Rp:10,Ra:0.6,Dp:40,name:'Gym / Exercise'},
+hotel_room:{Rp:2.5,Ra:0.3,Dp:10,name:'Hotel Guest Room'},
+hotel_lobby:{Rp:3.8,Ra:0.3,Dp:10,name:'Hotel Lobby'},
+hospital_patient:{Rp:2.5,Ra:0.3,Dp:10,name:'Hospital Patient'},
+hospital_or:{Rp:7.5,Ra:0.3,Dp:20,name:'Operating Room'},
+lab:{Rp:5.0,Ra:0.9,Dp:25,name:'Laboratory'},
+server_room:{Rp:0,Ra:0,Dp:0,name:'Server Room'},
+toilet:{Rp:0,Ra:0,Dp:0,name:'Toilet',exhaustPerM2:15},
+parking:{Rp:0,Ra:3.8,Dp:0,name:'Parking'},
+data_center:{Rp:0,Ra:0,Dp:2,name:'Data Center'},
+bank:{Rp:2.5,Ra:0.3,Dp:15,name:'Bank'},
+museum:{Rp:3.8,Ra:0.6,Dp:40,name:'Museum'},
+library:{Rp:2.5,Ra:0.3,Dp:20,name:'Library'},
+cafeteria:{Rp:3.8,Ra:0.9,Dp:50,name:'Cafeteria'},
+hospital_single:{Rp:2.5,Ra:0.3,Dp:5,name:'Hospital Single Room'},
+hospital_double:{Rp:2.5,Ra:0.3,Dp:8,name:'Hospital Double Room'},
+hospital_icu:{Rp:2.5,Ra:0.3,Dp:10,name:'ICU'},
+hotel_single:{Rp:2.5,Ra:0.3,Dp:5,name:'Hotel Single'},
+hotel_double:{Rp:2.5,Ra:0.3,Dp:8,name:'Hotel Double'},
+hotel_suite:{Rp:2.5,Ra:0.3,Dp:5,name:'Hotel Suite'},
+classroom_sm:{Rp:5.0,Ra:0.6,Dp:35,name:'Small Classroom'},
+classroom_lg:{Rp:5.0,Ra:0.6,Dp:40,name:'Large Classroom'},
+retail_sm:{Rp:3.8,Ra:0.6,Dp:15,name:'Small Retail'},
+retail_lg:{Rp:3.8,Ra:0.6,Dp:15,name:'Department Store'},
+restaurant_fine:{Rp:3.8,Ra:0.9,Dp:70,name:'Fine Dining'},
+restaurant_fast:{Rp:3.8,Ra:0.9,Dp:100,name:'Fast Food'},
+dining_hall:{Rp:3.8,Ra:0.9,Dp:70,name:'Dining Hall'},
+game_room:{Rp:3.8,Ra:0.6,Dp:30,name:'Game Room'},
+gymnasium:{Rp:10,Ra:0.6,Dp:30,name:'Gymnasium'},
+spa_wellness:{Rp:3.8,Ra:0.6,Dp:15,name:'Spa'}
+};
+
+// ═══ BUILDING MATERIALS DATABASE — U-Values (W/m²K) & SHGC ═══
+// Sourced from HVAC Advance Cooling Load / ECBC / ASHRAE Fundamentals
+var BUILDING_MATERIALS={
+wall:{
+  // AAC / Ciporex Block
+  'aac_75':{name:'AAC Block 75mm',u:0.72,thk:75,cat:'AAC Block'},
+  'aac_100':{name:'AAC Block 100mm',u:0.58,thk:100,cat:'AAC Block'},
+  'aac_125':{name:'AAC Block 125mm',u:0.48,thk:125,cat:'AAC Block'},
+  'aac_150':{name:'AAC Block 150mm',u:0.44,thk:150,cat:'AAC Block'},
+  'aac_200':{name:'AAC Block 200mm',u:0.36,thk:200,cat:'AAC Block'},
+  'aac_250':{name:'AAC Block 250mm',u:0.29,thk:250,cat:'AAC Block'},
+  'aac_300':{name:'AAC Block 300mm',u:0.24,thk:300,cat:'AAC Block'},
+  // AAC + Plaster
+  'aac_100p':{name:'AAC 100mm + Plaster',u:0.65,thk:124,cat:'AAC + Plaster'},
+  'aac_150p':{name:'AAC 150mm + Plaster',u:0.52,thk:174,cat:'AAC + Plaster'},
+  'aac_200p':{name:'AAC 200mm + Plaster',u:0.42,thk:224,cat:'AAC + Plaster'},
+  'aac_250p':{name:'AAC 250mm + Plaster',u:0.34,thk:274,cat:'AAC + Plaster'},
+  // AAC + Insulation
+  'aac_150_xps25':{name:'AAC 150mm + 25mm XPS',u:0.32,thk:175,cat:'AAC + Insulation'},
+  'aac_150_xps50':{name:'AAC 150mm + 50mm XPS',u:0.26,thk:200,cat:'AAC + Insulation'},
+  'aac_200_xps25':{name:'AAC 200mm + 25mm XPS',u:0.28,thk:225,cat:'AAC + Insulation'},
+  'aac_200_xps50':{name:'AAC 200mm + 50mm XPS',u:0.22,thk:250,cat:'AAC + Insulation'},
+  'aac_250_xps50':{name:'AAC 250mm + 50mm XPS (ECBC Super)',u:0.20,thk:300,cat:'AAC + Insulation'},
+  // Brick
+  'brick_115':{name:'Brick 115mm',u:2.26,thk:115,cat:'Brick'},
+  'brick_230':{name:'Brick 230mm',u:1.78,thk:230,cat:'Brick'},
+  'brick_345':{name:'Brick 345mm',u:1.10,thk:345,cat:'Brick'},
+  'brick_230p':{name:'Brick 230mm + Plaster',u:1.45,thk:254,cat:'Brick'},
+  // Fly Ash Brick
+  'fab_200':{name:'Fly Ash Brick 200mm',u:1.95,thk:200,cat:'Fly Ash Brick'},
+  'fab_230':{name:'Fly Ash Brick 230mm',u:1.65,thk:230,cat:'Fly Ash Brick'},
+  'fab_230p':{name:'Fly Ash Brick 230mm + Plaster',u:1.35,thk:254,cat:'Fly Ash Brick'},
+  // Concrete
+  'rcc_150':{name:'RCC 150mm',u:3.48,thk:150,cat:'Concrete'},
+  'rcc_200':{name:'RCC 200mm',u:2.56,thk:200,cat:'Concrete'},
+  'rcc_250':{name:'RCC 250mm',u:1.92,thk:250,cat:'Concrete'},
+  // Insulated Panels
+  'puf_40':{name:'PUF Panel 40mm',u:0.45,thk:40,cat:'Insulated Panel'},
+  'puf_50':{name:'PUF Panel 50mm',u:0.36,thk:50,cat:'Insulated Panel'},
+  'puf_60':{name:'PUF Panel 60mm',u:0.30,thk:60,cat:'Insulated Panel'},
+  'puf_80':{name:'PUF Panel 80mm',u:0.23,thk:80,cat:'Insulated Panel'},
+  'puf_100':{name:'PUF Panel 100mm',u:0.18,thk:100,cat:'Insulated Panel'},
+  // Composite
+  'cavity_ins':{name:'Cavity Wall Insulated',u:0.50,thk:300,cat:'Composite'},
+  'dbl_wall_ins':{name:'Double Wall + Insulation',u:0.35,thk:350,cat:'Composite'}
+},
+glass:{
+  // Single Glazing
+  'sg_clear_6':{name:'Single Clear 6mm',u:5.8,shgc:0.82,cat:'Single'},
+  'sg_tinted_6':{name:'Single Tinted 6mm',u:5.7,shgc:0.70,cat:'Single'},
+  'sg_reflective':{name:'Single Reflective',u:5.6,shgc:0.60,cat:'Single'},
+  'sg_clear_8':{name:'Single Clear 8mm',u:5.4,shgc:0.75,cat:'Single'},
+  'sg_clear_10':{name:'Single Clear 10mm',u:5.2,shgc:0.70,cat:'Single'},
+  'sg_clear_12':{name:'Single Clear 12mm',u:5.0,shgc:0.65,cat:'Single'},
+  // Double Glazing (DGU)
+  'dgu_clear':{name:'DGU Clear 6+12+6',u:2.8,shgc:0.70,cat:'DGU'},
+  'dgu_blue':{name:'DGU Blue Tinted',u:2.7,shgc:0.35,cat:'DGU'},
+  'dgu_green':{name:'DGU Green Tinted',u:2.6,shgc:0.40,cat:'DGU'},
+  'dgu_bronze':{name:'DGU Bronze Tinted',u:2.5,shgc:0.30,cat:'DGU'},
+  'dgu_lowe':{name:'DGU Low-E',u:1.8,shgc:0.25,cat:'DGU'},
+  'dgu_lowe_ar':{name:'DGU Low-E Argon',u:1.6,shgc:0.22,cat:'DGU'},
+  // Triple
+  'tg_clear':{name:'Triple Clear',u:1.4,shgc:0.50,cat:'Triple'},
+  'tg_lowe':{name:'Triple Low-E',u:1.1,shgc:0.35,cat:'Triple'},
+  'tg_lowe_ar':{name:'Triple Low-E Argon',u:0.8,shgc:0.25,cat:'Triple'},
+  // Polycarbonate
+  'pc_6':{name:'Polycarbonate Clear 6mm',u:5.5,shgc:0.85,cat:'Polycarbonate'},
+  'pc_10':{name:'Polycarbonate Multiwall 10mm',u:3.5,shgc:0.55,cat:'Polycarbonate'},
+  'pc_16':{name:'Polycarbonate Multiwall 16mm',u:2.8,shgc:0.45,cat:'Polycarbonate'},
+  'pc_25':{name:'Polycarbonate Multiwall 25mm',u:2.3,shgc:0.35,cat:'Polycarbonate'}
+},
+roof:{
+  'rcc_150_exp':{name:'RCC 150mm Exposed',u:3.48,cat:'Concrete'},
+  'rcc_200_exp':{name:'RCC 200mm Exposed',u:2.56,cat:'Concrete'},
+  'rcc_bbc':{name:'RCC + Brick Bat Coba',u:1.20,cat:'Concrete'},
+  'rcc_wt':{name:'RCC + Weathering Tile',u:0.80,cat:'Concrete'},
+  'rcc_xps25':{name:'RCC + 25mm XPS',u:0.60,cat:'Insulated Concrete'},
+  'rcc_xps50':{name:'RCC + 50mm XPS',u:0.45,cat:'Insulated Concrete'},
+  'rcc_xps75':{name:'RCC + 75mm XPS',u:0.35,cat:'Insulated Concrete'},
+  'rcc_xps100':{name:'RCC + 100mm XPS',u:0.28,cat:'Insulated Concrete'},
+  'metal_puf40':{name:'Metal Deck + 40mm PUF',u:0.45,cat:'Metal Deck'},
+  'metal_puf50':{name:'Metal Deck + 50mm PUF',u:0.36,cat:'Metal Deck'},
+  'metal_puf60':{name:'Metal Deck + 60mm PUF',u:0.30,cat:'Metal Deck'},
+  'metal_puf80':{name:'Metal Deck + 80mm PUF',u:0.23,cat:'Metal Deck'},
+  'green_roof':{name:'Green Roof',u:0.50,cat:'Special'},
+  'cool_roof':{name:'Cool Roof Coating',u:0.60,cat:'Special'}
+},
+floor:{
+  'adiabatic':{name:'Conditioned Below (Adiabatic)',u:0,cat:'Adiabatic'},
+  'sog_unins':{name:'Slab-on-Grade Uninsulated',u:0.87,cat:'Ground Floor'},
+  'sog_edge25':{name:'Slab-on-Grade Edge Insul 25mm',u:0.70,cat:'Ground Floor'},
+  'sog_edge50':{name:'Slab-on-Grade Edge Insul 50mm',u:0.55,cat:'Ground Floor'},
+  'sog_full25':{name:'Slab-on-Grade Full Insul 25mm',u:0.45,cat:'Ground Floor'},
+  'sog_full50':{name:'Slab-on-Grade Full Insul 50mm',u:0.35,cat:'Ground Floor'},
+  'rcc150_park':{name:'RCC 150mm over Parking',u:3.48,cat:'Over Unconditioned'},
+  'rcc200_park':{name:'RCC 200mm over Parking',u:2.56,cat:'Over Unconditioned'},
+  'rcc_tile':{name:'RCC + Vitrified Tiles',u:1.50,cat:'Over Unconditioned'},
+  'rcc_xps25':{name:'RCC + 25mm XPS Insulation',u:0.70,cat:'Over Unconditioned'},
+  'rcc_xps50':{name:'RCC + 50mm XPS Insulation',u:0.50,cat:'Over Unconditioned'},
+  'raised_uncond':{name:'Raised Floor Unconditioned Plenum',u:1.20,cat:'Raised Floor'},
+  'raised_ins':{name:'Raised Floor with Insulation',u:0.80,cat:'Raised Floor'}
+},
+ceiling:{
+  'adiabatic':{name:'Conditioned Above (Adiabatic)',u:0,cat:'Adiabatic'},
+  'rcc_100':{name:'RCC Slab 100mm',u:3.48,cat:'RCC Slab'},
+  'rcc_150':{name:'RCC Slab 150mm',u:2.56,cat:'RCC Slab'},
+  'rcc_200':{name:'RCC Slab 200mm',u:1.92,cat:'RCC Slab'},
+  'rcc_150_xps25':{name:'RCC 150mm + 25mm XPS',u:0.80,cat:'Insulated'},
+  'rcc_150_xps50':{name:'RCC 150mm + 50mm XPS',u:0.55,cat:'Insulated'},
+  'uncond_above':{name:'Floor to Unconditioned',u:1.50,cat:'Unconditioned'},
+  'parking_above':{name:'Floor to Parking Above',u:2.00,cat:'Unconditioned'}
+},
+partition:{
+  'adiabatic':{name:'Conditioned Both Sides (Adiabatic)',u:0,cat:'Adiabatic'},
+  'gyp_12':{name:'Single Gypsum 12mm',u:2.50,cat:'Gypsum'},
+  'gyp_24':{name:'Double Gypsum 12+12mm',u:1.80,cat:'Gypsum'},
+  'gyp_ins50':{name:'Gypsum + 50mm Insulation',u:1.20,cat:'Gypsum'},
+  'gyp_ins75':{name:'Gypsum + 75mm Insulation',u:0.80,cat:'Gypsum'},
+  'glass_6':{name:'Glass Partition 6mm',u:5.80,cat:'Glass'},
+  'glass_10':{name:'Glass Partition 10mm',u:5.40,cat:'Glass'},
+  'glass_dgu':{name:'Double Glass Partition',u:2.80,cat:'Glass'},
+  'brick_115':{name:'Brick 115mm',u:2.26,cat:'Masonry'},
+  'brick_230':{name:'Brick 230mm',u:1.78,cat:'Masonry'},
+  'aac_150':{name:'AAC Block 150mm',u:0.58,cat:'Masonry'},
+  'aac_200':{name:'AAC Block 200mm',u:0.44,cat:'Masonry'},
+  'wood':{name:'Wooden Partition',u:1.50,cat:'Special'}
+},
+door:{
+  'wood_35':{name:'Solid Wood 35mm',u:3.5,shgc:0,infCFM:15,cat:'Wooden'},
+  'wood_50':{name:'Solid Wood 50mm',u:2.8,shgc:0,infCFM:15,cat:'Wooden'},
+  'flush_ins':{name:'Flush Door Insulated',u:2.2,shgc:0,infCFM:15,cat:'Wooden'},
+  'glass_clear':{name:'Glass Door Clear',u:5.8,shgc:0.82,infCFM:25,cat:'Glass'},
+  'glass_tinted':{name:'Glass Door Tinted',u:5.7,shgc:0.60,infCFM:25,cat:'Glass'},
+  'glass_dgu':{name:'DGU Glass Door',u:2.8,shgc:0.35,infCFM:25,cat:'Glass'},
+  'glass_dgu_lowe':{name:'DGU Low-E Glass Door',u:1.8,shgc:0.25,infCFM:25,cat:'Glass'},
+  'steel_hollow':{name:'Steel Hollow',u:5.8,shgc:0,infCFM:20,cat:'Metal'},
+  'steel_ins40':{name:'Steel Insulated 40mm',u:3.5,shgc:0,infCFM:15,cat:'Metal'},
+  'steel_ins50':{name:'Steel Insulated 50mm',u:2.5,shgc:0,infCFM:15,cat:'Metal'},
+  'rolling':{name:'Rolling Shutter',u:5.8,shgc:0,infCFM:50,cat:'Metal'},
+  'revolving':{name:'Revolving Door',u:4.5,shgc:0,infCFM:10,cat:'Special'},
+  'auto_slide_glass':{name:'Auto Sliding Glass',u:5.8,shgc:0.70,infCFM:25,cat:'Special'},
+  'auto_slide_dgu':{name:'Auto Sliding DGU',u:2.8,shgc:0.30,infCFM:20,cat:'Special'}
+}
+};
+
+// ═══ CALCULATION METHOD FACTORS ═══
+// 4 Methodologies: RTS, Heat Balance, CLTD/SCL/CLF, Transfer Function
+var CALC_METHOD_FACTORS={
+  rts:{wall:1.0,glass:1.0,roof:1.0,internal:1.0,solarMult:1.0,name:'ASHRAE RTS (Radiant Time Series)'},
+  hb:{wall:1.05,glass:1.08,roof:1.1,internal:0.95,solarMult:1.05,name:'Heat Balance Method'},
+  cltd:{wall:0.92,glass:0.88,roof:0.95,internal:1.0,solarMult:0.85,name:'CLTD/SCL/CLF (Traditional)'},
+  tfm:{wall:0.98,glass:0.95,roof:1.02,internal:0.98,solarMult:0.95,name:'Transfer Function Method (TFM)'}
+};
+
+// ═══ ORIENTATION-BASED SOLAR & CLTD TABLES ═══
+// Base solar heat gains by wall orientation (W/m²)
+var BASE_SOLAR_GAINS={N:100,NE:325,E:550,SE:500,S:450,SW:500,W:550,NW:325};
+// SCL (Solar Cooling Load) for glass by orientation (W/m²)
+var SCL_GLASS={N:95,NE:228,E:360,SE:320,S:280,SW:318,W:355,NW:225};
+// CLTD for walls by orientation (°C)
+var CLTD_WALL={N:8,NE:15,E:22,SE:20,S:18,SW:22,W:25,NW:16};
+// CLTD for roof (°C) — fixed peak value
+var CLTD_ROOF=28;
+// CLF (Cooling Load Factors) for internal loads
+var CLF_FACTORS={people:0.85,lighting:0.75,equipment:0.90};
+// Sol-air delta for Heat Balance method by orientation (°C addition)
+var SOL_AIR_DELTA={N:2,NE:3,E:5,SE:4,S:5,SW:5,W:5,NW:3};
+// Exhaust ACH standards by space type
+var EXHAUST_ACH_STD={
+  toilet:{ach:15,name:'Toilet/Washroom'},kitchen:{ach:20,name:'Kitchen'},
+  pantry:{ach:10,name:'Pantry/Break Room'},server:{ach:12,name:'Server/UPS Room'},
+  parking:{ach:6,name:'Parking/Basement'},storage:{ach:4,name:'Storage/Store Room'},
+  lab:{ach:12,name:'Laboratory'},gym:{ach:8,name:'Gym/Fitness'},
+  laundry:{ach:15,name:'Laundry'},smoking:{ach:30,name:'Smoking Area'},
+  battery:{ach:20,name:'Battery Room'}
+};
+
+// ─── MEETING ROOM TEMPLATES (4-20 Pax) ───
+var CABIN_TEMPLATES={
+  // ─── Meeting Rooms ───
+  cabin_4:{pax:4,name:'Meeting Room (4 Pax)',areaM2:12,lightWpM2:12,equipWpM2:10,
+    freshAirCFM:60,occupancy:4,infiltACH:0.15,schedule:'9h',roomType:'conference_sm',
+    customLoadW:0,desc:'Small meeting / Discussion room',cat:'Meeting'},
+  cabin_6:{pax:6,name:'Meeting Room (6 Pax)',areaM2:18,lightWpM2:12,equipWpM2:12,
+    freshAirCFM:90,occupancy:6,infiltACH:0.15,schedule:'9h',roomType:'conference_sm',
+    customLoadW:0,desc:'Standard meeting room',cat:'Meeting'},
+  cabin_8:{pax:8,name:'Meeting Room (8 Pax)',areaM2:24,lightWpM2:12,equipWpM2:12,
+    freshAirCFM:120,occupancy:8,infiltACH:0.15,schedule:'9h',roomType:'conference_sm',
+    customLoadW:0,desc:'Meeting room / Small conference',cat:'Meeting'},
+  cabin_10:{pax:10,name:'Meeting Room (10 Pax)',areaM2:30,lightWpM2:14,equipWpM2:15,
+    freshAirCFM:150,occupancy:10,infiltACH:0.2,schedule:'10h',roomType:'conference_sm',
+    customLoadW:0,desc:'Standard conference room',cat:'Meeting'},
+  cabin_12:{pax:12,name:'Meeting Room (12 Pax)',areaM2:36,lightWpM2:14,equipWpM2:15,
+    freshAirCFM:180,occupancy:12,infiltACH:0.2,schedule:'10h',roomType:'conference_lg',
+    customLoadW:0,desc:'Large meeting / Board pre-room',cat:'Meeting'},
+  cabin_14:{pax:14,name:'Meeting Room (14 Pax)',areaM2:42,lightWpM2:14,equipWpM2:15,
+    freshAirCFM:210,occupancy:14,infiltACH:0.2,schedule:'10h',roomType:'conference_lg',
+    customLoadW:0,desc:'Large conference room',cat:'Meeting'},
+  cabin_16:{pax:16,name:'Meeting Room (16 Pax)',areaM2:50,lightWpM2:16,equipWpM2:18,
+    freshAirCFM:240,occupancy:16,infiltACH:0.25,schedule:'10h',roomType:'lecture',
+    customLoadW:0,desc:'Training / Presentation room',cat:'Meeting'},
+  cabin_18:{pax:18,name:'Meeting Room (18 Pax)',areaM2:60,lightWpM2:16,equipWpM2:18,
+    freshAirCFM:270,occupancy:18,infiltACH:0.25,schedule:'10h',roomType:'conference_lg',
+    customLoadW:0,desc:'Board room / Large conference',cat:'Meeting'},
+  cabin_20:{pax:20,name:'Meeting Room (20 Pax)',areaM2:70,lightWpM2:16,equipWpM2:20,
+    freshAirCFM:300,occupancy:20,infiltACH:0.3,schedule:'10h',roomType:'conference_lg',
+    customLoadW:0,desc:'Seminar hall / Large training room',cat:'Meeting'},
+  // ─── Education ───
+  classroom_20:{pax:20,name:'Classroom (20 Students)',areaM2:40,lightWpM2:12,equipWpM2:10,
+    freshAirCFM:150,occupancy:20,infiltACH:0.15,schedule:'8h',roomType:'classroom_sm',
+    customLoadW:0,desc:'Standard school classroom',cat:'Education'},
+  classroom_30:{pax:30,name:'Classroom (30 Students)',areaM2:60,lightWpM2:12,equipWpM2:10,
+    freshAirCFM:220,occupancy:30,infiltACH:0.15,schedule:'8h',roomType:'classroom',
+    customLoadW:0,desc:'Large classroom / Lab',cat:'Education'},
+  classroom_40:{pax:40,name:'Classroom (40 Students)',areaM2:80,lightWpM2:12,equipWpM2:10,
+    freshAirCFM:300,occupancy:40,infiltACH:0.15,schedule:'8h',roomType:'classroom_lg',
+    customLoadW:0,desc:'Lecture classroom',cat:'Education'},
+  lecture_50:{pax:50,name:'Lecture Hall (50 Seats)',areaM2:80,lightWpM2:15,equipWpM2:5,
+    freshAirCFM:300,occupancy:50,infiltACH:0.10,schedule:'8h',roomType:'lecture',
+    customLoadW:0,desc:'Small lecture hall',cat:'Education'},
+  lecture_100:{pax:100,name:'Lecture Hall (100 Seats)',areaM2:150,lightWpM2:15,equipWpM2:5,
+    freshAirCFM:580,occupancy:100,infiltACH:0.10,schedule:'8h',roomType:'lecture',
+    customLoadW:0,desc:'Large lecture / Auditorium',cat:'Education'},
+  // ─── Hospital ───
+  patient_single:{pax:2,name:'Patient Room \u2014 Single Bed',areaM2:15,lightWpM2:10,equipWpM2:8,
+    freshAirCFM:30,occupancy:2,infiltACH:0.10,schedule:'24h',roomType:'hospital_single',
+    customLoadW:0,desc:'Single patient + 1 visitor',cat:'Hospital'},
+  patient_double:{pax:4,name:'Patient Room \u2014 Double Bed',areaM2:25,lightWpM2:10,equipWpM2:10,
+    freshAirCFM:50,occupancy:4,infiltACH:0.10,schedule:'24h',roomType:'hospital_double',
+    customLoadW:0,desc:'2 patients + visitors',cat:'Hospital'},
+  patient_icu:{pax:2,name:'ICU / Critical Care Bay',areaM2:20,lightWpM2:15,equipWpM2:30,
+    freshAirCFM:60,occupancy:2,infiltACH:0.05,schedule:'24h',roomType:'hospital_icu',
+    customLoadW:200,desc:'ICU with monitors',cat:'Hospital'},
+  patient_ward_6:{pax:8,name:'General Ward (6 Bed)',areaM2:50,lightWpM2:10,equipWpM2:8,
+    freshAirCFM:90,occupancy:8,infiltACH:0.10,schedule:'24h',roomType:'hospital_patient',
+    customLoadW:0,desc:'6-bed general ward',cat:'Hospital'},
+  // ─── Hotel ───
+  hotel_single:{pax:1,name:'Hotel Room \u2014 Single',areaM2:18,lightWpM2:8,equipWpM2:8,
+    freshAirCFM:25,occupancy:1,infiltACH:0.15,schedule:'24h',roomType:'hotel_single',
+    customLoadW:0,desc:'Standard single room',cat:'Hotel'},
+  hotel_double:{pax:2,name:'Hotel Room \u2014 Double/Twin',areaM2:25,lightWpM2:8,equipWpM2:10,
+    freshAirCFM:35,occupancy:2,infiltACH:0.15,schedule:'24h',roomType:'hotel_double',
+    customLoadW:0,desc:'Standard double / twin room',cat:'Hotel'},
+  hotel_deluxe:{pax:2,name:'Hotel Room \u2014 Deluxe',areaM2:35,lightWpM2:10,equipWpM2:12,
+    freshAirCFM:45,occupancy:2,infiltACH:0.15,schedule:'24h',roomType:'hotel_double',
+    customLoadW:0,desc:'Deluxe room with sitting area',cat:'Hotel'},
+  hotel_suite:{pax:3,name:'Hotel Suite',areaM2:55,lightWpM2:10,equipWpM2:12,
+    freshAirCFM:65,occupancy:3,infiltACH:0.15,schedule:'24h',roomType:'hotel_suite',
+    customLoadW:0,desc:'Suite with living + bedroom',cat:'Hotel'},
+  hotel_pres_suite:{pax:4,name:'Hotel Presidential Suite',areaM2:90,lightWpM2:12,equipWpM2:15,
+    freshAirCFM:100,occupancy:4,infiltACH:0.15,schedule:'24h',roomType:'hotel_suite',
+    customLoadW:0,desc:'Luxury suite',cat:'Hotel'},
+  // ─── Retail / Commercial ───
+  retail_small:{pax:5,name:'Small Retail Shop',areaM2:30,lightWpM2:18,equipWpM2:5,
+    freshAirCFM:55,occupancy:5,infiltACH:0.25,schedule:'12h',roomType:'retail_sm',
+    customLoadW:0,desc:'Boutique / small shop',cat:'Retail'},
+  retail_medium:{pax:15,name:'Medium Retail Store',areaM2:100,lightWpM2:20,equipWpM2:5,
+    freshAirCFM:170,occupancy:15,infiltACH:0.20,schedule:'12h',roomType:'retail',
+    customLoadW:0,desc:'Standard retail floor',cat:'Retail'},
+  retail_large:{pax:40,name:'Department Store Floor',areaM2:300,lightWpM2:20,equipWpM2:5,
+    freshAirCFM:480,occupancy:40,infiltACH:0.20,schedule:'12h',roomType:'retail_lg',
+    customLoadW:0,desc:'Large department store',cat:'Retail'},
+  retail_supermarket:{pax:50,name:'Supermarket',areaM2:400,lightWpM2:20,equipWpM2:10,
+    freshAirCFM:650,occupancy:50,infiltACH:0.25,schedule:'14h',roomType:'retail_lg',
+    customLoadW:500,desc:'Supermarket with refrigeration',cat:'Retail'},
+  // ─── Restaurant / Dining ───
+  restaurant_fine_30:{pax:30,name:'Fine Dining (30 Covers)',areaM2:80,lightWpM2:15,equipWpM2:12,
+    freshAirCFM:220,occupancy:30,infiltACH:0.15,schedule:'10h',roomType:'restaurant_fine',
+    customLoadW:0,desc:'Fine dining restaurant',cat:'Restaurant'},
+  restaurant_casual_50:{pax:50,name:'Casual Dining (50 Covers)',areaM2:120,lightWpM2:15,equipWpM2:10,
+    freshAirCFM:350,occupancy:50,infiltACH:0.15,schedule:'12h',roomType:'restaurant',
+    customLoadW:0,desc:'Casual / family restaurant',cat:'Restaurant'},
+  restaurant_fast_40:{pax:40,name:'Fast Food / QSR (40 Seats)',areaM2:80,lightWpM2:18,equipWpM2:15,
+    freshAirCFM:300,occupancy:40,infiltACH:0.25,schedule:'14h',roomType:'restaurant_fast',
+    customLoadW:0,desc:'Quick service restaurant',cat:'Restaurant'},
+  dining_hall_100:{pax:100,name:'Dining Hall (100 Covers)',areaM2:200,lightWpM2:15,equipWpM2:10,
+    freshAirCFM:700,occupancy:100,infiltACH:0.20,schedule:'10h',roomType:'dining_hall',
+    customLoadW:0,desc:'Banquet / dining hall',cat:'Restaurant'},
+  cafeteria_60:{pax:60,name:'Cafeteria (60 Seats)',areaM2:120,lightWpM2:12,equipWpM2:20,
+    freshAirCFM:440,occupancy:60,infiltACH:0.20,schedule:'10h',roomType:'cafeteria',
+    customLoadW:0,desc:'Office / school cafeteria',cat:'Restaurant'},
+  // ─── Recreation / Sports ───
+  game_room_sm:{pax:10,name:'Game Room (Small)',areaM2:30,lightWpM2:15,equipWpM2:20,
+    freshAirCFM:60,occupancy:10,infiltACH:0.20,schedule:'12h',roomType:'game_room',
+    customLoadW:0,desc:'Arcade / gaming lounge',cat:'Recreation'},
+  game_room_lg:{pax:30,name:'Game Room (Large)',areaM2:80,lightWpM2:15,equipWpM2:25,
+    freshAirCFM:170,occupancy:30,infiltACH:0.20,schedule:'12h',roomType:'game_room',
+    customLoadW:0,desc:'Large gaming / entertainment center',cat:'Recreation'},
+  gymnasium_sm:{pax:20,name:'Gymnasium (Small)',areaM2:100,lightWpM2:12,equipWpM2:5,
+    freshAirCFM:240,occupancy:20,infiltACH:0.25,schedule:'14h',roomType:'gymnasium',
+    customLoadW:0,desc:'Small gym / fitness center',cat:'Recreation'},
+  gymnasium_lg:{pax:50,name:'Gymnasium (Large)',areaM2:300,lightWpM2:12,equipWpM2:8,
+    freshAirCFM:600,occupancy:50,infiltACH:0.25,schedule:'14h',roomType:'gymnasium',
+    customLoadW:0,desc:'Sports hall / large gym',cat:'Recreation'},
+  spa:{pax:10,name:'Spa / Wellness Center',areaM2:60,lightWpM2:10,equipWpM2:8,
+    freshAirCFM:60,occupancy:10,infiltACH:0.20,schedule:'12h',roomType:'spa_wellness',
+    customLoadW:0,desc:'Spa with treatment rooms',cat:'Recreation'}
+};
+
+// ─── UPS HEAT DISSIPATION DATABASE ───
+// Heat(kW) = KVA × PF × (1 - efficiency)
+var UPS_HEAT_DB={
+  ups_10:{kva:10,pf:0.9,eff:0.92,heatKW:0.72,name:'10 KVA UPS'},
+  ups_20:{kva:20,pf:0.9,eff:0.93,heatKW:1.26,name:'20 KVA UPS'},
+  ups_30:{kva:30,pf:0.9,eff:0.93,heatKW:1.89,name:'30 KVA UPS'},
+  ups_40:{kva:40,pf:0.9,eff:0.94,heatKW:2.16,name:'40 KVA UPS'},
+  ups_60:{kva:60,pf:0.9,eff:0.94,heatKW:3.24,name:'60 KVA UPS'},
+  ups_80:{kva:80,pf:0.9,eff:0.95,heatKW:3.60,name:'80 KVA UPS'},
+  ups_100:{kva:100,pf:0.9,eff:0.95,heatKW:4.50,name:'100 KVA UPS'},
+  ups_120:{kva:120,pf:0.9,eff:0.95,heatKW:5.40,name:'120 KVA UPS'},
+  ups_150:{kva:150,pf:0.9,eff:0.96,heatKW:5.40,name:'150 KVA UPS'},
+  ups_200:{kva:200,pf:0.9,eff:0.96,heatKW:7.20,name:'200 KVA UPS'},
+  ups_250:{kva:250,pf:0.9,eff:0.96,heatKW:9.00,name:'250 KVA UPS'},
+  ups_300:{kva:300,pf:0.9,eff:0.96,heatKW:10.80,name:'300 KVA UPS'},
+  ups_400:{kva:400,pf:0.9,eff:0.97,heatKW:10.80,name:'400 KVA UPS'},
+  ups_500:{kva:500,pf:0.9,eff:0.97,heatKW:13.50,name:'500 KVA UPS'}
+};
+
+// ─── BATTERY HEAT DATABASE ───
+// Per-battery float/boost heat + ventilation requirements
+var BATTERY_HEAT_DB={
+  vrla_26:{type:'VRLA',ah:26,floatW:3,boostW:8,ventACH:6,name:'VRLA 26Ah (12V)'},
+  vrla_42:{type:'VRLA',ah:42,floatW:5,boostW:12,ventACH:6,name:'VRLA 42Ah (12V)'},
+  vrla_65:{type:'VRLA',ah:65,floatW:7,boostW:18,ventACH:8,name:'VRLA 65Ah (12V)'},
+  vrla_100:{type:'VRLA',ah:100,floatW:10,boostW:25,ventACH:8,name:'VRLA 100Ah (12V)'},
+  vrla_150:{type:'VRLA',ah:150,floatW:15,boostW:35,ventACH:10,name:'VRLA 150Ah (12V)'},
+  vrla_200:{type:'VRLA',ah:200,floatW:20,boostW:45,ventACH:10,name:'VRLA 200Ah (12V)'},
+  liion_50:{type:'Li-Ion',ah:50,floatW:2,boostW:6,ventACH:4,name:'Li-Ion 50Ah Module'},
+  nicd_100:{type:'Ni-Cd',ah:100,floatW:12,boostW:30,ventACH:12,name:'Ni-Cd 100Ah Cell'}
+};
+
+// ─── SERVER RACK HEAT DATABASE ───
+// kW per rack by density tier
+var SERVER_RACK_HEAT_DB={
+  low_05:{kwPerRack:0.5,name:'Low Density (0.5 kW/rack)',desc:'Patch panels, passive'},
+  low_1:{kwPerRack:1.0,name:'Low Density (1 kW/rack)',desc:'Network switches'},
+  low_2:{kwPerRack:2.0,name:'Low (2 kW/rack)',desc:'Light servers, NAS'},
+  med_3:{kwPerRack:3.0,name:'Medium (3 kW/rack)',desc:'Standard 1U servers'},
+  med_5:{kwPerRack:5.0,name:'Medium (5 kW/rack)',desc:'Standard server rack'},
+  med_7:{kwPerRack:7.0,name:'Medium-High (7 kW/rack)',desc:'Dense 1U/2U servers'},
+  high_10:{kwPerRack:10.0,name:'High (10 kW/rack)',desc:'Blade servers'},
+  high_15:{kwPerRack:15.0,name:'High (15 kW/rack)',desc:'High-performance compute'},
+  high_20:{kwPerRack:20.0,name:'Very High (20 kW/rack)',desc:'GPU/AI workloads'},
+  high_25:{kwPerRack:25.0,name:'Ultra High (25 kW/rack)',desc:'Liquid-cooled GPU racks'},
+  hub_05:{kwPerRack:0.5,name:'HUB Rack (0.5 kW)',desc:'Hub/Patch panel rack'},
+  hub_1:{kwPerRack:1.0,name:'HUB Rack (1 kW)',desc:'Active hub/switch rack'}
+};
+
+// ─── DATACOM ROOM TEMPLATES ───
+var DATACOM_TEMPLATES={
+  // Server rooms by rack count
+  server_2:{type:'server',name:'Server Room (2 Racks)',racks:2,rackTier:'med_5',
+    lightWpM2:8,infiltACH:0,exhaustACH:0,roomType:'server_room',areaM2:15,
+    customLoadW:0,desc:'Small server closet'},
+  server_4:{type:'server',name:'Server Room (4 Racks)',racks:4,rackTier:'med_5',
+    lightWpM2:8,infiltACH:0,exhaustACH:0,roomType:'server_room',areaM2:25,
+    customLoadW:0,desc:'Small server room'},
+  server_8:{type:'server',name:'Server Room (8 Racks)',racks:8,rackTier:'med_5',
+    lightWpM2:8,infiltACH:0,exhaustACH:0,roomType:'server_room',areaM2:45,
+    customLoadW:0,desc:'Medium server room'},
+  server_16:{type:'server',name:'Server Room (16 Racks)',racks:16,rackTier:'med_5',
+    lightWpM2:6,infiltACH:0,exhaustACH:0,roomType:'server_room',areaM2:80,
+    customLoadW:0,desc:'Large server room'},
+  server_32:{type:'server',name:'Server Room (32 Racks)',racks:32,rackTier:'med_5',
+    lightWpM2:6,infiltACH:0,exhaustACH:0,roomType:'server_room',areaM2:150,
+    customLoadW:0,desc:'Data center floor'},
+  hub_2:{type:'server',name:'HUB Room (2 Racks)',racks:2,rackTier:'hub_1',
+    lightWpM2:8,infiltACH:0.1,exhaustACH:0,roomType:'server_room',areaM2:10,
+    customLoadW:0,desc:'Small hub/patch room'},
+  hub_4:{type:'server',name:'HUB Room (4 Racks)',racks:4,rackTier:'hub_1',
+    lightWpM2:8,infiltACH:0.1,exhaustACH:0,roomType:'server_room',areaM2:18,
+    customLoadW:0,desc:'Hub/Network room'},
+  // UPS rooms by KVA capacity (single and combination)
+  ups_10:{type:'ups',name:'UPS Room (10 KVA)',upsKey:'ups_10',upsQty:1,
+    lightWpM2:8,infiltACH:0.1,exhaustACH:2,roomType:'server_room',areaM2:8,
+    customLoadW:0,desc:'Small UPS closet'},
+  ups_20:{type:'ups',name:'UPS Room (20 KVA)',upsKey:'ups_20',upsQty:1,
+    lightWpM2:8,infiltACH:0.1,exhaustACH:2,roomType:'server_room',areaM2:10,
+    customLoadW:0,desc:'Small UPS room'},
+  ups_40:{type:'ups',name:'UPS Room (40 KVA)',upsKey:'ups_40',upsQty:1,
+    lightWpM2:8,infiltACH:0.1,exhaustACH:3,roomType:'server_room',areaM2:12,
+    customLoadW:0,desc:'Standard UPS room'},
+  ups_60:{type:'ups',name:'UPS Room (60 KVA)',upsKey:'ups_60',upsQty:1,
+    lightWpM2:8,infiltACH:0.1,exhaustACH:3,roomType:'server_room',areaM2:15,
+    customLoadW:0,desc:'Medium UPS room'},
+  ups_100:{type:'ups',name:'UPS Room (100 KVA)',upsKey:'ups_100',upsQty:1,
+    lightWpM2:8,infiltACH:0.1,exhaustACH:4,roomType:'server_room',areaM2:18,
+    customLoadW:0,desc:'Large UPS room'},
+  ups_2x60:{type:'ups',name:'UPS Room (2\u00D760 KVA)',upsKey:'ups_60',upsQty:2,
+    lightWpM2:8,infiltACH:0.1,exhaustACH:4,roomType:'server_room',areaM2:22,
+    customLoadW:0,desc:'Redundant UPS room (N+1)'},
+  ups_150:{type:'ups',name:'UPS Room (150 KVA)',upsKey:'ups_150',upsQty:1,
+    lightWpM2:8,infiltACH:0.1,exhaustACH:5,roomType:'server_room',areaM2:22,
+    customLoadW:0,desc:'Large UPS room'},
+  ups_2x100:{type:'ups',name:'UPS Room (2\u00D7100 KVA)',upsKey:'ups_100',upsQty:2,
+    lightWpM2:6,infiltACH:0.1,exhaustACH:6,roomType:'server_room',areaM2:30,
+    customLoadW:0,desc:'Redundant UPS room (N+1)'},
+  ups_3x100:{type:'ups',name:'UPS Room (3\u00D7100 KVA)',upsKey:'ups_100',upsQty:3,
+    lightWpM2:6,infiltACH:0.1,exhaustACH:8,roomType:'server_room',areaM2:40,
+    customLoadW:0,desc:'Triple UPS room (2N+1)'},
+  ups_2x150:{type:'ups',name:'UPS Room (2\u00D7150 KVA)',upsKey:'ups_150',upsQty:2,
+    lightWpM2:6,infiltACH:0.1,exhaustACH:8,roomType:'server_room',areaM2:35,
+    customLoadW:0,desc:'Redundant 150 KVA (N+1)'},
+  ups_300:{type:'ups',name:'UPS Room (300 KVA)',upsKey:'ups_300',upsQty:1,
+    lightWpM2:6,infiltACH:0.1,exhaustACH:8,roomType:'server_room',areaM2:35,
+    customLoadW:0,desc:'Large capacity UPS room'},
+  // Battery rooms by UPS KVA backing
+  batt_10:{type:'battery',name:'Battery Room (10 KVA backup)',battType:'vrla_26',battQty:40,
+    lightWpM2:6,infiltACH:0.1,exhaustACH:6,roomType:'storage',areaM2:8,
+    customLoadW:0,desc:'Small battery bank (10 KVA / 15 min)'},
+  batt_20:{type:'battery',name:'Battery Room (20 KVA backup)',battType:'vrla_42',battQty:40,
+    lightWpM2:6,infiltACH:0.1,exhaustACH:8,roomType:'storage',areaM2:12,
+    customLoadW:0,desc:'Battery bank (20 KVA / 15 min)'},
+  batt_40:{type:'battery',name:'Battery Room (40 KVA backup)',battType:'vrla_65',battQty:40,
+    lightWpM2:6,infiltACH:0.1,exhaustACH:8,roomType:'storage',areaM2:18,
+    customLoadW:0,desc:'Battery bank (40 KVA / 15 min)'},
+  batt_60:{type:'battery',name:'Battery Room (60 KVA backup)',battType:'vrla_100',battQty:40,
+    lightWpM2:6,infiltACH:0.1,exhaustACH:10,roomType:'storage',areaM2:22,
+    customLoadW:0,desc:'Battery bank (60 KVA / 15 min)'},
+  batt_100:{type:'battery',name:'Battery Room (100 KVA backup)',battType:'vrla_100',battQty:60,
+    lightWpM2:6,infiltACH:0.1,exhaustACH:10,roomType:'storage',areaM2:30,
+    customLoadW:0,desc:'Large battery bank (100 KVA / 15 min)'},
+  batt_150:{type:'battery',name:'Battery Room (150 KVA backup)',battType:'vrla_150',battQty:60,
+    lightWpM2:6,infiltACH:0.1,exhaustACH:12,roomType:'storage',areaM2:40,
+    customLoadW:0,desc:'Large battery bank (150 KVA / 15 min)'}
+};
+
+// ─── Datacom Heat Load Calculator ───
+function calcDatacomHeatLoad(tmplKey,overrides){
+  var t=DATACOM_TEMPLATES[tmplKey];if(!t)return null;
+  var o=overrides||{};
+  var result={totalHeatW:0,equipHeatW:0,lightHeatW:0,ventHeatW:0,desc:'',breakdown:[]};
+  var area=o.areaM2||t.areaM2;
+  // Lighting heat
+  result.lightHeatW=area*(o.lightWpM2||t.lightWpM2);
+  result.breakdown.push({item:'Lighting',watts:result.lightHeatW});
+  if(t.type==='server'){
+    var tier=SERVER_RACK_HEAT_DB[o.rackTier||t.rackTier];
+    var racks=o.racks||t.racks;
+    if(tier){
+      result.equipHeatW=racks*tier.kwPerRack*1000;
+      result.breakdown.push({item:racks+' Racks × '+tier.kwPerRack+' kW ('+tier.name+')',watts:result.equipHeatW});
+    }
+    result.desc=t.name+' — '+racks+' racks @ '+(tier?tier.kwPerRack:'?')+' kW each';
+  } else if(t.type==='ups'){
+    var upsSpec=UPS_HEAT_DB[o.upsKey||t.upsKey];
+    var qty=o.upsQty||t.upsQty;
+    if(upsSpec){
+      var heatPerUnit=upsSpec.heatKW*1000;
+      result.equipHeatW=qty*heatPerUnit;
+      result.breakdown.push({item:qty+'× '+upsSpec.name+' (η='+Math.round(upsSpec.eff*100)+'%)',watts:result.equipHeatW});
+    }
+    result.desc=t.name;
+  } else if(t.type==='battery'){
+    var bSpec=BATTERY_HEAT_DB[o.battType||t.battType];
+    var bQty=o.battQty||t.battQty;
+    if(bSpec){
+      // Use boost watts for sizing (worst case)
+      result.equipHeatW=bQty*bSpec.boostW;
+      result.breakdown.push({item:bQty+'× '+bSpec.name+' (boost '+bSpec.boostW+'W each)',watts:result.equipHeatW});
+    }
+    result.desc=t.name;
+  }
+  // Ventilation / exhaust heat contribution
+  if(t.exhaustACH>0){
+    var vol=area*3.0; // assume 3m ceiling
+    var deltaT=(typeof PROJECT_HVAC_DESIGN!=='undefined')?(PROJECT_HVAC_DESIGN.outdoorDB-PROJECT_HVAC_DESIGN.indoorDB):19;
+    result.ventHeatW=1.2*(vol*t.exhaustACH/3.6)*deltaT;
+    result.breakdown.push({item:'Exhaust ventilation load ('+t.exhaustACH+' ACH)',watts:Math.round(result.ventHeatW)});
+  }
+  // Custom additional load
+  var custW=o.customLoadW||t.customLoadW||0;
+  if(custW>0){
+    result.customLoadW=custW;
+    result.breakdown.push({item:'Custom additional load',watts:custW});
+  }
+  result.totalHeatW=result.equipHeatW+result.lightHeatW+result.ventHeatW+custW;
+  result.totalTR=result.totalHeatW/3517;
+  // Supply CFM
+  var supDT=(typeof PROJECT_HVAC_DESIGN!=='undefined')?PROJECT_HVAC_DESIGN.supplyDeltaT:11;
+  result.totalCFM=Math.ceil((result.totalHeatW*0.85)/(1.08*supDT*1.8));
+  result.breakdown.push({item:'TOTAL',watts:Math.round(result.totalHeatW)});
+  return result;
+}
+
+// ─── Apply Meeting Room Template to Area ───
+function applyCabinTemplate(area,tmplKey,customLoadW){
+  var t=CABIN_TEMPLATES[tmplKey];if(!t||!area)return;
+  if(!area.hvac)area.hvac=_hvacDefaultObj();
+  var h=area.hvac;
+  h.roomType=t.roomType;
+  h.application=t.name;
+  h.occupancy=t.pax;
+  h.lightingMode='wpm2';h.lightingWpM2=t.lightWpM2;h.lightingWatts=0;
+  h.powerMode='wpm2';h.powerWpM2=t.equipWpM2;h.powerWatts=0;
+  h.freshAirCFM=t.freshAirCFM;h.freshAirMethod='manual';
+  h.infiltrationACH=t.infiltACH;
+  h.customLoadW=(typeof customLoadW==='number'&&customLoadW>0)?customLoadW:(t.customLoadW||0);
+  h.templateKey=tmplKey;h.templateType='cabin';
+  // Recalculate if function available
+  if(typeof calcRoomCoolingLoad==='function')calcRoomCoolingLoad(area);
+}
+
+// ─── Apply Datacom Template to Area ───
+function applyDatacomTemplate(area,tmplKey,overrides){
+  var t=DATACOM_TEMPLATES[tmplKey];if(!t||!area)return;
+  if(!area.hvac)area.hvac=_hvacDefaultObj();
+  var h=area.hvac;
+  var o=overrides||{};
+  h.roomType=t.roomType;
+  h.application=t.name;
+  h.lightingMode='wpm2';h.lightingWpM2=t.lightWpM2;h.lightingWatts=0;
+  h.infiltrationACH=t.infiltACH||0;
+  h.customLoadW=o.customLoadW||t.customLoadW||0;
+  h.templateKey=tmplKey;h.templateType='datacom';
+  // Calculate equipment heat from template (pass customLoadW in overrides)
+  if(!o.customLoadW&&h.customLoadW)o.customLoadW=h.customLoadW;
+  var hl=calcDatacomHeatLoad(tmplKey,o);
+  if(hl){
+    h.powerMode='watts';h.powerWatts=Math.round(hl.equipHeatW);h.powerWpM2=0;
+    h.dcBreakdown=hl.breakdown;
+    h.dcTotalHeatW=hl.totalHeatW;
+  }
+  h.exhaustACH=t.exhaustACH||0;
+  h.freshAirMethod='manual';h.freshAirCFM=0;
+  // Recalculate
+  if(typeof calcRoomCoolingLoad==='function')calcRoomCoolingLoad(area);
+}
+
+// ─── ASHRAE 62.1 Fresh Air Calculation ───
+// Returns fresh air in CFM
+function calcASHRAE62FreshAir(roomType,occupancy,areaM2,greenStd){
+var std=ASHRAE_62_1[roomType];
+if(!std)return 0;
+var Rp=std.Rp,Ra=std.Ra;
+// Green building multiplier
+var gf=1.0;
+if(greenStd==='leed')gf=1.30;
+else if(greenStd==='griha')gf=1.20;
+// Vbz = Rp × Pz + Ra × Az (ASHRAE 62.1 Eq 6.2.2.1)
+var Vbz_Ls=(Rp*occupancy+Ra*areaM2)*gf;
+// Convert L/s to CFM (1 L/s = 2.11888 CFM)
+return Math.ceil(Vbz_Ls*2.11888);
+}
+
+// ─── Sum lighting fixtures inside an area polygon ───
+function _sumFixtureLightingInArea(area){
+if(typeof EL_SOCKETS==='undefined'||!EL_SOCKETS.length)return 0;
+if(!area||!area.pts||area.pts.length<3)return 0;
+var total=0;
+EL_SOCKETS.forEach(function(sk){
+if(!sk.x||!sk.y)return;
+if(!ptInPoly(sk.x,sk.y,area.pts))return;
+var db=(typeof LIGHT_DB!=='undefined')?LIGHT_DB[sk.skType]:null;
+if(db&&db.watts)total+=db.watts;
+});
+return total;
+}
+
+// ─── Detect ARCH_WALLS bordering an area ───
+function detectWallsForArea(area){
+if(!area||!area.pts||area.pts.length<3)return{walls:[],glazing:[]};
+if(typeof ARCH_WALLS==='undefined'||!ARCH_WALLS.length)return{walls:[],glazing:[]};
+var walls=[],glazing=[];
+var floorHt=(typeof ARCH_FLOOR_HT!=='undefined'&&ARCH_FLOOR_HT.clearHeight)?ARCH_FLOOR_HT.clearHeight:3000;
+ARCH_WALLS.forEach(function(w){
+if(!w.p1||!w.p2)return;
+var mx=(w.p1.x+w.p2.x)/2,my=(w.p1.y+w.p2.y)/2;
+// Check if wall midpoint is near any edge of area polygon
+var near=false;
+for(var i=0;i<area.pts.length;i++){
+var j=(i+1)%area.pts.length;
+var d=dTL(mx,my,area.pts[i].x,area.pts[i].y,area.pts[j].x,area.pts[j].y);
+if(d<(w.props&&w.props.thk?w.props.thk/(typeof ppm!=='undefined'?ppm:50)*1.5:25)){near=true;break;}
+}
+if(!near)return;
+var lenM=w.lenM||0;
+var areaM2=lenM*(floorHt/1000);
+var entry={wallId:w.id,tag:w.tag||'',cat:(w.props&&w.props.cat)||'Internal',
+uVal:(w.props&&w.props.uVal)||2.5,area_m2:areaM2,thk:(w.props&&w.props.thk)||200,
+mat:(w.props&&w.props.name)||'Unknown'};
+if(w.type==='glazing'){
+entry.shgc=(w.props&&w.props.shgc)||0.5;
+entry.vlt=(w.props&&w.props.vlt)||0.6;
+glazing.push(entry);
+}else{
+walls.push(entry);
+}
+});
+return{walls:walls,glazing:glazing};
+}
+
+// ─── CLTD COOLING LOAD CALCULATION ENGINE ───
+function calcRoomCoolingLoad(area){
+if(!area||!area.hvac)return null;
+var h=area.hvac,P=PROJECT_HVAC_DESIGN;
+var m2=area.m2||0;if(!m2&&area.pts)m2=calcPolyArea(area.pts)/(ppm*ppm);
+var Ti=h.indoorTempC||P.indoorDB;
+var To=h.outdoorTempC||P.outdoorDB;
+var dT=To-Ti;
+// Method factors
+var method=P.calcMethod||'rts';
+var mf=CALC_METHOD_FACTORS[method]||CALC_METHOD_FACTORS.rts;
+var calc={envelopeW:0,solarW:0,lightingW:0,powerW:0,doorW:0,partitionW:0,customLoadW:0,
+peopleW_sensible:0,peopleW_latent:0,infiltrationW:0,freshAirW:0,
+totalSensibleW:0,totalLatentW:0,totalW:0,totalTR:0,totalCFM:0,freshAirCFM:0,method:mf.name};
+
+// 1. ENVELOPE — External Walls: orientation-aware
+if(h.walls&&h.walls.length){
+h.walls.forEach(function(w){
+var uVal=w.uVal||0.44;
+var A=w.area_m2||0;
+var orient=w.orientation||'N';
+if(w.cat==='External'){
+  if(method==='cltd'){
+    calc.envelopeW+=uVal*A*(CLTD_WALL[orient]||12)*mf.wall;
+  }else if(method==='hb'){
+    calc.envelopeW+=uVal*A*(dT+(SOL_AIR_DELTA[orient]||2))*mf.wall;
+  }else if(method==='tfm'){
+    calc.envelopeW+=uVal*A*dT*0.95*mf.wall;
+  }else{
+    calc.envelopeW+=uVal*A*dT*mf.wall;
+  }
+}else if(w.cat==='Internal'){
+  calc.envelopeW+=uVal*A*3*mf.wall;
+}else{
+  calc.partitionW+=uVal*A*dT*0.5*mf.wall;
+}
+});
+}
+// Glazing: conduction + solar (orientation-aware)
+if(h.glazing&&h.glazing.length){
+h.glazing.forEach(function(g){
+var uVal=g.uVal||2.8;
+var shgc=g.shgc||0.27;
+var A=g.area_m2||0;
+var orient=g.orientation||'N';
+calc.envelopeW+=uVal*A*dT*mf.glass;
+if(method==='cltd'){
+  calc.solarW+=A*(SCL_GLASS[orient]||280)*shgc*mf.solarMult;
+}else{
+  calc.solarW+=A*(BASE_SOLAR_GAINS[orient]||200)*shgc*mf.solarMult;
+}
+});
+}
+// Roof
+if(h.roofLoad==='applicable'){
+var roofU=0.5;
+var roofMat=h.roofMaterial||P.roofMaterial;
+if(roofMat&&BUILDING_MATERIALS.roof[roofMat])roofU=BUILDING_MATERIALS.roof[roofMat].u;
+if(method==='cltd'){
+  calc.envelopeW+=roofU*m2*CLTD_ROOF*mf.roof;
+}else if(method==='hb'){
+  calc.envelopeW+=roofU*m2*(dT+12)*mf.roof;
+}else{
+  calc.envelopeW+=roofU*m2*dT*1.2*mf.roof;
+}
+}
+// Floor
+if(h.floorLoad==='applicable'){
+var floorU=0;
+var floorMat=h.floorMaterial||P.floorMaterial;
+if(floorMat&&BUILDING_MATERIALS.floor[floorMat])floorU=BUILDING_MATERIALS.floor[floorMat].u;
+if(floorU>0){
+  var groundDT=floorU>1.0?dT*0.5:7;
+  calc.envelopeW+=floorU*m2*groundDT;
+}
+}
+// Ceiling
+if(h.ceilingLoad==='applicable'){
+var ceilU=0;
+var ceilMat=h.ceilingMaterial||P.ceilingMaterial;
+if(ceilMat&&BUILDING_MATERIALS.ceiling[ceilMat])ceilU=BUILDING_MATERIALS.ceiling[ceilMat].u;
+if(ceilU>0)calc.envelopeW+=ceilU*m2*dT*0.5;
+}
+// Doors
+var doorDef=h.doorType||P.doorType||'wood_50';
+var dMat=BUILDING_MATERIALS.door[doorDef];
+if(dMat){
+var dQty=h.doorQty||P.doorQty||0;
+var dArea=h.doorArea||P.doorArea||2.1;
+calc.doorW+=dMat.u*dArea*dQty*dT;
+var dInfCFM=(dMat.infCFM||0)*dQty;
+calc.infiltrationW+=dInfCFM*0.47195*1.2*dT;
+if(dMat.shgc>0)calc.solarW+=dArea*dQty*dMat.shgc*(P.shgfDefault||200)*mf.solarMult;
+}
+
+// 2. INTERNAL LOADS — Lighting
+if(h.lightingMode==='wpm2'){
+calc.lightingW=(h.lightingWpM2||0)*m2;
+}else if(h.lightingMode==='watts'){
+calc.lightingW=h.lightingWatts||0;
+}else if(h.lightingMode==='fixtures'){
+calc.lightingW=_sumFixtureLightingInArea(area);
+}
+if(method==='cltd')calc.lightingW*=CLF_FACTORS.lighting;
+else calc.lightingW*=mf.internal;
+
+// Equipment/Power
+if(h.powerMode==='wpm2'){
+calc.powerW=(h.powerWpM2||0)*m2;
+}else{
+calc.powerW=h.powerWatts||0;
+}
+if(method==='cltd')calc.powerW*=CLF_FACTORS.equipment;
+else calc.powerW*=mf.internal;
+
+// 3. PEOPLE
+var occ=h.occupancy||0;
+calc.peopleW_sensible=occ*(P.personSensible||75);
+calc.peopleW_latent=occ*(P.personLatent||55);
+if(method==='cltd')calc.peopleW_sensible*=CLF_FACTORS.people;
+else calc.peopleW_sensible*=mf.internal;
+
+// 4. INFILTRATION — Q = 1.2 × (Vol × ACH / 3.6) × dT
+var floorHt=(typeof ARCH_FLOOR_HT!=='undefined'&&ARCH_FLOOR_HT.clearHeight)?ARCH_FLOOR_HT.clearHeight/1000:3.0;
+var roomVol=m2*floorHt;
+var infiltLs=(roomVol*(h.infiltrationACH||0))/3.6;
+calc.infiltrationW+=1.2*infiltLs*dT;
+
+// 5. FRESH AIR (ventilation load)
+if(h.freshAirMethod==='ashrae'){
+calc.freshAirCFM=calcASHRAE62FreshAir(h.roomType,occ,m2,h.greenStd);
+}else{
+calc.freshAirCFM=h.freshAirCFM||0;
+}
+var faLs=calc.freshAirCFM*0.47195;
+calc.freshAirW=1.2*faLs*dT;
+
+// 6. CUSTOM LOAD (additional watts from template or user)
+calc.customLoadW=h.customLoadW||0;
+
+// 7. TOTALS
+calc.totalSensibleW=calc.envelopeW+calc.solarW+calc.lightingW+calc.powerW+
+  calc.peopleW_sensible+calc.infiltrationW+calc.doorW+calc.partitionW+calc.customLoadW;
+calc.totalLatentW=calc.peopleW_latent;
+calc.totalW=(calc.totalSensibleW+calc.totalLatentW)*(P.safetyFactor||1.10);
+calc.totalW+=calc.freshAirW*(P.safetyFactor||1.10);
+calc.totalTR=Math.round(calc.totalW/3517*100)/100;
+var supDT=P.supplyDeltaT||11;
+calc.totalCFM=Math.ceil(calc.totalSensibleW*(P.safetyFactor||1.1)*(P.ductLeakage||1.05)/(supDT*0.646));
+if(calc.totalCFM<0)calc.totalCFM=0;
+
+h.calc=calc;
+return calc;
+}
+
+// ─── IDU AUTO-SELECTION from VRF_IDU_DB ───
+function autoSelectIDU(area,preferBrand,preferType){
+if(!area||!area.hvac||!area.hvac.calc)return null;
+var reqKW=area.hvac.calc.totalW/1000;
+if(reqKW<=0)return null;
+preferBrand=preferBrand||'Daikin';
+preferType=preferType||'vrf_cass4';
+var db=VRF_IDU_DB[preferType];
+if(!db)return null;
+var models=db[preferBrand]||[];
+if(!models.length){
+// Try other brands
+var brands=Object.keys(db).filter(function(k){return k!=='name'&&k!=='cat'&&k!=='icon'&&k!=='esp';});
+for(var b=0;b<brands.length;b++){
+if(db[brands[b]]&&db[brands[b]].length){models=db[brands[b]];preferBrand=brands[b];break;}
+}
+}
+if(!models.length)return null;
+// Find smallest IDU >= required kW
+var best=null;
+models.forEach(function(m){
+var capKW=parseFloat(m.cap);
+if(isNaN(capKW))return;
+if(capKW>=reqKW){
+if(!best||capKW<parseFloat(best.cap)){best=m;}
+}
+});
+// If nothing big enough, pick largest
+if(!best)best=models[models.length-1];
+return{brand:preferBrand,type:preferType,typeName:db.name||preferType,model:best.model,capKW:parseFloat(best.cap),
+w:best.w,d:best.d,h:best.h,wt:best.wt,tag:best.tag||'IDU'};
+}
+
+// ─── GROUP TOTAL CALCULATION ───
+function calcGroupTotal(groupId){
+var grp=null;
+HVAC_GROUPS.forEach(function(g){if(g.id===groupId)grp=g;});
+if(!grp)return null;
+if(typeof AREAS==='undefined')return null;
+var totalTR=0,totalCFM=0,totalW=0;
+grp.roomIds.forEach(function(rid){
+AREAS.forEach(function(a){
+if(a.id===rid&&a.hvac&&a.hvac.calc){
+totalTR+=a.hvac.calc.totalTR||0;
+totalCFM+=a.hvac.calc.totalCFM||0;
+totalW+=a.hvac.calc.totalW||0;
+}
+});
+});
+grp.totalTR=Math.round(totalTR*100)/100;
+grp.totalCFM=totalCFM;
+grp.totalW=totalW;
+return grp;
+}
+
+// ─── ODU AUTO-SELECTION from VRF_ODU_DB ───
+function autoSelectODU(groupId,preferBrand){
+var grp=calcGroupTotal(groupId);
+if(!grp||!grp.totalW)return null;
+var reqKW=grp.totalW/1000;
+preferBrand=preferBrand||'Daikin';
+// Search ODU types
+var bestODU=null,bestType='';
+Object.keys(VRF_ODU_DB).forEach(function(tp){
+var db=VRF_ODU_DB[tp];
+var models=db[preferBrand]||[];
+models.forEach(function(m){
+var capKW=parseFloat(m.cap);
+if(isNaN(capKW))return;
+if(capKW>=reqKW){
+if(!bestODU||capKW<parseFloat(bestODU.cap)){bestODU=m;bestType=tp;}
+}
+});
+});
+if(!bestODU)return null;
+return{brand:preferBrand,type:bestType,model:bestODU.model,capKW:parseFloat(bestODU.cap),
+w:bestODU.w,d:bestODU.d,h:bestODU.h,wt:bestODU.wt};
+}
+
+console.log('\u2705 HVAC Cooling Load System: '+Object.keys(ROOM_TYPE_PRESETS).length+' room presets, '+Object.keys(ASHRAE_62_1).length+' ASHRAE 62.1 entries, '+Object.keys(CITY_DESIGN_DB).length+' city profiles');
+
 // ─── VRF FITTINGS DATABASE — Y-Joints, Branch Selectors, Accessories ───
 var VRF_FIT_DB={
 vrf_yjoint:{name:'Y-Joint (Refnet)',cat:'Y-Joint',icon:'⑂',w:120,h:80,
@@ -731,7 +1704,7 @@ function handleVrfClick(p){
     else if(pend.type.includes('duct'))defElev=2900;
     else if(pend.type.includes('cass'))defElev=2700;
     else if(pend.type==='vrf_tfa')defElev=0;
-    var item={id:Date.now(),x:p.x,y:p.y,tp:pend.type,cat:'vrf_idu',
+    var item={id:_uid(),x:p.x,y:p.y,tp:pend.type,cat:'vrf_idu',
       tag:tag,lb:m.model,brand:pend.brand,
       w:m.w,h:m.d,_angle:angle,
       model:m.model,cap:m.cap,hp:m.hp,wt:m.wt,
@@ -747,7 +1720,7 @@ function handleVrfClick(p){
   if(tool.s==='odu'&&window._vrfPendOdu){
     var pend2=window._vrfPendOdu;var m2=pend2.model;
     var tag2='ODU-'+String(vrfOduCounter++).padStart(2,'0');
-    var item2={id:Date.now(),x:p.x,y:p.y,tp:pend2.type,cat:'vrf_odu',
+    var item2={id:_uid(),x:p.x,y:p.y,tp:pend2.type,cat:'vrf_odu',
       tag:tag2,lb:m2.model,brand:pend2.brand,
       w:m2.w,h:m2.d||370,_angle:angle,
       model:m2.model,cap:m2.cap,hp:m2.hp,wt:m2.wt,
@@ -760,7 +1733,7 @@ function handleVrfClick(p){
   if(tool.s==='fit'&&window._vrfPendFit){
     var pend3=window._vrfPendFit;var s3=pend3.size;
     var tag3=(s3.tag||'VF')+'-'+String(vrfFitCounter++).padStart(2,'0');
-    var item3={id:Date.now(),x:p.x,y:p.y,tp:pend3.type,cat:'vrf_fit',
+    var item3={id:_uid(),x:p.x,y:p.y,tp:pend3.type,cat:'vrf_fit',
       tag:tag3,lb:s3.model,brand:s3.brand||'',
       w:pend3.dbEntry.w||150,h:pend3.dbEntry.h||80,_angle:angle,
       model:s3.model,fitName:pend3.dbEntry.name,fitCat:pend3.dbEntry.cat,
@@ -791,6 +1764,7 @@ function drawVrfItems(){
   var msub=getMepSub('hvac')||{tag:true};
   var mShow=getMepShow('hvac')||{tag:true};
   VRF_ITEMS.forEach(function(it){
+    if(typeof _hiddenSets!=='undefined'&&_hiddenSets.vrfItems&&_hiddenSets.vrfItems.has(it.id))return;
     var pw=mm2px(it.w)/2,ph=mm2px(it.h)/2;
     var isSelected=selIT&&selIT.id===it.id;
     var inMulti=multiSel.vrfItems&&multiSel.vrfItems.find(function(v){return v.id===it.id;});
@@ -2547,6 +3521,9 @@ function fireAutoSizeAll(silent){
   // ── Step 7: Place reducers at size transitions ──
   var reducerCount=_placeFireReducers();
 
+  // ── Step 7.5: Place tee/cross fittings at junctions ──
+  var junctionCount=_placeFireJunctionFittings();
+
   // ── Step 8: Place caps at dead-end open pipes ──
   var capCount=_placeFireCaps(firePipes);
 
@@ -2572,7 +3549,7 @@ function fireAutoSizeAll(silent){
   uSch();draw();
 
   var msg='🔥 Auto-Sized: '+sizeResult.resized+' pipes | '+sprinklers.length+' sprinklers | '+
-    sourcePipes.length+' source(s) | '+reducerCount+' reducers | '+capCount+' caps | Loss: '+pressResult.totalLoss.toFixed(3)+' bar';
+    sourcePipes.length+' source(s) | '+reducerCount+' reducers | '+junctionCount+' tee/cross | '+capCount+' caps | Loss: '+pressResult.totalLoss.toFixed(3)+' bar';
   if(!silent)document.getElementById('cMode').textContent=msg;
   console.log('✅ '+msg);
 
@@ -3105,6 +4082,77 @@ function _placeFireReducers(){
   return count;
 }
 
+// ═══ PLACE TEE/CROSS FITTINGS AT FIRE PIPE JUNCTIONS ═══
+function _placeFireJunctionFittings(){
+  var count=0;
+  // Remove old auto-placed junction fittings
+  PF=PF.filter(function(f){return !(f._autoJunction&&f._fireFitting);});
+
+  var firePipes=PP.filter(function(p){return PIPE_SYS[p.sys]&&PIPE_SYS[p.sys].isFire&&!p._isFireDrop;});
+  var SNAP=35;
+
+  // Build junction map — group pipe endpoints that meet at the same point
+  var jMap={};
+  firePipes.forEach(function(p){
+    ['start','end'].forEach(function(ep){
+      var px=Math.round(p[ep].x),py=Math.round(p[ep].y);
+      var key=px+'_'+py;
+      // Search for existing junction within SNAP
+      var found=null;
+      for(var k in jMap){
+        if(Math.sqrt((jMap[k].x-p[ep].x)**2+(jMap[k].y-p[ep].y)**2)<SNAP){found=k;break;}
+      }
+      if(found){
+        if(!jMap[found].tags[p.tag]){jMap[found].pipes.push(p);jMap[found].tags[p.tag]=true;}
+      }else{
+        var o={x:p[ep].x,y:p[ep].y,pipes:[p],tags:{}};o.tags[p.tag]=true;jMap[key]=o;
+      }
+    });
+  });
+
+  // Also count drop pipes connecting to each junction
+  var dropPipes=PP.filter(function(p){return p._isFireDrop;});
+  dropPipes.forEach(function(dp){
+    ['start','end'].forEach(function(ep){
+      for(var k in jMap){
+        if(Math.sqrt((jMap[k].x-dp[ep].x)**2+(jMap[k].y-dp[ep].y)**2)<SNAP){
+          if(!jMap[k].tags[dp.tag]){jMap[k].pipes.push(dp);jMap[k].tags[dp.tag]=true;}
+          break;
+        }
+      }
+    });
+  });
+
+  // Place fittings based on pipe count at junction
+  for(var k in jMap){
+    var j=jMap[k];
+    var pipeCount=j.pipes.length;
+    if(pipeCount<3)continue; // Need at least 3 pipes for a tee
+
+    // Check if reducer already exists here
+    var hasReducer=PF.some(function(f){return f._fireFitting&&f.tp==='reducer'&&Math.sqrt((f.x-j.x)**2+(f.y-j.y)**2)<SNAP;});
+
+    var tp=pipeCount>=4?'cross':'tee';
+    // Compute angle from dominant pipe direction
+    var mainPipe=j.pipes.reduce(function(best,p){
+      var l=Math.sqrt((p.end.x-p.start.x)**2+(p.end.y-p.start.y)**2);
+      return l>(best?best._l:0)?{p:p,_l:l}:best;
+    },null);
+    var ang=mainPipe?Math.atan2(mainPipe.p.end.y-mainPipe.p.start.y,mainPipe.p.end.x-mainPipe.p.start.x):0;
+    var col=PIPE_SYS[j.pipes[0].sys]?PIPE_SYS[j.pipes[0].sys].col:'#D50000';
+
+    PF.push({
+      id:Date.now()+count*7,tp:tp,sys:j.pipes[0].sys,x:j.x,y:j.y,
+      _angle:ang,size:parseInt(j.pipes[0].size)||25,
+      _autoJunction:true,_fireFitting:true,
+      tag:(tp==='cross'?'CX':'TE')+'-'+String(count+1).padStart(2,'0')
+    });
+    count++;
+  }
+  console.log('🔧 Placed '+count+' tee/cross junction fittings');
+  return count;
+}
+
 // ═══ PLACE CAPS AT DEAD-END OPEN PIPES ═══
 function _placeFireCaps(firePipes){
   var count=0;
@@ -3584,7 +4632,7 @@ function createFPTestPipes(){
   console.log('✅ PP.length AFTER first draw(): ' + PP.length);
   
   // Pan to show the test pipes
-  panX = -startX * zm + cv.width / 3;
+  panX = -startX * zm + _cvLogW / 3;
   panY = -startY * zm + 100;
   draw();
   console.log('✅ PP.length AFTER second draw(): ' + PP.length);
