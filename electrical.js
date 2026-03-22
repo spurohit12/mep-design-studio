@@ -389,6 +389,167 @@ var SOCKET_DB = {
         brands: { Systimax: 'M2000 2D+V', Panduit: 'CFPE3' },
         plan: { w: 20, h: 12 }, sym: '▽▽☎', is: 'TIA-568', desc: '2 Data + 1 Voice combo faceplate',
         conn: { connType: 'RJ45x2+RJ11', category: 'Cat6A+Cat3', standard: 'TIA-568' } },
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // ═══ CATEGORY: VOICE — RJ-14 Multi-Line Telephone Outlets ════════════
+    // ═══════════════════════════════════════════════════════════════════════
+    'RJ14_1J': { name: 'RJ-14 Single Jack (2-Line)', cat: 'Voice', rating: 'RJ14', watts: 0, voltage: 0, pins: 'RJ14 6P4C 2-Line', modules: 1,
+        plate: '1M', combos: [], sys: 'LV', ctrl: 'None', iec: 'SKT_RJ14_1', height_mm: 300, mount: 'wall',
+        render: { type: 'plate', cols: [{ t: 'rj14' }] },
+        brands: { Legrand: 'Myrius RJ14 2-Line', Schneider: 'Unica RJ14', Leviton: '40249-W 6P4C', Panduit: 'CFPK2' },
+        plan: { w: 12, h: 12 }, sym: '☎2', is: 'TIA-568 / FCC Part 68', desc: 'Single RJ-14 2-line telephone outlet — supports 2 concurrent lines on 6P4C connector',
+        conn: { connType: 'RJ14', category: 'Cat3', pinout: '6P4C 2-Line', standard: 'TIA-568 / FCC Part 68', jacks: 1, lines: 2 } },
+    'RJ14_2J': { name: 'RJ-14 Dual Jack (2×2-Line)', cat: 'Voice', rating: 'RJ14', watts: 0, voltage: 0, pins: 'RJ14×2 6P4C', modules: 2,
+        plate: '2M', combos: [], sys: 'LV', ctrl: 'None', iec: 'SKT_RJ14_2', height_mm: 300, mount: 'wall',
+        render: { type: 'plate', cols: [{ t: 'rj14' }, { t: 'rj14' }] },
+        brands: { Legrand: 'Myrius Dual RJ14', Leviton: '40244-W Dual', Panduit: 'CFPK4' },
+        plan: { w: 16, h: 12 }, sym: '☎☎2', is: 'TIA-568 / FCC Part 68', desc: 'Dual RJ-14 2-line telephone outlets — 4 lines total',
+        conn: { connType: 'RJ14', category: 'Cat3', pinout: '6P4C 2-Line', standard: 'TIA-568', jacks: 2, lines: 4 } },
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // ═══ CATEGORY: NETWORKING — Server Racks ═════════════════════════════
+    // ═══════════════════════════════════════════════════════════════════════
+    'RACK_SRV_42U': { name: 'Server Rack 42U (800×1000mm)', cat: 'Networking', rating: '42U', watts: 500, voltage: 230, pins: 'IEC 60309 32A', modules: 0,
+        plate: 'Floor Standing', combos: [], sys: 'IT', ctrl: 'PDU 32A', iec: 'IEC 60297 / EIA-310', height_mm: 0, mount: 'floor',
+        render: { type: 'rack', u: 42, w_mm: 800, d_mm: 1000 },
+        brands: { APC: 'NetShelter SX AR3150', Rittal: 'TS IT 5509.120', Schneider: 'NetShelter SX 42U', HPE: 'G2 P9K07A', CPI: 'GlobalFrame GF-Series' },
+        plan: { w: 80, h: 100 }, sym: '▣S42', is: 'TIA-942 / IEC 60297 / EIA-310-E / IS 1893',
+        desc: '42U server rack — 800mm W × 1000mm D, 2000mm H. Load capacity 1360kg static. Front/rear locking doors, cable management, grounding kit.',
+        conn: { connType: 'IEC 60309', rackUnits: 42, width_mm: 800, depth_mm: 1000, height_mm: 2000,
+            loadCapacity_kg: 1360, mounting: '19-inch EIA-310', ventilation: 'Perforated doors 64% open',
+            power: { pdu: '2× vertical PDU', input: '32A IEC 60309 3P+N+PE', outlets: '24× C13 + 6× C19' },
+            cooling: 'Front-to-rear airflow, compatible with in-row cooling',
+            cabling: { entry: 'Top/Bottom cable entry', management: 'Vertical cable organizers both sides' },
+            grounding: 'Bonding kit included, TIA-607 compliant' } },
+    'RACK_SRV_22U': { name: 'Server Rack 22U (600×800mm)', cat: 'Networking', rating: '22U', watts: 300, voltage: 230, pins: 'IEC 60309 16A', modules: 0,
+        plate: 'Floor Standing', combos: [], sys: 'IT', ctrl: 'PDU 16A', iec: 'IEC 60297 / EIA-310', height_mm: 0, mount: 'floor',
+        render: { type: 'rack', u: 22, w_mm: 600, d_mm: 800 },
+        brands: { APC: 'NetShelter SX AR3106', Rittal: 'TS IT 5507.120', Schneider: 'NetShelter SX 22U', HPE: 'G2 P9K08A' },
+        plan: { w: 60, h: 80 }, sym: '▣S22', is: 'TIA-942 / IEC 60297 / EIA-310-E',
+        desc: '22U server rack — 600mm W × 800mm D, 1090mm H. Mid-size server/comms rack. Load capacity 680kg.',
+        conn: { connType: 'IEC 60309', rackUnits: 22, width_mm: 600, depth_mm: 800, height_mm: 1090,
+            loadCapacity_kg: 680, mounting: '19-inch EIA-310', ventilation: 'Perforated doors',
+            power: { pdu: '1× vertical PDU', input: '16A IEC 60309', outlets: '12× C13 + 4× C19' },
+            cooling: 'Front-to-rear airflow', grounding: 'TIA-607 bonding kit' } },
+    'RACK_SRV_12U': { name: 'Server Rack 12U Wall-Mount (600×450mm)', cat: 'Networking', rating: '12U', watts: 150, voltage: 230, pins: '13A BS 1363', modules: 0,
+        plate: 'Wall Mount', combos: [], sys: 'IT', ctrl: 'PDU 13A', iec: 'IEC 60297 / EIA-310', height_mm: 1200, mount: 'wall',
+        render: { type: 'rack', u: 12, w_mm: 600, d_mm: 450 },
+        brands: { APC: 'NetShelter WX AR112', Rittal: 'FlatBox DK 7507', Schneider: 'Actassi Wall-Mount', Legrand: 'Linkeo 046251' },
+        plan: { w: 60, h: 45 }, sym: '▣S12', is: 'TIA-942 / IEC 60297 / EIA-310-E',
+        desc: '12U wall-mount server cabinet — 600mm W × 450mm D, 635mm H. Swing-out design, lockable glass door. Load capacity 60kg.',
+        conn: { connType: 'IEC 60320', rackUnits: 12, width_mm: 600, depth_mm: 450, height_mm: 635,
+            loadCapacity_kg: 60, mounting: '19-inch EIA-310', ventilation: 'Fan tray 2×120mm',
+            power: { pdu: '1× horizontal PDU', input: '13A BS 1363', outlets: '6× C13' },
+            cooling: 'Integrated fan tray', grounding: 'Earth bonding stud' } },
+
+    // ═══ CATEGORY: NETWORKING — Network Racks ════════════════════════════
+    'RACK_NET_42U': { name: 'Network Rack 42U (800×800mm)', cat: 'Networking', rating: '42U', watts: 200, voltage: 230, pins: 'IEC 60309 16A', modules: 0,
+        plate: 'Floor Standing', combos: [], sys: 'IT', ctrl: 'PDU 16A', iec: 'IEC 60297 / EIA-310', height_mm: 0, mount: 'floor',
+        render: { type: 'rack', u: 42, w_mm: 800, d_mm: 800 },
+        brands: { APC: 'NetShelter SX AR3340', Rittal: 'TS IT 5508.110', Panduit: 'N8222BC', Belden: 'XCS42U' },
+        plan: { w: 80, h: 80 }, sym: '▣N42', is: 'TIA-942 / TIA-568 / IEC 60297',
+        desc: '42U network distribution rack — 800mm W × 800mm D. Optimized for structured cabling with high-density patch panels.',
+        conn: { connType: 'IEC 60309', rackUnits: 42, width_mm: 800, depth_mm: 800, height_mm: 2000,
+            loadCapacity_kg: 1000, mounting: '19-inch EIA-310', ventilation: 'Perforated doors 78% open',
+            cabling: { entry: 'Top/Bottom/Side cable entry', management: 'Vertical + horizontal organizers', capacity: '720 cables Cat6A' },
+            power: { pdu: '2× vertical PDU', input: '16A IEC 60309', outlets: '12× C13' }, grounding: 'TIA-607' } },
+    'RACK_NET_22U': { name: 'Network Rack 22U (600×600mm)', cat: 'Networking', rating: '22U', watts: 100, voltage: 230, pins: '13A BS 1363', modules: 0,
+        plate: 'Floor Standing', combos: [], sys: 'IT', ctrl: 'PDU 13A', iec: 'IEC 60297', height_mm: 0, mount: 'floor',
+        render: { type: 'rack', u: 22, w_mm: 600, d_mm: 600 },
+        brands: { APC: 'NetShelter SX AR3106', Rittal: 'TS IT 5505.110', Panduit: 'N8222B', Legrand: 'Linkeo 046260' },
+        plan: { w: 60, h: 60 }, sym: '▣N22', is: 'TIA-568 / IEC 60297',
+        desc: '22U network rack — 600mm W × 600mm D. Floor distribution frame for structured cabling.',
+        conn: { connType: 'IEC 60320', rackUnits: 22, width_mm: 600, depth_mm: 600, height_mm: 1090,
+            loadCapacity_kg: 500, mounting: '19-inch EIA-310', cabling: { capacity: '360 cables Cat6A' },
+            power: { pdu: '1× vertical PDU', input: '13A', outlets: '8× C13' }, grounding: 'TIA-607' } },
+    'RACK_NET_12U': { name: 'Network Rack 12U Wall-Mount (600×400mm)', cat: 'Networking', rating: '12U', watts: 50, voltage: 230, pins: '13A BS 1363', modules: 0,
+        plate: 'Wall Mount', combos: [], sys: 'IT', ctrl: 'PDU 6-way', iec: 'IEC 60297', height_mm: 1200, mount: 'wall',
+        render: { type: 'rack', u: 12, w_mm: 600, d_mm: 400 },
+        brands: { APC: 'NetShelter WX AR100', Rittal: 'FlatBox DK 7507', Legrand: 'Linkeo 046251', Digitus: 'DN-WU19 12U' },
+        plan: { w: 60, h: 40 }, sym: '▣N12', is: 'TIA-568 / IEC 60297',
+        desc: '12U wall-mount network cabinet — 600mm W × 400mm D. For floor/zone distribution.',
+        conn: { connType: 'IEC 60320', rackUnits: 12, width_mm: 600, depth_mm: 400, height_mm: 635,
+            loadCapacity_kg: 60, mounting: '19-inch', cabling: { capacity: '144 cables Cat6A' },
+            power: { pdu: '1× horizontal', outlets: '6× 13A' }, grounding: 'Earth stud' } },
+
+    // ═══ CATEGORY: NETWORKING — ISP Racks ════════════════════════════════
+    'RACK_ISP_42U': { name: 'ISP Rack 42U (800×1000mm)', cat: 'Networking', rating: '42U', watts: 400, voltage: 230, pins: 'IEC 60309 32A', modules: 0,
+        plate: 'Floor Standing', combos: [], sys: 'IT', ctrl: 'PDU 32A Metered', iec: 'IEC 60297 / ANSI/TIA-942', height_mm: 0, mount: 'floor',
+        render: { type: 'rack', u: 42, w_mm: 800, d_mm: 1000 },
+        brands: { APC: 'NetShelter SX AR3150', Rittal: 'TS IT 5509.120', CPI: 'MegaFrame', Chatsworth: 'F-Series' },
+        plan: { w: 80, h: 100 }, sym: '▣I42', is: 'TIA-942 / IEC 60297 / ISO 24764',
+        desc: 'ISP/Telecom demarcation rack — 42U for ISP equipment, ODF, media converters, ONT/OLT. Dual PDU metered.',
+        conn: { connType: 'IEC 60309', rackUnits: 42, width_mm: 800, depth_mm: 1000, height_mm: 2000,
+            loadCapacity_kg: 1360, mounting: '19-inch EIA-310',
+            power: { pdu: '2× vertical PDU metered/switched', input: '32A 3P+N+PE', outlets: '24× C13 + 6× C19' },
+            fiber: { odf: 'Fiber patch panel 24/48-port LC/SC', splitter: '1:32 PLC splitter tray' },
+            cabling: { entry: 'Top/Bottom', management: 'High-density vertical organizers' }, grounding: 'TIA-607 TMGB connection' } },
+    'RACK_ISP_22U': { name: 'ISP Rack 22U (600×800mm)', cat: 'Networking', rating: '22U', watts: 200, voltage: 230, pins: 'IEC 60309 16A', modules: 0,
+        plate: 'Floor Standing', combos: [], sys: 'IT', ctrl: 'PDU 16A', iec: 'IEC 60297', height_mm: 0, mount: 'floor',
+        render: { type: 'rack', u: 22, w_mm: 600, d_mm: 800 },
+        brands: { APC: 'NetShelter SX 22U', Rittal: 'TS IT 5507', Legrand: 'Linkeo 22U', Chatsworth: 'F-Series 22U' },
+        plan: { w: 60, h: 80 }, sym: '▣I22', is: 'TIA-942 / IEC 60297',
+        desc: 'ISP/Telecom demarcation rack 22U — for small/medium ISP entry point, ODF, ONT/OLT, media converters.',
+        conn: { connType: 'IEC 60309', rackUnits: 22, width_mm: 600, depth_mm: 800, height_mm: 1090,
+            loadCapacity_kg: 680, mounting: '19-inch',
+            power: { pdu: '1× vertical PDU', input: '16A', outlets: '12× C13 + 2× C19' },
+            fiber: { odf: '24-port LC/SC patch panel' }, grounding: 'TIA-607' } },
+
+    // ═══ CATEGORY: NETWORKING — Patch Panels ═════════════════════════════
+    'PATCH_24_6A': { name: 'Patch Panel 24-Port Cat6A (1U)', cat: 'Networking', rating: 'Cat6A', watts: 0, voltage: 0, pins: 'RJ45×24 Cat6A Shielded', modules: 24,
+        plate: '1U 19-inch', combos: [], sys: 'IT', ctrl: 'None', iec: 'ISO 11801 / TIA-568.2-D', height_mm: 0, mount: 'rack',
+        render: { type: 'patch', ports: 24, cat: 'Cat6A' },
+        brands: { Systimax: 'GigaSPEED X10D 360 24P', Panduit: 'CP24BLY Cat6A', CommScope: 'MiNo6A-U-24', Legrand: 'LCS3 24P Cat6A', Belden: 'AX104596' },
+        plan: { w: 48, h: 4.4 }, sym: 'PP24-6A', is: 'TIA-568.2-D / ISO 11801-1 / IEC 11801',
+        desc: '24-port Cat6A shielded patch panel — 1U 19-inch rack mount. 10GBase-T ready, 500MHz bandwidth. Keystone or integrated.',
+        conn: { connType: 'RJ45', category: 'Cat6A', shielded: true, ports: 24, rackUnits: 1, bandwidth_MHz: 500,
+            standard: 'TIA-568.2-D', performance: '10GBASE-T / IEEE 802.3an',
+            termination: 'IDC 110-type punchdown or toolless keystone',
+            labeling: 'Sliding label holder with numbering 1-24' } },
+    'PATCH_48_6A': { name: 'Patch Panel 48-Port Cat6A (2U)', cat: 'Networking', rating: 'Cat6A', watts: 0, voltage: 0, pins: 'RJ45×48 Cat6A Shielded', modules: 48,
+        plate: '2U 19-inch', combos: [], sys: 'IT', ctrl: 'None', iec: 'ISO 11801 / TIA-568.2-D', height_mm: 0, mount: 'rack',
+        render: { type: 'patch', ports: 48, cat: 'Cat6A' },
+        brands: { Systimax: 'GigaSPEED X10D 360 48P', Panduit: 'CP48BLY Cat6A', CommScope: 'MiNo6A-U-48', Belden: 'AX104599' },
+        plan: { w: 48, h: 8.8 }, sym: 'PP48-6A', is: 'TIA-568.2-D / ISO 11801-1',
+        desc: '48-port Cat6A shielded patch panel — 2U 19-inch. High-density 10G backbone distribution.',
+        conn: { connType: 'RJ45', category: 'Cat6A', shielded: true, ports: 48, rackUnits: 2, bandwidth_MHz: 500,
+            standard: 'TIA-568.2-D', performance: '10GBASE-T',
+            termination: 'IDC 110-type or toolless keystone' } },
+    'PATCH_24_6': { name: 'Patch Panel 24-Port Cat6 (1U)', cat: 'Networking', rating: 'Cat6', watts: 0, voltage: 0, pins: 'RJ45×24 Cat6 UTP', modules: 24,
+        plate: '1U 19-inch', combos: [], sys: 'IT', ctrl: 'None', iec: 'ISO 11801 / TIA-568-C.2', height_mm: 0, mount: 'rack',
+        render: { type: 'patch', ports: 24, cat: 'Cat6' },
+        brands: { Systimax: 'GigaSPEED XL 24P', Panduit: 'DP24688TGY', CommScope: 'MiNo6-U-24', Legrand: 'LCS3 24P Cat6', Belden: 'AX103255' },
+        plan: { w: 48, h: 4.4 }, sym: 'PP24-6', is: 'TIA-568-C.2 / ISO 11801',
+        desc: '24-port Cat6 UTP patch panel — 1U 19-inch. 1GBase-T ready, 250MHz bandwidth.',
+        conn: { connType: 'RJ45', category: 'Cat6', shielded: false, ports: 24, rackUnits: 1, bandwidth_MHz: 250,
+            standard: 'TIA-568-C.2', performance: '1000BASE-T / IEEE 802.3ab',
+            termination: 'IDC 110-type punchdown' } },
+    'PATCH_48_6': { name: 'Patch Panel 48-Port Cat6 (2U)', cat: 'Networking', rating: 'Cat6', watts: 0, voltage: 0, pins: 'RJ45×48 Cat6 UTP', modules: 48,
+        plate: '2U 19-inch', combos: [], sys: 'IT', ctrl: 'None', iec: 'ISO 11801 / TIA-568-C.2', height_mm: 0, mount: 'rack',
+        render: { type: 'patch', ports: 48, cat: 'Cat6' },
+        brands: { Systimax: 'GigaSPEED XL 48P', Panduit: 'DP48688TGY', Belden: 'AX103258' },
+        plan: { w: 48, h: 8.8 }, sym: 'PP48-6', is: 'TIA-568-C.2 / ISO 11801',
+        desc: '48-port Cat6 UTP patch panel — 2U 19-inch. High-density 1G distribution.',
+        conn: { connType: 'RJ45', category: 'Cat6', shielded: false, ports: 48, rackUnits: 2, bandwidth_MHz: 250,
+            standard: 'TIA-568-C.2', performance: '1000BASE-T' } },
+    'PATCH_24_5E': { name: 'Patch Panel 24-Port Cat5e (1U)', cat: 'Networking', rating: 'Cat5e', watts: 0, voltage: 0, pins: 'RJ45×24 Cat5e UTP', modules: 24,
+        plate: '1U 19-inch', combos: [], sys: 'IT', ctrl: 'None', iec: 'TIA-568-C.2 / ISO 11801', height_mm: 0, mount: 'rack',
+        render: { type: 'patch', ports: 24, cat: 'Cat5e' },
+        brands: { Panduit: 'DP245E88TGY', Legrand: 'LCS3 24P Cat5e', Belden: 'AX103115', Digitus: 'DN-91524U' },
+        plan: { w: 48, h: 4.4 }, sym: 'PP24-5E', is: 'TIA-568-C.2 / ISO 11801',
+        desc: '24-port Cat5e UTP patch panel — 1U 19-inch. 100/1000Base-T, 100MHz bandwidth.',
+        conn: { connType: 'RJ45', category: 'Cat5e', shielded: false, ports: 24, rackUnits: 1, bandwidth_MHz: 100,
+            standard: 'TIA-568-C.2', performance: '1000BASE-T / 100BASE-TX',
+            termination: 'IDC 110-type punchdown' } },
+    'PATCH_48_5E': { name: 'Patch Panel 48-Port Cat5e (2U)', cat: 'Networking', rating: 'Cat5e', watts: 0, voltage: 0, pins: 'RJ45×48 Cat5e UTP', modules: 48,
+        plate: '2U 19-inch', combos: [], sys: 'IT', ctrl: 'None', iec: 'TIA-568-C.2 / ISO 11801', height_mm: 0, mount: 'rack',
+        render: { type: 'patch', ports: 48, cat: 'Cat5e' },
+        brands: { Panduit: 'DP485E88TGY', Belden: 'AX103118', Digitus: 'DN-91548U' },
+        plan: { w: 48, h: 8.8 }, sym: 'PP48-5E', is: 'TIA-568-C.2 / ISO 11801',
+        desc: '48-port Cat5e UTP patch panel — 2U 19-inch. Legacy voice/data distribution.',
+        conn: { connType: 'RJ45', category: 'Cat5e', shielded: false, ports: 48, rackUnits: 2, bandwidth_MHz: 100,
+            standard: 'TIA-568-C.2', performance: '1000BASE-T' } },
+
     // ═══════════════════════════════════════════════════════════════════════
     // ═══ CATEGORY: SENSOR — PIR / Motion / Occupancy / Vacancy ═══════════
     // ═══════════════════════════════════════════════════════════════════════
@@ -798,7 +959,110 @@ var SOCKET_DB = {
         plate: '2M', combos: ['5A_SW'], sys: 'RAW', ctrl: '5A Switch', equip: 'TV/Display', defaultLoad: 150, _diversity: 0.8, mount: 'wall', height_mm: 1200,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'AV', sysType: 'balanced', apparent: 167 },
         brands: { Legrand: 'Myrius' }, plan: { w: 16, h: 16 }, sym: 'TV', is: 'IS 1293',
-        desc: 'LED TV/Display (80-200W, diversity 0.8)' }
+        desc: 'LED TV/Display (80-200W, diversity 0.8)' },
+    // ═══ CATEGORY: DATA — Structured Cabling RJ45 Outlets ═══
+    'DATA_CAT6A_1': { name: 'Cat6A Data Outlet Single', cat: 'Data', rating: '10G', watts: 0, voltage: 0, pins: 'RJ45', modules: 1,
+        plate: '1M', combos: ['RJ45'], sys: 'DATA', ctrl: 'Patch Panel', equip: 'Data', defaultLoad: 0, _diversity: 1.0, mount: 'wall', height_mm: 300,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Data', sysType: 'SCS', apparent: 0 },
+        brands: { Legrand: 'Myrius Cat6A', 'R&M': 'Cat6A', Molex: 'GigaSpeed X10D' }, plan: { w: 12, h: 12 }, sym: '▽', is: 'TIA-568/ISO 11801',
+        desc: 'Cat6A RJ45 single data outlet — 10 Gbps, TIA-568-C.2-1' },
+    'DATA_CAT6A_2': { name: 'Cat6A Data Outlet Dual', cat: 'Data', rating: '10G', watts: 0, voltage: 0, pins: 'RJ45×2', modules: 2,
+        plate: '2M', combos: ['RJ45','RJ45'], sys: 'DATA', ctrl: 'Patch Panel', equip: 'Data', defaultLoad: 0, _diversity: 1.0, mount: 'wall', height_mm: 300,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Data', sysType: 'SCS', apparent: 0 },
+        brands: { Legrand: 'Myrius Cat6A Dual', 'R&M': 'Cat6A Dual' }, plan: { w: 14, h: 12 }, sym: '▽▽', is: 'TIA-568/ISO 11801',
+        desc: 'Cat6A RJ45 dual data outlet — 2×10 Gbps' },
+    'DATA_CAT6A_4': { name: 'Cat6A Data Outlet Quad', cat: 'Data', rating: '10G', watts: 0, voltage: 0, pins: 'RJ45×4', modules: 4,
+        plate: '4M', combos: ['RJ45','RJ45','RJ45','RJ45'], sys: 'DATA', ctrl: 'Patch Panel', equip: 'Data', defaultLoad: 0, _diversity: 1.0, mount: 'wall', height_mm: 300,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Data', sysType: 'SCS', apparent: 0 },
+        brands: { Legrand: 'Myrius Cat6A Quad' }, plan: { w: 16, h: 14 }, sym: '▽4', is: 'TIA-568/ISO 11801',
+        desc: 'Cat6A RJ45 quad data outlet — 4×10 Gbps workstation' },
+    'DATA_CAT5E_1': { name: 'Cat5e Data Outlet Single', cat: 'Data', rating: '1G', watts: 0, voltage: 0, pins: 'RJ45', modules: 1,
+        plate: '1M', combos: ['RJ45'], sys: 'DATA', ctrl: 'Patch Panel', equip: 'Data', defaultLoad: 0, _diversity: 1.0, mount: 'wall', height_mm: 300,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Data', sysType: 'SCS', apparent: 0 },
+        brands: { Legrand: 'Myrius Cat5e', 'R&M': 'Cat5e' }, plan: { w: 12, h: 12 }, sym: '▽5', is: 'TIA-568/ISO 11801',
+        desc: 'Cat5e RJ45 single data outlet — 1 Gbps' },
+    'DATA_CAT6A_FLOOR': { name: 'Cat6A Floor Box Data', cat: 'Data', rating: '10G', watts: 0, voltage: 0, pins: 'RJ45×2', modules: 2,
+        plate: 'Floor Box', combos: ['RJ45','RJ45'], sys: 'DATA', ctrl: 'Patch Panel', equip: 'Data', defaultLoad: 0, _diversity: 1.0, mount: 'floor', height_mm: 0,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Data', sysType: 'SCS', apparent: 0 },
+        brands: { Legrand: 'Pop-Up Cat6A' }, plan: { w: 16, h: 16 }, sym: '⊡▽', is: 'TIA-568',
+        desc: 'Floor box with dual Cat6A data — open office/conference' },
+    'DATA_FIBER_SC': { name: 'Fiber Optic SC Outlet', cat: 'Data', rating: '100G', watts: 0, voltage: 0, pins: 'SC Duplex', modules: 1,
+        plate: '1M', combos: ['SC'], sys: 'DATA', ctrl: 'ODF', equip: 'Fiber', defaultLoad: 0, _diversity: 1.0, mount: 'wall', height_mm: 300,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Data', sysType: 'Fiber', apparent: 0 },
+        brands: { Corning: 'SC Duplex', 'R&M': 'FO SC' }, plan: { w: 12, h: 12 }, sym: '◊F', is: 'ISO 11801',
+        desc: 'Fiber optic SC duplex outlet — backbone/server connections' },
+    'DATA_FIBER_LC': { name: 'Fiber Optic LC Outlet', cat: 'Data', rating: '100G', watts: 0, voltage: 0, pins: 'LC Duplex', modules: 1,
+        plate: '1M', combos: ['LC'], sys: 'DATA', ctrl: 'ODF', equip: 'Fiber', defaultLoad: 0, _diversity: 1.0, mount: 'wall', height_mm: 300,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Data', sysType: 'Fiber', apparent: 0 },
+        brands: { Corning: 'LC Duplex', 'R&M': 'FO LC' }, plan: { w: 12, h: 12 }, sym: '◊L', is: 'ISO 11801',
+        desc: 'Fiber optic LC duplex outlet — high-density server' },
+    // ═══ CATEGORY: VOICE — Telephone RJ11/RJ14 Outlets ═══
+    'VOICE_RJ11_1': { name: 'RJ-11 Voice Single (1-Line)', cat: 'Voice', rating: '48V DC', watts: 0, voltage: 48, pins: 'RJ11', modules: 1,
+        plate: '1M', combos: ['RJ11'], sys: 'DATA', ctrl: 'EPABX', equip: 'Phone', defaultLoad: 0, _diversity: 0.5, mount: 'wall', height_mm: 300,
+        conn: { voltage: 48, poles: 0, pf: 1, loadClass: 'Voice', sysType: 'Phone', apparent: 0 },
+        brands: { Legrand: 'Myrius RJ11', Panasonic: 'RJ11' }, plan: { w: 12, h: 12 }, sym: '☎', is: 'TIA-568/IS 11658',
+        desc: 'RJ-11 single line telephone outlet — analog/VoIP' },
+    'VOICE_RJ14_2': { name: 'RJ-14 Voice Dual (2-Line)', cat: 'Voice', rating: '48V DC', watts: 0, voltage: 48, pins: 'RJ14', modules: 1,
+        plate: '1M', combos: ['RJ14'], sys: 'DATA', ctrl: 'EPABX', equip: 'Phone', defaultLoad: 0, _diversity: 0.5, mount: 'wall', height_mm: 300,
+        conn: { voltage: 48, poles: 0, pf: 1, loadClass: 'Voice', sysType: 'Phone', apparent: 0 },
+        brands: { Legrand: 'Myrius RJ14' }, plan: { w: 12, h: 12 }, sym: '☎2', is: 'TIA-568',
+        desc: 'RJ-14 dual line telephone outlet' },
+    'VOICE_DATA_COMBO': { name: 'Data+Voice Combo (RJ45+RJ11)', cat: 'Voice', rating: '10G+48V', watts: 0, voltage: 230, pins: 'RJ45+RJ11', modules: 2,
+        plate: '2M', combos: ['RJ45','RJ11'], sys: 'DATA', ctrl: 'Patch+EPABX', equip: 'Data+Phone', defaultLoad: 0, _diversity: 0.8, mount: 'wall', height_mm: 300,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Data+Voice', sysType: 'SCS', apparent: 0 },
+        brands: { Legrand: 'Myrius Combo', 'R&M': 'Combo' }, plan: { w: 14, h: 14 }, sym: '▽☎', is: 'TIA-568/ISO 11801',
+        desc: 'Combined Cat6A data + RJ11 voice in single plate' },
+    // ═══ CATEGORY: NETWORKING — Racks, Patch Panels, Switches, APs ═══
+    'NET_RACK_42U': { name: 'Server Rack 42U (600×1000)', cat: 'Networking', rating: '42U', watts: 0, voltage: 0, pins: 'N/A', modules: 0,
+        plate: 'N/A', combos: [], sys: 'DATA', ctrl: 'N/A', equip: 'Rack', defaultLoad: 0, _diversity: 1.0, mount: 'floor', height_mm: 0,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Infrastructure', sysType: 'SCS', apparent: 0 },
+        brands: { APC: 'NetShelter SX', Rittal: 'TS IT', Legrand: 'LCS3' }, plan: { w: 24, h: 40 }, sym: '▣S', is: 'TIA-942/EIA-310',
+        desc: '42U server rack 600×1000mm — TIA-942 compliant' },
+    'NET_RACK_24U': { name: 'Network Rack 24U (600×600)', cat: 'Networking', rating: '24U', watts: 0, voltage: 0, pins: 'N/A', modules: 0,
+        plate: 'N/A', combos: [], sys: 'DATA', ctrl: 'N/A', equip: 'Rack', defaultLoad: 0, _diversity: 1.0, mount: 'floor', height_mm: 0,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Infrastructure', sysType: 'SCS', apparent: 0 },
+        brands: { APC: 'NetShelter SX', Rittal: 'TS' }, plan: { w: 24, h: 24 }, sym: '▣N', is: 'TIA-568/EIA-310',
+        desc: '24U network/distribution rack 600×600mm' },
+    'NET_RACK_12U': { name: 'Wall-Mount Rack 12U', cat: 'Networking', rating: '12U', watts: 0, voltage: 0, pins: 'N/A', modules: 0,
+        plate: 'N/A', combos: [], sys: 'DATA', ctrl: 'N/A', equip: 'Rack', defaultLoad: 0, _diversity: 1.0, mount: 'wall', height_mm: 1500,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Infrastructure', sysType: 'SCS', apparent: 0 },
+        brands: { APC: 'NetShelter WX', Legrand: 'LCS3 Wall' }, plan: { w: 20, h: 16 }, sym: '▣W', is: 'TIA-568',
+        desc: '12U wall-mount cabinet — IDF/floor distribution' },
+    'NET_PATCH_24': { name: 'Patch Panel 24-Port Cat6A', cat: 'Networking', rating: '10G', watts: 0, voltage: 0, pins: 'RJ45×24', modules: 1,
+        plate: '1U', combos: [], sys: 'DATA', ctrl: 'Rack', equip: 'Patch', defaultLoad: 0, _diversity: 1.0, mount: 'rack', height_mm: 0,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Infrastructure', sysType: 'SCS', apparent: 0 },
+        brands: { 'R&M': 'Cat6A 24P', Molex: 'GigaSpeed', Legrand: 'LCS3' }, plan: { w: 18, h: 8 }, sym: 'PP', is: 'TIA-568',
+        desc: '24-port Cat6A loaded patch panel — 1U rack mount' },
+    'NET_PATCH_48': { name: 'Patch Panel 48-Port Cat6A', cat: 'Networking', rating: '10G', watts: 0, voltage: 0, pins: 'RJ45×48', modules: 2,
+        plate: '2U', combos: [], sys: 'DATA', ctrl: 'Rack', equip: 'Patch', defaultLoad: 0, _diversity: 1.0, mount: 'rack', height_mm: 0,
+        conn: { voltage: 0, poles: 0, pf: 1, loadClass: 'Infrastructure', sysType: 'SCS', apparent: 0 },
+        brands: { 'R&M': 'Cat6A 48P', Molex: 'GigaSpeed' }, plan: { w: 18, h: 10 }, sym: 'PP48', is: 'TIA-568',
+        desc: '48-port Cat6A loaded patch panel — 2U rack mount' },
+    'NET_SWITCH_24': { name: 'Network Switch 24-Port PoE+', cat: 'Networking', rating: '1G PoE+', watts: 370, voltage: 230, pins: 'RJ45×24+SFP×4', modules: 1,
+        plate: '1U', combos: [], sys: 'UPS', ctrl: 'Rack', equip: 'Switch', defaultLoad: 370, _diversity: 0.8, mount: 'rack', height_mm: 0,
+        conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'IT', sysType: 'SCS', apparent: 411 },
+        brands: { Cisco: 'C9200L-24P', HPE: 'Aruba 2930F', Juniper: 'EX2300-24P' }, plan: { w: 18, h: 8 }, sym: 'SW', is: 'IEEE 802.3at',
+        desc: '24-port PoE+ managed switch — 370W PoE budget' },
+    'NET_SWITCH_48': { name: 'Network Switch 48-Port PoE+', cat: 'Networking', rating: '1G PoE+', watts: 740, voltage: 230, pins: 'RJ45×48+SFP×4', modules: 2,
+        plate: '2U', combos: [], sys: 'UPS', ctrl: 'Rack', equip: 'Switch', defaultLoad: 740, _diversity: 0.8, mount: 'rack', height_mm: 0,
+        conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'IT', sysType: 'SCS', apparent: 822 },
+        brands: { Cisco: 'C9200-48P', HPE: 'Aruba 2930F-48P' }, plan: { w: 18, h: 10 }, sym: 'SW48', is: 'IEEE 802.3at',
+        desc: '48-port PoE+ managed switch — 740W PoE budget' },
+    'NET_UPS_1KVA': { name: 'Network UPS 1kVA Online', cat: 'Networking', rating: '1kVA', watts: 900, voltage: 230, pins: 'IEC C14', modules: 2,
+        plate: '2U', combos: [], sys: 'UPS', ctrl: 'Rack', equip: 'UPS', defaultLoad: 900, _diversity: 1.0, mount: 'rack', height_mm: 0,
+        conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'IT', sysType: 'Power', apparent: 1000 },
+        brands: { APC: 'SRT1000RMXLI', Vertiv: 'GXT5-1000IRT2UXL' }, plan: { w: 18, h: 10 }, sym: 'UPS', is: 'IS 16270',
+        desc: '1kVA online UPS — rack mount for network equipment' },
+    'NET_AP_WIFI6': { name: 'WiFi 6 Access Point (Indoor)', cat: 'Networking', rating: 'WiFi 6', watts: 25, voltage: 48, pins: 'RJ45 PoE', modules: 0,
+        plate: 'N/A', combos: [], sys: 'DATA', ctrl: 'PoE Switch', equip: 'WiFi AP', defaultLoad: 25, _diversity: 1.0, mount: 'ceiling', height_mm: 3000,
+        conn: { voltage: 48, poles: 0, pf: 1, loadClass: 'IT', sysType: 'WiFi', apparent: 25 },
+        brands: { Cisco: 'C9120AXI', HPE: 'AP-535', Ruckus: 'R750' }, plan: { w: 14, h: 14 }, sym: '📶', is: 'IEEE 802.11ax',
+        desc: 'WiFi 6 (802.11ax) indoor ceiling AP — PoE powered' },
+    'NET_AP_WIFI7': { name: 'WiFi 7 Access Point (Indoor)', cat: 'Networking', rating: 'WiFi 7', watts: 30, voltage: 48, pins: 'RJ45 PoE++', modules: 0,
+        plate: 'N/A', combos: [], sys: 'DATA', ctrl: 'PoE Switch', equip: 'WiFi AP', defaultLoad: 30, _diversity: 1.0, mount: 'ceiling', height_mm: 3000,
+        conn: { voltage: 48, poles: 0, pf: 1, loadClass: 'IT', sysType: 'WiFi', apparent: 30 },
+        brands: { Cisco: 'CW9176I', HPE: 'AP-735' }, plan: { w: 14, h: 14 }, sym: '📶7', is: 'IEEE 802.11be',
+        desc: 'WiFi 7 (802.11be) indoor ceiling AP — PoE++ powered' }
 };
 // ═══ Auto-enrich SOCKET_DB: ensure all entries have conn/va/pf for BOQ ═══
 (function () {
@@ -6821,14 +7085,14 @@ function showSocketPicker(category) {
     var pop = document.createElement('div');
     pop.id = 'socketPickerPop';
     pop.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:999999;background:#fff;border:2px solid #1A237E;border-radius:10px;padding:0;box-shadow:0 8px 24px rgba(0,0,0,0.3);font-family:Outfit;min-width:500px;max-width:700px;max-height:80vh;overflow-y:auto;';
-    var catColors = { Office: '#4CAF50', General: '#2196F3', Kitchen: '#BF360C', Vending: '#E65100', Utility: '#1B5E20', Outdoor: '#01579B', Industrial: '#9C27B0', Data: '#1565C0', Voice: '#00897B', ALL: '#1A237E' };
-    var catIcons = { Office: '🏢', General: '🔌', Kitchen: '🍳', Vending: '🏭', Utility: '🔧', Outdoor: '🌧', Industrial: '⚙', Data: '▽', Voice: '☎', ALL: '📋' };
+    var catColors = { Office: '#4CAF50', General: '#2196F3', Kitchen: '#BF360C', Vending: '#E65100', Utility: '#1B5E20', Outdoor: '#01579B', Industrial: '#9C27B0', Data: '#1565C0', Voice: '#00897B', Networking: '#37474F', ALL: '#1A237E' };
+    var catIcons = { Office: '🏢', General: '🔌', Kitchen: '🍳', Vending: '🏭', Utility: '🔧', Outdoor: '🌧', Industrial: '⚙', Data: '▽', Voice: '☎', Networking: '▣', ALL: '📋' };
     var col = catColors[category] || '#1A237E';
     var h = '<div style="background:' + col + ';color:#fff;padding:10px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center">';
     h += '<span style="font-weight:700;font-size:0.9rem">' + (catIcons[category] || '') + ' ' + (category === 'ALL' ? 'All Socket Categories' : category + ' Sockets') + '</span>';
     h += '<div style="display:flex;gap:4px">';
     if (category === 'ALL') {
-        ['Office', 'General', 'Kitchen', 'Vending', 'Utility', 'Outdoor', 'Industrial'].forEach(function (c) {
+        ['Office', 'General', 'Kitchen', 'Vending', 'Utility', 'Outdoor', 'Industrial', 'Data', 'Voice', 'Networking'].forEach(function (c) {
             h += '<button onclick="document.getElementById(\'socketPickerPop\').remove();showSocketPicker(\'' + c + '\')" style="padding:2px 6px;border:1px solid rgba(255,255,255,0.4);border-radius:3px;background:rgba(255,255,255,0.15);color:#fff;cursor:pointer;font-size:0.6rem;font-weight:600">' + (catIcons[c] || '') + c + '</button>';
         });
     }
@@ -7381,6 +7645,9 @@ function confirmPlaceRW(rwType) {
 function drawElectricalElements() {
     if (!EL_RACEWAYS || !EL_CTRAYS || !EL_DBS || !EL_SOCKETS || !EL_JBOXES || !EL_PANELS || !EL_CIRCUITS)
         return;
+    // View filter: skip entire electrical rendering if discipline doesn't include electrical
+    if (typeof _viewFilter !== 'undefined' && _viewFilter && typeof isCatVisibleInView === 'function' && !isCatVisibleInView('elec'))
+        return;
     // V9.33: Helper — find JBox at a segment endpoint and return its rendered halfSide
     function _jbTrimAt(px, py) {
         var best = null, bestD = 25;
@@ -7530,24 +7797,18 @@ function drawElectricalElements() {
                     cx.fillText((et.dir === 'up' ? '\u2191' : '\u2193') + et.diff + 'mm', arX, arY + (et.dir === 'up' ? arSz + 2 / zm : -arSz - 2 / zm));
                 }
             }
-            // Selection highlight
+            // V9.38: Selection highlight — clean, no endpoint dots
             if (window._selRaceway === rw) {
-                cx.strokeStyle = '#E91E63';
-                cx.lineWidth = 3 / zm;
-                cx.setLineDash([4 / zm, 2 / zm]);
+                cx.strokeStyle = rwSvc.col;
+                cx.lineWidth = 2 / zm;
+                cx.globalAlpha = 0.5;
+                cx.setLineDash([6 / zm, 3 / zm]);
                 cx.beginPath();
                 cx.moveTo(rw.start.x, rw.start.y);
                 cx.lineTo(rw.end.x, rw.end.y);
                 cx.stroke();
                 cx.setLineDash([]);
-                cx.fillStyle = '#E91E63';
-                cx.beginPath();
-                cx.arc(rw.start.x, rw.start.y, 3 / zm, 0, Math.PI * 2);
-                cx.fill();
-                cx.beginPath();
-                cx.arc(rw.end.x, rw.end.y, 3 / zm, 0, Math.PI * 2);
-                cx.fill();
-                // V9.36: Edge connector dots REMOVED — clean selection without green dots
+                cx.globalAlpha = 1;
             }
         });
     // Draw cable trays (skip when CT junction mode active)
@@ -7784,16 +8045,19 @@ function drawElectricalElements() {
                         cx.strokeRect(-60 / zm, -(halfW + 14 / zm), 120 / zm, (halfW * 2 + 20 / zm));
                         cx.setLineDash([]);
                     }
+                    // V9.38: Sharp, bold cable tray labels — size + length above, tag below
                     cx.fillStyle = ctSvc.col;
-                    cx.font = 'bold ' + (ctFs * 1.3 / zm) + 'px JetBrains Mono';
+                    cx.globalAlpha = 1.0;
+                    var _ctLblFs = Math.max(1.8, ctFs * 1.5 / zm);
+                    cx.font = 'bold ' + _ctLblFs + 'px JetBrains Mono';
                     cx.textAlign = 'center';
                     cx.textBaseline = 'bottom';
-                    var ctTopTxt = ct._labelText || ('[' + ctSvc.abbr + '] ' + info.type + ' ' + info.w + '×' + info.h + 'mm T:' + (ct.thickness || '-') + 'mm | L:' + ctLenM + 'm');
-                    // V9.32: Text 25mm above edge
+                    var ctTopTxt = ct._labelText || ('[' + ctSvc.abbr + '] ' + info.type + ' ' + info.w + '\u00D7' + info.h + 'mm | L:' + ctLenM + 'm');
                     var _ct25mm = mm2px(25);
                     cx.fillText(ctTopTxt, 0, -(halfW + _ct25mm));
-                    // Tag + service + elevation + finish below
-                    cx.font = (ctSubFS * 1.2 / zm) + 'px JetBrains Mono';
+                    // Tag + elevation below
+                    var _ctSubFs = Math.max(1.4, ctSubFS * 1.3 / zm);
+                    cx.font = 'bold ' + _ctSubFs + 'px JetBrains Mono';
                     cx.textBaseline = 'top';
                     cx.fillText((ct.tag || 'CT') + ' ' + ctSvc.abbr + ' EL:' + ct.elev + 'mm' + (ct.finish ? ' | ' + ct.finish : ''), 0, (halfW + _ct25mm));
                     cx.restore();
@@ -7821,30 +8085,24 @@ function drawElectricalElements() {
                 cx.closePath();
                 cx.fill();
                 { // V9.22: Always show
-                    cx.font = 'bold ' + Math.max(3, ductSubLabelSize / zm) + 'px JetBrains Mono';
+                    cx.font = 'bold ' + ductSubLabelSize / zm + 'px JetBrains Mono';
                     cx.textAlign = 'center';
                     cx.textBaseline = cet.dir === 'up' ? 'top' : 'bottom';
                     cx.fillText((cet.dir === 'up' ? '\u2191' : '\u2193') + cet.diff + 'mm', cArX, cArY + (cet.dir === 'up' ? cArSz + 2 / zm : -cArSz - 2 / zm));
                 }
             }
-            // Selection highlight
+            // V9.38: Selection highlight — clean, no endpoint dots (same as raceway)
             if (window._selCtray === ct) {
-                cx.strokeStyle = '#E91E63';
-                cx.lineWidth = 3 / zm;
-                cx.setLineDash([4 / zm, 2 / zm]);
+                cx.strokeStyle = ctSvc.col;
+                cx.lineWidth = 2 / zm;
+                cx.globalAlpha = 0.5;
+                cx.setLineDash([6 / zm, 3 / zm]);
                 cx.beginPath();
                 cx.moveTo(ct.start.x, ct.start.y);
                 cx.lineTo(ct.end.x, ct.end.y);
                 cx.stroke();
                 cx.setLineDash([]);
-                cx.fillStyle = '#E91E63';
-                cx.beginPath();
-                cx.arc(ct.start.x, ct.start.y, 3 / zm, 0, Math.PI * 2);
-                cx.fill();
-                cx.beginPath();
-                cx.arc(ct.end.x, ct.end.y, 3 / zm, 0, Math.PI * 2);
-                cx.fill();
-                // V9.36: Edge connector dots REMOVED — clean selection
+                cx.globalAlpha = 1;
             }
         });
     // Draw Ceiling Trunking segments (skip when CT junction mode active)
@@ -8038,31 +8296,32 @@ function drawElectricalElements() {
         var isTrunk = (jb.type === 'ceiltrunk');
         var jbSvc = RW_SERVICES[jb.service] || RW_SERVICES.GEN;
         var svcCol = jbSvc.col || '#455A64';
-        // V9.36: CLEAN BOX ONLY — light fill + border, ID text + size label, nothing else
-        cx.fillStyle = isCTray ? 'rgba(255,152,0,0.15)' : isTrunk ? 'rgba(2,119,189,0.15)' : 'rgba(84,110,122,0.18)';
+        // V9.38: CLEAN BOX — service-colored fill + border, ID text + size label
+        cx.fillStyle = jbSvc.fill || 'rgba(84,110,122,0.18)';
+        cx.globalAlpha = 0.35;
         cx.fillRect(jb.x - halfW, jb.y - halfH, jW, jH);
+        cx.globalAlpha = 1;
         cx.strokeStyle = svcCol;
         cx.lineWidth = Math.max(1.2, 1.8 / zm);
         cx.strokeRect(jb.x - halfW, jb.y - halfH, jW, jH);
-        // V9.36: ID inside box, size label BELOW box — never overlaps raceway
-        var _jbFs = Math.max(1.5, Math.min(3, halfH * 0.7));
+        // V9.38: ID inside box — bigger, bold, sharp
+        var _jbFs = Math.max(2.2, Math.min(4, halfH * 0.85));
         cx.fillStyle = svcCol;
+        cx.globalAlpha = 1.0;
         cx.font = 'bold ' + _jbFs + 'px JetBrains Mono';
         cx.textAlign = 'center';
         cx.textBaseline = 'middle';
         cx.fillText(jb.tag, jb.x, jb.y);
-        // Size label below the box
-        var _jbSzFs = Math.max(1.2, _jbFs * 0.75);
-        cx.font = _jbSzFs + 'px JetBrains Mono';
+        // Size label below the box — bold
+        var _jbSzFs = Math.max(1.6, _jbFs * 0.8);
+        cx.font = 'bold ' + _jbSzFs + 'px JetBrains Mono';
         cx.textBaseline = 'top';
-        cx.fillText(jb.sizeLabel || jbWidthMM + '\u00D7' + jbHeightMM + 'mm', jb.x, jb.y + halfH + 1 / zm);
-        // Selection highlight
+        cx.fillText(jb.sizeLabel || jbWidthMM + '\u00D7' + jbHeightMM + 'mm', jb.x, jb.y + halfH + 1.5 / zm);
+        // V9.38: Selection highlight — just thicken border, no extra dashed rectangle
         if (window._selJbox === jb) {
-            cx.strokeStyle = '#E91E63';
-            cx.lineWidth = 3 / zm;
-            cx.setLineDash([4 / zm, 2 / zm]);
-            cx.strokeRect(jb.x - halfW - 2 / zm, jb.y - halfH - 2 / zm, jW + 4 / zm, jH + 4 / zm);
-            cx.setLineDash([]);
+            cx.strokeStyle = svcCol;
+            cx.lineWidth = 2.5 / zm;
+            cx.strokeRect(jb.x - halfW, jb.y - halfH, jW, jH);
         }
     });
     // Raceway/Cable Tray preview line while drawing
@@ -8337,7 +8596,7 @@ function drawElectricalElements() {
                 // DALI indicator
                 if (st.indexOf('dali') >= 0 || st.indexOf('knx') >= 0) {
                     cx.fillStyle = '#6A1B9A';
-                    cx.font = 'bold ' + Math.max(3, (ductSubLabelSize - 1) / zm) + 'px JetBrains Mono';
+                    cx.font = 'bold ' + (ductSubLabelSize - 1) / zm + 'px JetBrains Mono';
                     cx.textAlign = 'center';
                     cx.textBaseline = 'bottom';
                 }
@@ -8426,7 +8685,7 @@ function drawElectricalElements() {
                 // Pet-immune icon
                 if (st.indexOf('petimmune') >= 0 || st.indexOf('security') >= 0) {
                     cx.fillStyle = '#D50000';
-                    cx.font = 'bold ' + Math.max(3, (ductSubLabelSize - 1) / zm) + 'px Outfit';
+                    cx.font = 'bold ' + (ductSubLabelSize - 1) / zm + 'px Outfit';
                 }
                 // Outdoor indicator (double border)
                 if (st.indexOf('outdoor') >= 0) {
@@ -8464,7 +8723,7 @@ function drawElectricalElements() {
                 // Vacancy "V" indicator
                 if (st.indexOf('vac') >= 0) {
                     cx.fillStyle = '#E65100';
-                    cx.font = 'bold ' + Math.max(3, ductSubLabelSize / zm) + 'px Outfit';
+                    cx.font = 'bold ' + ductSubLabelSize / zm + 'px Outfit';
                     cx.textAlign = 'center';
                     cx.textBaseline = 'middle';
                 }
@@ -11753,257 +12012,257 @@ var LIGHT_DB = {
     'LT_DL_3W': { name: 'LED Downlight 3W COB', watts: 3, type: 'DL', sys: 'LTG', lm: 270, cct: '3000K', dim: true, cutout: 55,
         beam: 90, luxAt1m: 147, cri: 85, ip: 'IP20', ies: 'DL_3W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 3 },
-        brands: { Philips: 'DN003B', Legrand: 'Spot LED 3W', Wipro: 'Garnet Nano', Havells: 'Astro Nano' }, plan: { w: 14, h: 14 }, sym: '○' },
+        brands: { Philips: 'DN003B', Regent: 'Dime 3W', Legrand: 'Spot LED 3W', Wipro: 'Garnet Nano', Havells: 'Astro Nano' }, plan: { w: 14, h: 14 }, sym: '○' },
     'LT_DL_5W': { name: 'LED Downlight 5W', watts: 5, type: 'DL', sys: 'LTG', lm: 450, cct: '4000K', dim: true, cutout: 75,
         beam: 90, luxAt1m: 245, cri: 85, ip: 'IP20', ies: 'DL_5W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 6 },
-        brands: { Philips: 'DN020B 5W', Legrand: 'Spot LED 5W', Wipro: 'Garnet Mini', Havells: 'Endura 5' }, plan: { w: 14, h: 14 }, sym: '○' },
+        brands: { Philips: 'DN020B 5W', Regent: 'Dime 5W', Legrand: 'Spot LED 5W', Wipro: 'Garnet Mini', Havells: 'Endura 5' }, plan: { w: 14, h: 14 }, sym: '○' },
     'LT_DL_7W': { name: 'LED Downlight 7W', watts: 7, type: 'DL', sys: 'LTG', lm: 630, cct: '4000K', dim: true, cutout: 90,
         beam: 90, luxAt1m: 342, cri: 85, ip: 'IP20', ies: 'DL_7W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 8 },
-        brands: { Philips: 'DN130B 7W', Legrand: 'Spot 7W', Wipro: 'Garnet', Havells: 'Endura DL7' }, plan: { w: 16, h: 16 }, sym: '○' },
+        brands: { Philips: 'DN130B 7W', Regent: 'Dime 7W', Legrand: 'Spot 7W', Wipro: 'Garnet', Havells: 'Endura DL7' }, plan: { w: 16, h: 16 }, sym: '○' },
     'LT_DL_10W': { name: 'LED Downlight 10W', watts: 10, type: 'DL', sys: 'LTG', lm: 900, cct: '4000K', dim: true, cutout: 100,
         beam: 90, luxAt1m: 489, cri: 85, ip: 'IP20', ies: 'DL_10W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 11 },
-        brands: { Philips: 'DN020B', Legrand: 'DL 10W IP44', Wipro: 'Garnet', Havells: 'Endura' }, plan: { w: 16, h: 16 }, sym: '○' },
+        brands: { Philips: 'DN020B', Regent: 'Dime 10W', Legrand: 'DL 10W IP44', Wipro: 'Garnet', Havells: 'Endura' }, plan: { w: 16, h: 16 }, sym: '○' },
     'LT_DL_12W': { name: 'LED Downlight 12W', watts: 12, type: 'DL', sys: 'LTG', lm: 1080, cct: '4000K', dim: true, cutout: 125,
         beam: 90, luxAt1m: 587, cri: 85, ip: 'IP20', ies: 'DL_12W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 13 },
-        brands: { Philips: 'DN130B', Legrand: 'DL 12W CRI90', Wipro: 'Garnet Plus', Havells: 'Trim NXT' }, plan: { w: 18, h: 18 }, sym: '○' },
+        brands: { Philips: 'DN130B', Regent: 'Purelite DL 12W', Legrand: 'DL 12W CRI90', Wipro: 'Garnet Plus', Havells: 'Trim NXT' }, plan: { w: 18, h: 18 }, sym: '○' },
     'LT_DL_15W': { name: 'LED Downlight 15W', watts: 15, type: 'DL', sys: 'LTG', lm: 1350, cct: '4000K', dim: true, cutout: 150,
         beam: 90, luxAt1m: 734, cri: 85, ip: 'IP20', ies: 'DL_15W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 17 },
-        brands: { Philips: 'DN130B 15W', Legrand: 'DL 15W Deep', Wipro: 'Garnet Plus', Havells: 'Trim' }, plan: { w: 20, h: 20 }, sym: '○' },
+        brands: { Philips: 'DN130B 15W', Regent: 'Purelite DL 15W', Legrand: 'DL 15W Deep', Wipro: 'Garnet Plus', Havells: 'Trim' }, plan: { w: 20, h: 20 }, sym: '○' },
     'LT_DL_18W': { name: 'LED Downlight 18W', watts: 18, type: 'DL', sys: 'LTG', lm: 1620, cct: '4000K', dim: true, cutout: 175,
         beam: 90, luxAt1m: 880, cri: 85, ip: 'IP20', ies: 'DL_18W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 20 },
-        brands: { Philips: 'DN140B', Legrand: 'DL 18W Pro', Wipro: 'Sprint', Havells: 'Trim NXT 18' }, plan: { w: 22, h: 22 }, sym: '○' },
+        brands: { Philips: 'DN140B', Regent: 'Purelite DL 18W', Legrand: 'DL 18W Pro', Wipro: 'Sprint', Havells: 'Trim NXT 18' }, plan: { w: 22, h: 22 }, sym: '○' },
     'LT_DL_20W': { name: 'LED Downlight 20W', watts: 20, type: 'DL', sys: 'LTG', lm: 1800, cct: '4000K', dim: true, cutout: 200,
         beam: 90, luxAt1m: 978, cri: 85, ip: 'IP20', ies: 'DL_20W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 22 },
-        brands: { Philips: 'DN140B 20W', Legrand: 'DL 20W Deep Anti-Glare', Wipro: 'Sprint' }, plan: { w: 24, h: 24 }, sym: '○' },
+        brands: { Philips: 'DN140B 20W', Regent: 'Purelite DL 20W', Legrand: 'DL 20W Deep Anti-Glare', Wipro: 'Sprint' }, plan: { w: 24, h: 24 }, sym: '○' },
     'LT_DL_25W': { name: 'LED Downlight 25W', watts: 25, type: 'DL', sys: 'LTG', lm: 2250, cct: '4000K', dim: true, cutout: 225,
         beam: 90, luxAt1m: 1223, cri: 85, ip: 'IP20', ies: 'DL_25W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 28 },
-        brands: { Philips: 'DN391B', Legrand: 'DL 25W', Wipro: 'Sprint Plus' }, plan: { w: 26, h: 26 }, sym: '○' },
+        brands: { Philips: 'DN391B', Regent: 'Purelite DL 25W', Legrand: 'DL 25W', Wipro: 'Sprint Plus' }, plan: { w: 26, h: 26 }, sym: '○' },
     'LT_DL_30W': { name: 'LED Downlight 30W', watts: 30, type: 'DL', sys: 'LTG', lm: 2700, cct: '4000K', dim: true, cutout: 250,
         beam: 90, luxAt1m: 1467, cri: 85, ip: 'IP20', ies: 'DL_30W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 33 },
-        brands: { Philips: 'DN570B', Legrand: 'DL 30W Commercial' }, plan: { w: 28, h: 28 }, sym: '○' },
+        brands: { Philips: 'DN570B', Regent: 'Purelite DL 30W', Legrand: 'DL 30W Commercial' }, plan: { w: 28, h: 28 }, sym: '○' },
     // ═══ ADJUSTABLE / GIMBAL DOWNLIGHTS ═══
     'LT_DL_ADJ_10W': { name: 'Adjustable DL 10W Gimbal', watts: 10, type: 'DL', sys: 'LTG', lm: 900, cct: '3000K', dim: true, cutout: 100,
         beam: 90, luxAt1m: 489, cri: 85, ip: 'IP20', ies: 'DL_ADJ_10W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 11 },
-        brands: { Philips: 'LuxSpace Accent', Legrand: 'Spot Orientable', Wipro: 'Sprint Adj' }, plan: { w: 16, h: 16 }, sym: '◎' },
+        brands: { Philips: 'LuxSpace Accent', Regent: 'Dime Adj 10W', Legrand: 'Spot Orientable', Wipro: 'Sprint Adj' }, plan: { w: 16, h: 16 }, sym: '◎' },
     'LT_DL_ADJ_20W': { name: 'Adjustable DL 20W Gimbal', watts: 20, type: 'DL', sys: 'LTG', lm: 1800, cct: '3000K', dim: true, cutout: 175,
         beam: 90, luxAt1m: 978, cri: 85, ip: 'IP20', ies: 'DL_ADJ_20W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 22 },
-        brands: { Philips: 'LuxSpace Mini', Legrand: 'Spot Orient Pro' }, plan: { w: 22, h: 22 }, sym: '◎' },
+        brands: { Philips: 'LuxSpace Mini', Regent: 'Dime Adj 20W', Legrand: 'Spot Orient Pro' }, plan: { w: 22, h: 22 }, sym: '◎' },
     // ═══ 2'×2' (600×600) RECESSED PANELS — All Types ═══
     'LT_PL_20W': { name: 'LED Panel 20W (2×2) Edge-Lit', watts: 20, type: 'PL', sys: 'LTG', lm: 2000, cct: '4000K', dim: false,
         mount: 'recessed', panelType: 'edge', ugr: 19,
         beam: 110, luxAt1m: 746, cri: 83, ip: 'IP20', ies: 'PL_20W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 22 },
-        brands: { Philips: 'RC065B 20W', Legrand: 'Panel LED 600×600 20W', Wipro: 'CleanLite', Surya: 'LED Panel' }, plan: { w: 24, h: 24 }, sym: '□' },
+        brands: { Philips: 'RC065B 20W', Regent: 'Channel Panel 20W', Legrand: 'Panel LED 600×600 20W', Wipro: 'CleanLite', Surya: 'LED Panel' }, plan: { w: 24, h: 24 }, sym: '□' },
     'LT_PL_30W': { name: 'LED Panel 30W (2×2) Edge-Lit', watts: 30, type: 'PL', sys: 'LTG', lm: 3000, cct: '4000K', dim: false,
         mount: 'recessed', panelType: 'edge', ugr: 19,
         beam: 110, luxAt1m: 1120, cri: 83, ip: 'IP20', ies: 'PL_30W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 33 },
-        brands: { Philips: 'RC065B 30W', Legrand: 'Panel 600 30W', Wipro: 'CleanLite Plus' }, plan: { w: 24, h: 24 }, sym: '□' },
+        brands: { Philips: 'RC065B 30W', Regent: 'Channel Panel 30W', Legrand: 'Panel 600 30W', Wipro: 'CleanLite Plus' }, plan: { w: 24, h: 24 }, sym: '□' },
     'LT_PL_36W': { name: 'LED Panel 36W (2×2) Backlit', watts: 36, type: 'PL', sys: 'LTG', lm: 3600, cct: '4000K/6500K', dim: false,
         mount: 'recessed', panelType: 'back', ugr: 19,
         beam: 110, luxAt1m: 1344, cri: 83, ip: 'IP20', ies: 'PL_36W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 40 },
-        brands: { Philips: 'RC065B 36W', Legrand: 'Panel 600 Backlit 36W', Wipro: 'CleanLite' }, plan: { w: 24, h: 24 }, sym: '□' },
+        brands: { Philips: 'RC065B 36W', Regent: 'Channel Panel 36W', Legrand: 'Panel 600 Backlit 36W', Wipro: 'CleanLite' }, plan: { w: 24, h: 24 }, sym: '□' },
     'LT_PL_40W': { name: 'LED Panel 40W (2×2) High Output', watts: 40, type: 'PL', sys: 'LTG', lm: 4400, cct: '4000K', dim: true,
         mount: 'recessed', panelType: 'back', ugr: 19,
         beam: 110, luxAt1m: 1642, cri: 83, ip: 'IP20', ies: 'PL_40W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 44 },
-        brands: { Philips: 'RC065B HO', Legrand: 'Panel 600 40W Pro', Wipro: 'CleanLite Pro' }, plan: { w: 24, h: 24 }, sym: '□' },
+        brands: { Philips: 'RC065B HO', Regent: 'Purelite Panel 40W', Legrand: 'Panel 600 40W Pro', Wipro: 'CleanLite Pro' }, plan: { w: 24, h: 24 }, sym: '□' },
     'LT_PL_45W': { name: 'LED Panel 45W (2×2) Premium', watts: 45, type: 'PL', sys: 'LTG', lm: 4950, cct: '4000K', dim: true,
         mount: 'recessed', panelType: 'back', ugr: 16,
         beam: 110, luxAt1m: 1847, cri: 83, ip: 'IP20', ies: 'PL_45W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 50 },
-        brands: { Philips: 'CoreLine Panel HO', Legrand: 'Panel 600 Premium' }, plan: { w: 24, h: 24 }, sym: '□' },
+        brands: { Philips: 'CoreLine Panel HO', Regent: 'Purelite Panel 45W', Legrand: 'Panel 600 Premium' }, plan: { w: 24, h: 24 }, sym: '□' },
     'LT_PL_50W': { name: 'LED Panel 50W (2×2) Dimmable DALI', watts: 50, type: 'PL', sys: 'LTG', lm: 5500, cct: 'Tunable 3000-6500K', dim: true, dimType: 'DALI',
         mount: 'recessed', panelType: 'back', ugr: 16,
         beam: 110, luxAt1m: 2053, cri: 83, ip: 'IP20', ies: 'PL_50W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 53 },
-        brands: { Philips: 'RC132V DALI', Legrand: 'Panel 600 DALI Tunable' }, plan: { w: 24, h: 24 }, sym: '□' },
+        brands: { Philips: 'RC132V DALI', Regent: 'Purelite Panel 50W DALI', Legrand: 'Panel 600 DALI Tunable' }, plan: { w: 24, h: 24 }, sym: '□' },
     // ═══ 2'×2' PANEL VARIANTS ═══
     'LT_PL_LOUVRE_36W': { name: 'LED Louvred Panel 36W (2×2)', watts: 36, type: 'PL', sys: 'LTG', lm: 3400, cct: '4000K', dim: false,
         mount: 'recessed', panelType: 'louvre', ugr: 16,
         beam: 110, luxAt1m: 1269, cri: 83, ip: 'IP20', ies: 'PL_LOUVRE_36W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 40 },
-        brands: { Philips: 'TBS461 Louvre', Legrand: 'Panel Louvre 600' }, plan: { w: 24, h: 24 }, sym: '▦' },
+        brands: { Philips: 'TBS461 Louvre', Regent: 'Channel Louvre 36W', Legrand: 'Panel Louvre 600' }, plan: { w: 24, h: 24 }, sym: '▦' },
     'LT_PL_MICRO_40W': { name: 'LED Micro-Prism Panel 40W (2×2)', watts: 40, type: 'PL', sys: 'LTG', lm: 4000, cct: '4000K', dim: true,
         mount: 'recessed', panelType: 'micro', ugr: 16,
         beam: 110, luxAt1m: 1493, cri: 83, ip: 'IP20', ies: 'PL_MICRO_40W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 44 },
-        brands: { Philips: 'RC132V Micro', Legrand: 'Panel Micro-Prism 600' }, plan: { w: 24, h: 24 }, sym: '▤' },
+        brands: { Philips: 'RC132V Micro', Regent: 'Purelite Micro 40W', Legrand: 'Panel Micro-Prism 600' }, plan: { w: 24, h: 24 }, sym: '▤' },
     'LT_PL_OPAL_40W': { name: 'LED Opal Diffuser Panel 40W (2×2)', watts: 40, type: 'PL', sys: 'LTG', lm: 3800, cct: '4000K', dim: false,
         mount: 'recessed', panelType: 'opal', ugr: 22,
         beam: 110, luxAt1m: 1418, cri: 83, ip: 'IP20', ies: 'PL_OPAL_40W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 44 },
-        brands: { Philips: 'RC065B Opal', Legrand: 'Panel Opal 600' }, plan: { w: 24, h: 24 }, sym: '□' },
+        brands: { Philips: 'RC065B Opal', Regent: 'Purelite Opal 40W', Legrand: 'Panel Opal 600' }, plan: { w: 24, h: 24 }, sym: '□' },
     // ═══ 1'×4' (300×1200) RECTANGULAR PANELS ═══
     'LT_PL_1x4_30W': { name: 'LED Panel 30W (1×4)', watts: 30, type: 'PL', sys: 'LTG', lm: 3000, cct: '4000K', dim: false,
         mount: 'recessed', panelType: 'edge', ugr: 19,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 33 },
-        brands: { Philips: 'RC120 30W', Legrand: 'Panel 300×1200 30W' }, plan: { w: 48, h: 12 }, sym: '▬' },
+        brands: { Philips: 'RC120 30W', Regent: 'Channel Panel 1x4 30W', Legrand: 'Panel 300×1200 30W' }, plan: { w: 48, h: 12 }, sym: '▬' },
     'LT_PL_1x4_40W': { name: 'LED Panel 40W (1×4)', watts: 40, type: 'PL', sys: 'LTG', lm: 4000, cct: '4000K', dim: false,
         mount: 'recessed', panelType: 'edge', ugr: 19,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 44 },
-        brands: { Philips: 'RC120 40W', Legrand: 'Panel 300×1200 40W', Wipro: 'Nova' }, plan: { w: 48, h: 12 }, sym: '▬' },
+        brands: { Philips: 'RC120 40W', Regent: 'Channel Panel 1x4 40W', Legrand: 'Panel 300×1200 40W', Wipro: 'Nova' }, plan: { w: 48, h: 12 }, sym: '▬' },
     // ═══ SUSPENDED / PENDANT PANELS ═══
     'LT_SP_36W': { name: 'Suspended Panel 36W (600×600)', watts: 36, type: 'SP', sys: 'LTG', lm: 3600, cct: '4000K', dim: true,
         mount: 'suspended', suspLen: 1200,
         beam: 100, luxAt1m: 1604, cri: 85, ip: 'IP20', ies: 'SP_36W.ies', mount: 'suspended', elev: 2400,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 40 },
-        brands: { Philips: 'SM120V Pendant', Legrand: 'Suspended Panel 600', Wipro: 'CleanLite Pend' }, plan: { w: 24, h: 24 }, sym: '◇' },
+        brands: { Philips: 'SM120V Pendant', Regent: 'Purelite Pend 36W', Legrand: 'Suspended Panel 600', Wipro: 'CleanLite Pend' }, plan: { w: 24, h: 24 }, sym: '◇' },
     'LT_SP_40W': { name: 'Suspended Panel 40W (600×600)', watts: 40, type: 'SP', sys: 'LTG', lm: 4400, cct: '4000K', dim: true,
         mount: 'suspended', suspLen: 1500,
         beam: 100, luxAt1m: 1960, cri: 85, ip: 'IP20', ies: 'SP_40W.ies', mount: 'suspended', elev: 2400,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 42 },
-        brands: { Philips: 'CoreLine Pend', Legrand: 'Susp 600 40W' }, plan: { w: 24, h: 24 }, sym: '◇' },
+        brands: { Philips: 'CoreLine Pend', Regent: 'Purelite Pend 40W', Legrand: 'Susp 600 40W' }, plan: { w: 24, h: 24 }, sym: '◇' },
     'LT_SP_RND_25W': { name: 'Suspended Round Pendant 25W', watts: 25, type: 'SP', sys: 'LTG', lm: 2500, cct: '3000K', dim: true,
         mount: 'suspended', suspLen: 1500,
         beam: 100, luxAt1m: 1114, cri: 85, ip: 'IP20', ies: 'SP_RND_25W.ies', mount: 'suspended', elev: 2400,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 28 },
-        brands: { Philips: 'Halo Pendant', Legrand: 'Round Pendant 25W' }, plan: { w: 20, h: 20 }, sym: '◎' },
+        brands: { Philips: 'Halo Pendant', Regent: 'Purelite Pend Round 25W', Legrand: 'Round Pendant 25W' }, plan: { w: 20, h: 20 }, sym: '◎' },
     // ═══ LINEAR LIGHT FIXTURES — STRETCHABLE ═══
     // len: default length in mm, wpm: watts per meter, stretchable:true, internalLoop at >2400mm
     'LT_LN_2FT_10W': { name: 'Linear LED 2ft (600mm) 10W', watts: 10, type: 'LN', sys: 'LTG', lm: 1000, cct: '4000K', dim: false,
         len: 600, wpm: 16.7, stretchable: true, internalLoop: false, loopAt: 0,
         beam: 120, luxAt1m: 318, cri: 80, ip: 'IP20', ies: 'LN_2FT_10W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 11 },
-        brands: { Philips: 'BN021C 2ft', Legrand: 'Linear LED 600', Wipro: 'Line 2ft' }, plan: { w: 24, h: 6 }, sym: '═' },
+        brands: { Philips: 'BN021C 2ft', Regent: 'Channel S 2ft 10W', Legrand: 'Linear LED 600', Wipro: 'Line 2ft' }, plan: { w: 24, h: 6 }, sym: '═' },
     'LT_LN_4FT_18W': { name: 'Linear LED 4ft (1200mm) 18W', watts: 18, type: 'LN', sys: 'LTG', lm: 1800, cct: '4000K', dim: false,
         len: 1200, wpm: 15.0, stretchable: true, internalLoop: false, loopAt: 0,
         beam: 120, luxAt1m: 573, cri: 80, ip: 'IP20', ies: 'LN_4FT_18W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 20 },
-        brands: { Philips: 'BN021C 4ft', Legrand: 'Linear 1200', Wipro: 'Line', Surya: 'Tube LED' }, plan: { w: 48, h: 6 }, sym: '═' },
+        brands: { Philips: 'BN021C 4ft', Regent: 'Channel S 4ft 18W', Legrand: 'Linear 1200', Wipro: 'Line', Surya: 'Tube LED' }, plan: { w: 48, h: 6 }, sym: '═' },
     'LT_LN_4FT_22W': { name: 'Linear LED 4ft (1200mm) 22W HO', watts: 22, type: 'LN', sys: 'LTG', lm: 2200, cct: '4000K', dim: false,
         len: 1200, wpm: 18.3, stretchable: true, internalLoop: false, loopAt: 0,
         beam: 120, luxAt1m: 700, cri: 80, ip: 'IP20', ies: 'LN_4FT_22W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 24 },
-        brands: { Philips: 'BN022C HO', Legrand: 'Linear 1200 HO' }, plan: { w: 48, h: 6 }, sym: '═' },
+        brands: { Philips: 'BN022C HO', Regent: 'Lightline 4ft 22W', Legrand: 'Linear 1200 HO' }, plan: { w: 48, h: 6 }, sym: '═' },
     'LT_LN_4FT_36W': { name: 'Linear LED 4ft Twin (1200mm) 36W', watts: 36, type: 'LN', sys: 'LTG', lm: 3600, cct: '6500K', dim: false,
         len: 1200, wpm: 30.0, stretchable: true, internalLoop: false, loopAt: 0,
         beam: 120, luxAt1m: 1146, cri: 80, ip: 'IP20', ies: 'LN_4FT_36W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 40 },
-        brands: { Philips: 'BN024C Twin', Legrand: 'Linear 1200 Twin' }, plan: { w: 48, h: 8 }, sym: '══' },
+        brands: { Philips: 'BN024C Twin', Regent: 'Channel S 4ft', Legrand: 'Linear 1200 Twin' }, plan: { w: 48, h: 8 }, sym: '══' },
     'LT_LN_5FT_24W': { name: 'Linear LED 5ft (1500mm) 24W', watts: 24, type: 'LN', sys: 'LTG', lm: 2400, cct: '4000K', dim: false,
         len: 1500, wpm: 16.0, stretchable: true, internalLoop: false, loopAt: 0,
         beam: 120, luxAt1m: 764, cri: 80, ip: 'IP20', ies: 'LN_5FT_24W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 27 },
-        brands: { Philips: 'BN021C 5ft', Legrand: 'Linear 1500' }, plan: { w: 60, h: 6 }, sym: '═' },
+        brands: { Philips: 'BN021C 5ft', Regent: 'Lightline 5ft 24W', Legrand: 'Linear 1500' }, plan: { w: 60, h: 6 }, sym: '═' },
     'LT_LN_8FT_48W': { name: 'Linear LED 8ft (2400mm) 48W', watts: 48, type: 'LN', sys: 'LTG', lm: 4800, cct: '4000K', dim: true,
         len: 2400, wpm: 20.0, stretchable: true, internalLoop: true, loopAt: 2400,
         beam: 120, luxAt1m: 1528, cri: 80, ip: 'IP20', ies: 'LN_8FT_48W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 53 },
-        brands: { Philips: 'BN022C 8ft', Legrand: 'Linear 2400' }, plan: { w: 96, h: 6 }, sym: '═══' },
+        brands: { Philips: 'BN022C 8ft', Regent: 'Lightline 8ft 48W', Legrand: 'Linear 2400' }, plan: { w: 96, h: 6 }, sym: '═══' },
     'LT_LN_CONT_40W': { name: 'Linear Continuous 3m 40W', watts: 40, type: 'LN', sys: 'LTG', lm: 4000, cct: '4000K', dim: true,
         len: 3000, wpm: 13.3, stretchable: true, internalLoop: true, loopAt: 2400,
         beam: 120, luxAt1m: 1273, cri: 80, ip: 'IP20', ies: 'LN_CONT_40W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 44 },
-        brands: { Philips: 'TrueLine Cont', Legrand: 'Linear Continuous 3m' }, plan: { w: 120, h: 6 }, sym: '════' },
+        brands: { Philips: 'TrueLine Cont', Regent: 'Channel S Cont 40W', Legrand: 'Linear Continuous 3m' }, plan: { w: 120, h: 6 }, sym: '════' },
     'LT_LN_CONT_60W': { name: 'Linear Continuous 3m 60W HO', watts: 60, type: 'LN', sys: 'LTG', lm: 6000, cct: '4000K', dim: true,
         len: 3000, wpm: 20.0, stretchable: true, internalLoop: true, loopAt: 2400,
         beam: 120, luxAt1m: 1910, cri: 80, ip: 'IP20', ies: 'LN_CONT_60W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 67 },
-        brands: { Philips: 'TrueLine HO', Legrand: 'Linear Cont HO 3m' }, plan: { w: 120, h: 8 }, sym: '════' },
+        brands: { Philips: 'TrueLine HO', Regent: 'Channel S Cont 60W', Legrand: 'Linear Cont HO 3m' }, plan: { w: 120, h: 8 }, sym: '════' },
     // ═══ SUSPENDED LINEAR / PENDANT LINEAR ═══
     'LT_SLN_4FT_30W': { name: 'Suspended Linear 4ft 30W', watts: 30, type: 'SLN', sys: 'LTG', lm: 3000, cct: '4000K', dim: true,
         len: 1200, wpm: 25.0, stretchable: true, internalLoop: false, loopAt: 0, mount: 'suspended', suspLen: 1500,
         beam: 100, luxAt1m: 1337, cri: 85, ip: 'IP20', ies: 'SLN_4FT_30W.ies', mount: 'suspended', elev: 2400,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 33 },
-        brands: { Philips: 'CoreLine Pendant', Legrand: 'Susp Linear 1200' }, plan: { w: 48, h: 8 }, sym: '═' },
+        brands: { Philips: 'CoreLine Pendant', Regent: 'Channel Pend 4ft 30W', Legrand: 'Susp Linear 1200' }, plan: { w: 48, h: 8 }, sym: '═' },
     'LT_SLN_8FT_60W': { name: 'Suspended Linear 8ft 60W', watts: 60, type: 'SLN', sys: 'LTG', lm: 6000, cct: '4000K', dim: true,
         len: 2400, wpm: 25.0, stretchable: true, internalLoop: true, loopAt: 2400, mount: 'suspended', suspLen: 1800,
         beam: 100, luxAt1m: 2673, cri: 85, ip: 'IP20', ies: 'SLN_8FT_60W.ies', mount: 'suspended', elev: 2400,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 67 },
-        brands: { Philips: 'TrueLine Pendant', Legrand: 'Susp Linear 2400' }, plan: { w: 96, h: 8 }, sym: '═══' },
+        brands: { Philips: 'TrueLine Pendant', Regent: 'Channel Pend 8ft 60W', Legrand: 'Susp Linear 2400' }, plan: { w: 96, h: 8 }, sym: '═══' },
     'LT_SLN_RING_36W': { name: 'Suspended Ring Light 36W', watts: 36, type: 'SLN', sys: 'LTG', lm: 3600, cct: '3000K', dim: true,
         mount: 'suspended', suspLen: 2000,
         beam: 100, luxAt1m: 1604, cri: 85, ip: 'IP20', ies: 'SLN_RING_36W.ies', mount: 'suspended', elev: 2400,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 40 },
-        brands: { Philips: 'Halo Ring', Legrand: 'Ring Pendant 36W' }, plan: { w: 24, h: 24 }, sym: '○' },
+        brands: { Philips: 'Halo Ring', Regent: 'Purelite Ring 36W', Legrand: 'Ring Pendant 36W' }, plan: { w: 24, h: 24 }, sym: '○' },
     // ═══ SURFACE MOUNT LIGHTS ═══
     'LT_SF_18W': { name: 'Surface LED Round 18W', watts: 18, type: 'SF', sys: 'LTG', lm: 1800, cct: '4000K', dim: false,
         mount: 'surface',
         beam: 120, luxAt1m: 573, cri: 80, ip: 'IP20', ies: 'SF_18W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 20 },
-        brands: { Philips: 'SM120V', Legrand: 'Surface Round 18W', Havells: 'Trim NXT Surface' }, plan: { w: 18, h: 18 }, sym: '○' },
+        brands: { Philips: 'SM120V', Regent: 'Dime Surface 18W', Legrand: 'Surface Round 18W', Havells: 'Trim NXT Surface' }, plan: { w: 18, h: 18 }, sym: '○' },
     'LT_SF_24W': { name: 'Surface LED Square 24W', watts: 24, type: 'SF', sys: 'LTG', lm: 2400, cct: '4000K', dim: false,
         mount: 'surface',
         beam: 120, luxAt1m: 764, cri: 80, ip: 'IP20', ies: 'SF_24W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 27 },
-        brands: { Philips: 'SM120V Sq', Legrand: 'Surface Sq 24W' }, plan: { w: 20, h: 20 }, sym: '□' },
+        brands: { Philips: 'SM120V Sq', Regent: 'Dime Surface 24W', Legrand: 'Surface Sq 24W' }, plan: { w: 20, h: 20 }, sym: '□' },
     // ═══ TRACK LIGHTS / SPOTLIGHTS ═══
     'LT_TR_7W': { name: 'Track Spot 7W COB', watts: 7, type: 'TR', sys: 'LTG', lm: 630, cct: '3000K', dim: true,
         beam: 25, luxAt1m: 4230, cri: 90, ip: 'IP20', ies: 'TR_7W.ies', mount: 'track', elev: 2600,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 8 },
-        brands: { Philips: 'Greenspace Mini', Legrand: 'Track Spot 7W', Wipro: 'Spot Mini' }, plan: { w: 14, h: 14 }, sym: '●' },
+        brands: { Philips: 'Greenspace Mini', Regent: 'Yori 7W', Legrand: 'Track Spot 7W', Wipro: 'Spot Mini' }, plan: { w: 14, h: 14 }, sym: '●' },
     'LT_TR_14W': { name: 'Track Spot 14W COB', watts: 14, type: 'TR', sys: 'LTG', lm: 1200, cct: '3000K', dim: true,
         beam: 25, luxAt1m: 8057, cri: 90, ip: 'IP20', ies: 'TR_14W.ies', mount: 'track', elev: 2600,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 16 },
-        brands: { Philips: 'Greenspace', Legrand: 'Track Spot 14W', Wipro: 'Spot' }, plan: { w: 16, h: 16 }, sym: '●' },
+        brands: { Philips: 'Greenspace', Regent: 'Yori 14W', Legrand: 'Track Spot 14W', Wipro: 'Spot' }, plan: { w: 16, h: 16 }, sym: '●' },
     'LT_TR_24W': { name: 'Track Spot 24W', watts: 24, type: 'TR', sys: 'LTG', lm: 2200, cct: '3000K', dim: true,
         beam: 25, luxAt1m: 14771, cri: 90, ip: 'IP20', ies: 'TR_24W.ies', mount: 'track', elev: 2600,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 27 },
-        brands: { Philips: 'Greenspace Accent', Legrand: 'Track 24W Zoom' }, plan: { w: 18, h: 18 }, sym: '●' },
+        brands: { Philips: 'Greenspace Accent', Regent: 'Yori 24W', Legrand: 'Track 24W Zoom' }, plan: { w: 18, h: 18 }, sym: '●' },
     'LT_TR_35W': { name: 'Track Spot 35W Pro', watts: 35, type: 'TR', sys: 'LTG', lm: 3500, cct: '3000K/4000K', dim: true,
         beam: 25, luxAt1m: 23500, cri: 90, ip: 'IP20', ies: 'TR_35W.ies', mount: 'track', elev: 2600,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 39 },
-        brands: { Philips: 'StyliD Gen3', Legrand: 'Track Pro 35W' }, plan: { w: 20, h: 20 }, sym: '●' },
+        brands: { Philips: 'StyliD Gen3', Regent: 'Torino 35W', Legrand: 'Track Pro 35W' }, plan: { w: 20, h: 20 }, sym: '●' },
     // ═══ WALL WASHERS / WALL LIGHTS ═══
     'LT_WL_7W': { name: 'Wall Light 7W LED', watts: 7, type: 'WL', sys: 'LTG', lm: 600, cct: '3000K', dim: true,
         beam: 90, luxAt1m: 326, cri: 90, ip: 'IP20', ies: 'WL_7W.ies', mount: 'wall', elev: 2100,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 8 },
-        brands: { Philips: 'BCS Wall', Legrand: 'Arteor Wall Light' }, plan: { w: 14, h: 10 }, sym: '◗' },
+        brands: { Philips: 'BCS Wall', Regent: 'Luce 7W', Legrand: 'Arteor Wall Light' }, plan: { w: 14, h: 10 }, sym: '◗' },
     'LT_WL_10W': { name: 'Wall Washer 10W LED', watts: 10, type: 'WL', sys: 'LTG', lm: 800, cct: '3000K', dim: true,
         beam: 90, luxAt1m: 435, cri: 90, ip: 'IP20', ies: 'WL_10W.ies', mount: 'wall', elev: 2100,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 11 },
-        brands: { Philips: 'BCS Washer', Legrand: 'Wall Wash 10W', Wipro: 'Astra' }, plan: { w: 16, h: 10 }, sym: '◗' },
+        brands: { Philips: 'BCS Washer', Regent: 'Luce 10W', Legrand: 'Wall Wash 10W', Wipro: 'Astra' }, plan: { w: 16, h: 10 }, sym: '◗' },
     'LT_WL_18W': { name: 'Wall Washer 18W Linear', watts: 18, type: 'WL', sys: 'LTG', lm: 1600, cct: '3000K', dim: true,
         beam: 90, luxAt1m: 869, cri: 90, ip: 'IP20', ies: 'WL_18W.ies', mount: 'wall', elev: 2100,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 20 },
-        brands: { Philips: 'LineaFlux', Legrand: 'Linear Wash 18W' }, plan: { w: 40, h: 8 }, sym: '◗' },
+        brands: { Philips: 'LineaFlux', Regent: 'Luce 18W', Legrand: 'Linear Wash 18W' }, plan: { w: 40, h: 8 }, sym: '◗' },
     // ═══ BATTEN / INDUSTRIAL LIGHTS ═══
     'LT_BT_18W': { name: 'LED Batten 18W 2ft', watts: 18, type: 'BT', sys: 'LTG', lm: 1800, cct: '6500K', dim: false,
         beam: 120, luxAt1m: 573, cri: 70, ip: 'IP20', ies: 'BT_18W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.85, loadClass: 'Lighting', sysType: 'balanced', apparent: 21 },
-        brands: { Philips: 'BN021C', Legrand: 'Batten 2ft', Wipro: 'Line', Surya: 'Batten' }, plan: { w: 24, h: 6 }, sym: '═' },
+        brands: { Philips: 'BN021C', Regent: 'Channel Batten 18W', Legrand: 'Batten 2ft', Wipro: 'Line', Surya: 'Batten' }, plan: { w: 24, h: 6 }, sym: '═' },
     'LT_BT_36W': { name: 'LED Batten 36W 4ft', watts: 36, type: 'BT', sys: 'LTG', lm: 3600, cct: '6500K', dim: false,
         beam: 120, luxAt1m: 1146, cri: 70, ip: 'IP20', ies: 'BT_36W.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.85, loadClass: 'Lighting', sysType: 'balanced', apparent: 42 },
-        brands: { Philips: 'BN024C', Legrand: 'Batten 4ft Twin' }, plan: { w: 48, h: 8 }, sym: '══' },
+        brands: { Philips: 'BN024C', Regent: 'Channel Batten 36W', Legrand: 'Batten 4ft Twin' }, plan: { w: 48, h: 8 }, sym: '══' },
     'LT_IND_80W': { name: 'Industrial High Bay 80W', watts: 80, type: 'IND', sys: 'LTG', lm: 10400, cct: '5000K', dim: true,
         beam: 90, luxAt1m: 5651, cri: 80, ip: 'IP65', ies: 'IND_80W.ies', mount: 'suspended', elev: 6000,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 84 },
-        brands: { Philips: 'BY120P', Legrand: 'High Bay 80W', Havells: 'HB Pro' }, plan: { w: 28, h: 28 }, sym: '◉' },
+        brands: { Philips: 'BY120P', Regent: 'Tweak 80W', Legrand: 'High Bay 80W', Havells: 'HB Pro' }, plan: { w: 28, h: 28 }, sym: '◉' },
     'LT_IND_150W': { name: 'Industrial High Bay 150W', watts: 150, type: 'IND', sys: 'LTG', lm: 20250, cct: '5000K', dim: true,
         beam: 90, luxAt1m: 11004, cri: 80, ip: 'IP65', ies: 'IND_150W.ies', mount: 'suspended', elev: 6000,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 158 },
-        brands: { Philips: 'BY481P', Legrand: 'High Bay 150W' }, plan: { w: 34, h: 34 }, sym: '◉' },
+        brands: { Philips: 'BY481P', Regent: 'Tweak 150W', Legrand: 'High Bay 150W' }, plan: { w: 34, h: 34 }, sym: '◉' },
     'LT_IND_200W': { name: 'Industrial High Bay 200W', watts: 200, type: 'IND', sys: 'LTG', lm: 27000, cct: '5000K', dim: true,
         beam: 90, luxAt1m: 14672, cri: 80, ip: 'IP65', ies: 'IND_200W.ies', mount: 'suspended', elev: 6000,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 211 },
-        brands: { Philips: 'BY481P 200', Legrand: 'High Bay 200W' }, plan: { w: 38, h: 38 }, sym: '◉' },
+        brands: { Philips: 'BY481P 200', Regent: 'Tweak 200W', Legrand: 'High Bay 200W' }, plan: { w: 38, h: 38 }, sym: '◉' },
     // ═══ OUTDOOR / BOLLARD / FLOOD ═══
     'LT_FL_50W': { name: 'LED Floodlight 50W IP65', watts: 50, type: 'FL', sys: 'LTG', lm: 5000, cct: '5000K', dim: false,
         beam: 120, luxAt1m: 1592, cri: 70, ip: 'IP65', ies: 'FL_50W.ies', mount: 'surface', elev: 3000,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 56 },
-        brands: { Philips: 'BVP135', Legrand: 'Flood 50W IP65', Havells: 'Jeta' }, plan: { w: 22, h: 18 }, sym: '▣' },
+        brands: { Philips: 'BVP135', Regent: 'Project Line 50W', Legrand: 'Flood 50W IP65', Havells: 'Jeta' }, plan: { w: 22, h: 18 }, sym: '▣' },
     'LT_FL_100W': { name: 'LED Floodlight 100W IP65', watts: 100, type: 'FL', sys: 'LTG', lm: 10000, cct: '5000K', dim: false,
         beam: 120, luxAt1m: 3183, cri: 70, ip: 'IP65', ies: 'FL_100W.ies', mount: 'surface', elev: 3000,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 105 },
-        brands: { Philips: 'BVP141', Legrand: 'Flood 100W' }, plan: { w: 26, h: 20 }, sym: '▣' },
+        brands: { Philips: 'BVP141', Regent: 'Project Line 100W', Legrand: 'Flood 100W' }, plan: { w: 26, h: 20 }, sym: '▣' },
     'LT_BL_10W': { name: 'Bollard Light 10W IP54', watts: 10, type: 'BL', sys: 'LTG', lm: 800, cct: '3000K', dim: false,
         beam: 360, luxAt1m: 64, cri: 80, ip: 'IP54', ies: 'BL_10W.ies', mount: 'bollard', elev: 900,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 11 },
-        brands: { Philips: 'BGP130', Legrand: 'Bollard LED 10W' }, plan: { w: 14, h: 14 }, sym: '▮' },
+        brands: { Philips: 'BGP130', Regent: 'Bolla 10W', Legrand: 'Bollard LED 10W' }, plan: { w: 14, h: 14 }, sym: '▮' },
     // ═══ EMERGENCY / EXIT LIGHTS ═══
     'LT_EM_3W': { name: 'Emergency Light 3W LED', watts: 3, type: 'EM', sys: 'EDB', lm: 300, cct: '6500K', dim: false, battery: '3hrs',
         beam: 120, luxAt1m: 95, cri: 70, ip: 'IP20', ies: 'EM_3W.ies', mount: 'wall', elev: 2700,
@@ -12030,228 +12289,228 @@ var LIGHT_DB = {
         len: 1000, wpm: 8.0, stretchable: true, internalLoop: false, loopAt: 5000,
         beam: 120, luxAt1m: 191, cri: 90, ip: 'IP20', ies: 'COVE_8W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 24, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 8 },
-        brands: { Philips: 'Fortimo LED Strip', Legrand: 'LED Strip 8W/m' }, plan: { w: 40, h: 4 }, sym: '─' },
+        brands: { Philips: 'Fortimo LED Strip', Regent: 'Lightline Flex 8W', Legrand: 'LED Strip 8W/m' }, plan: { w: 40, h: 4 }, sym: '─' },
     'LT_COVE_14W': { name: 'LED Cove Strip 14W/m HO (per meter)', watts: 14, type: 'COVE', sys: 'LTG', lm: 1100, cct: '3000K/4000K', dim: true,
         len: 1000, wpm: 14.0, stretchable: true, internalLoop: false, loopAt: 5000,
         beam: 120, luxAt1m: 85, cri: 90, ip: 'IP20', ies: 'COVE_14W.ies', mount: 'recessed', elev: 2700,
         conn: { voltage: 24, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 15 },
-        brands: { Philips: 'Fortimo HE Strip', Legrand: 'LED Strip HO 14W/m' }, plan: { w: 40, h: 4 }, sym: '─' },
+        brands: { Philips: 'Fortimo HE Strip', Regent: 'Lightline Flex 14W', Legrand: 'LED Strip HO 14W/m' }, plan: { w: 40, h: 4 }, sym: '─' },
     // ═══════════════════════════════════════════════════════════════
     // ═══ OFFICE FIXTURES — Troffer / Task / Under-Cabinet / Conference ═══
     // ═══════════════════════════════════════════════════════════════
     'LT_OFF_TROF_2x2_30W': { name: 'Recessed Troffer 2×2 30W', watts: 30, type: 'OFF', sys: 'LTG', lm: 3300, cct: '4000K', dim: true,
         beam: 110, luxAt1m: 260, cri: 83, ip: 'IP20', ies: 'TROF_2x2_30.ies', mount: 'recessed', elev: 2700, ugr: 19,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 33 },
-        brands: { Philips: 'RC132V SmartBright', Legrand: 'Office Troffer 2×2', Wipro: 'CleanRoom', Havells: 'CleanLux' }, plan: { w: 24, h: 24 }, sym: '▦' },
+        brands: { Philips: 'RC132V SmartBright', Regent: 'Channel Office 2x2 30W', Legrand: 'Office Troffer 2×2', Wipro: 'CleanRoom', Havells: 'CleanLux' }, plan: { w: 24, h: 24 }, sym: '▦' },
     'LT_OFF_TROF_2x2_40W': { name: 'Recessed Troffer 2×2 40W HO', watts: 40, type: 'OFF', sys: 'LTG', lm: 4400, cct: '4000K', dim: true,
         beam: 110, luxAt1m: 350, cri: 85, ip: 'IP20', ies: 'TROF_2x2_40.ies', mount: 'recessed', elev: 2700, ugr: 19,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 44 },
-        brands: { Philips: 'RC132V HO', Legrand: 'Office Troffer 40W Pro', Wipro: 'CleanLite HO' }, plan: { w: 24, h: 24 }, sym: '▦' },
+        brands: { Philips: 'RC132V HO', Regent: 'Channel Office 2x2 40W', Legrand: 'Office Troffer 40W Pro', Wipro: 'CleanLite HO' }, plan: { w: 24, h: 24 }, sym: '▦' },
     'LT_OFF_TROF_2x4_50W': { name: 'Recessed Troffer 2×4 50W', watts: 50, type: 'OFF', sys: 'LTG', lm: 5500, cct: '4000K', dim: true,
         beam: 110, luxAt1m: 435, cri: 85, ip: 'IP20', ies: 'TROF_2x4_50.ies', mount: 'recessed', elev: 2700, ugr: 19,
         conn: { voltage: 230, poles: 1, pf: 0.92, loadClass: 'Lighting', sysType: 'balanced', apparent: 54 },
-        brands: { Philips: 'RC134V 2×4', Legrand: 'Office Troffer 2×4 50W' }, plan: { w: 48, h: 24 }, sym: '▦' },
+        brands: { Philips: 'RC134V 2×4', Regent: 'Channel Office 2x4 50W', Legrand: 'Office Troffer 2×4 50W' }, plan: { w: 48, h: 24 }, sym: '▦' },
     'LT_OFF_TROF_2x4_60W': { name: 'Recessed Troffer 2×4 60W HO', watts: 60, type: 'OFF', sys: 'LTG', lm: 6600, cct: '4000K', dim: true,
         beam: 110, luxAt1m: 520, cri: 85, ip: 'IP20', ies: 'TROF_2x4_60.ies', mount: 'recessed', elev: 2700, ugr: 19,
         conn: { voltage: 230, poles: 1, pf: 0.92, loadClass: 'Lighting', sysType: 'balanced', apparent: 65 },
-        brands: { Philips: 'RC134V HO', Legrand: 'Troffer 2×4 60W' }, plan: { w: 48, h: 24 }, sym: '▦' },
+        brands: { Philips: 'RC134V HO', Regent: 'Channel Office 2x4 60W', Legrand: 'Troffer 2×4 60W' }, plan: { w: 48, h: 24 }, sym: '▦' },
     'LT_OFF_TASK_6W': { name: 'LED Task Light 6W USB', watts: 6, type: 'OFF', sys: 'LTG', lm: 500, cct: '4000K', dim: true,
         beam: 60, luxAt1m: 250, cri: 90, ip: 'IP20', ies: 'TASK_6W.ies', mount: 'desk', elev: 750,
         conn: { voltage: 5, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 6 },
-        brands: { Philips: 'Desk LED', Legrand: 'Task Lamp USB' }, plan: { w: 10, h: 10 }, sym: '◌' },
+        brands: { Philips: 'Desk LED', Regent: 'Purelite Task 6W', Legrand: 'Task Lamp USB' }, plan: { w: 10, h: 10 }, sym: '◌' },
     'LT_OFF_TASK_12W': { name: 'LED Task Light 12W Clamp', watts: 12, type: 'OFF', sys: 'LTG', lm: 1000, cct: '4000K/5000K', dim: true,
         beam: 45, luxAt1m: 500, cri: 95, ip: 'IP20', ies: 'TASK_12W.ies', mount: 'desk', elev: 750,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 13 },
-        brands: { Philips: 'UltraEfficient Desk', Legrand: 'Task Pro Clamp' }, plan: { w: 12, h: 12 }, sym: '◌' },
+        brands: { Philips: 'UltraEfficient Desk', Regent: 'Purelite Task 12W', Legrand: 'Task Pro Clamp' }, plan: { w: 12, h: 12 }, sym: '◌' },
     'LT_OFF_UNDCAB_8W': { name: 'Under-Cabinet LED 8W 600mm', watts: 8, type: 'OFF', sys: 'LTG', lm: 700, cct: '4000K', dim: false,
         beam: 120, luxAt1m: 55, cri: 80, ip: 'IP20', ies: 'UCAB_8W.ies', mount: 'surface_under', elev: 2100, len: 600, stretchable: false,
         conn: { voltage: 230, poles: 1, pf: 0.85, loadClass: 'Lighting', sysType: 'balanced', apparent: 9 },
-        brands: { Philips: 'CertaFlux Under', Legrand: 'Under Cab 600' }, plan: { w: 24, h: 4 }, sym: '═' },
+        brands: { Philips: 'CertaFlux Under', Regent: 'Channel Cabinet 8W', Legrand: 'Under Cab 600' }, plan: { w: 24, h: 4 }, sym: '═' },
     'LT_OFF_UNDCAB_12W': { name: 'Under-Cabinet LED 12W 900mm', watts: 12, type: 'OFF', sys: 'LTG', lm: 1050, cct: '4000K', dim: false,
         beam: 120, luxAt1m: 85, cri: 80, ip: 'IP20', ies: 'UCAB_12W.ies', mount: 'surface_under', elev: 2100, len: 900, stretchable: false,
         conn: { voltage: 230, poles: 1, pf: 0.85, loadClass: 'Lighting', sysType: 'balanced', apparent: 14 },
-        brands: { Philips: 'CertaFlux 900', Legrand: 'Under Cab 900' }, plan: { w: 36, h: 4 }, sym: '═' },
+        brands: { Philips: 'CertaFlux 900', Regent: 'Channel Cabinet 12W', Legrand: 'Under Cab 900' }, plan: { w: 36, h: 4 }, sym: '═' },
     'LT_OFF_CONF_36W': { name: 'Conference Pendant 36W Ring', watts: 36, type: 'OFF', sys: 'LTG', lm: 3600, cct: '3000K', dim: true, dimType: 'DALI',
         beam: 90, luxAt1m: 285, cri: 90, ip: 'IP20', ies: 'CONF_RING_36.ies', mount: 'suspended', elev: 2200, suspLen: 1500,
         conn: { voltage: 230, poles: 1, pf: 0.92, loadClass: 'Lighting', sysType: 'balanced', apparent: 39 },
-        brands: { Philips: 'Halo Ring Conference', Legrand: 'Ring 36W DALI' }, plan: { w: 24, h: 24 }, sym: '◎' },
+        brands: { Philips: 'Halo Ring Conference', Regent: 'Purelite Conf 36W', Legrand: 'Ring 36W DALI' }, plan: { w: 24, h: 24 }, sym: '◎' },
     'LT_OFF_CONF_48W': { name: 'Conference Linear 48W DALI', watts: 48, type: 'OFF', sys: 'LTG', lm: 4800, cct: 'Tunable 3000-5000K', dim: true, dimType: 'DALI',
         beam: 100, luxAt1m: 380, cri: 92, ip: 'IP20', ies: 'CONF_LIN_48.ies', mount: 'suspended', elev: 2200, suspLen: 1500, len: 1500, stretchable: true,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 51 },
-        brands: { Philips: 'PowerBalance Gen2', Legrand: 'Conference Linear DALI' }, plan: { w: 60, h: 8 }, sym: '═' },
+        brands: { Philips: 'PowerBalance Gen2', Regent: 'Purelite Conf 48W', Legrand: 'Conference Linear DALI' }, plan: { w: 60, h: 8 }, sym: '═' },
     // ═══════════════════════════════════════════════════════════════
     // ═══ RESIDENTIAL — Chandelier / Sconce / Bath Vanity / Ceiling Fan Light / Pendant ═══
     // ═══════════════════════════════════════════════════════════════
     'LT_RES_CHAND_40W': { name: 'Chandelier LED 40W Modern', watts: 40, type: 'RES', sys: 'LTG', lm: 3200, cct: '3000K', dim: true,
         beam: 360, luxAt1m: 255, cri: 90, ip: 'IP20', ies: 'CHAND_40W.ies', mount: 'pendant', elev: 2200, suspLen: 800,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 44 },
-        brands: { Philips: 'LED Chandelier', Legrand: 'Decorative Chandelier' }, plan: { w: 24, h: 24 }, sym: '❋' },
+        brands: { Philips: 'LED Chandelier', Regent: 'Casa Chandelier 40W', Legrand: 'Decorative Chandelier' }, plan: { w: 24, h: 24 }, sym: '❋' },
     'LT_RES_CHAND_60W': { name: 'Chandelier LED 60W Crystal', watts: 60, type: 'RES', sys: 'LTG', lm: 4800, cct: '3000K', dim: true,
         beam: 360, luxAt1m: 380, cri: 90, ip: 'IP20', ies: 'CHAND_60W.ies', mount: 'pendant', elev: 2200, suspLen: 1000,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 67 },
-        brands: { Philips: 'Crystal LED', Legrand: 'Crystal Chandelier' }, plan: { w: 30, h: 30 }, sym: '❋' },
+        brands: { Philips: 'Crystal LED', Regent: 'Casa Chandelier 60W', Legrand: 'Crystal Chandelier' }, plan: { w: 30, h: 30 }, sym: '❋' },
     'LT_RES_CHAND_80W': { name: 'Chandelier LED 80W Grand', watts: 80, type: 'RES', sys: 'LTG', lm: 6400, cct: '3000K', dim: true,
         beam: 360, luxAt1m: 510, cri: 92, ip: 'IP20', ies: 'CHAND_80W.ies', mount: 'pendant', elev: 2500, suspLen: 1200,
         conn: { voltage: 230, poles: 1, pf: 0.92, loadClass: 'Lighting', sysType: 'balanced', apparent: 87 },
-        brands: { Philips: 'Grand LED' }, plan: { w: 36, h: 36 }, sym: '❋' },
+        brands: { Philips: 'Grand LED', Regent: 'Casa Chandelier 80W' }, plan: { w: 36, h: 36 }, sym: '❋' },
     'LT_RES_PEND_15W': { name: 'Pendant Light 15W Mini', watts: 15, type: 'RES', sys: 'LTG', lm: 1200, cct: '3000K', dim: true,
         beam: 180, luxAt1m: 95, cri: 90, ip: 'IP20', ies: 'PEND_15W.ies', mount: 'pendant', elev: 2000, suspLen: 600,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 17 },
-        brands: { Philips: 'MyLiving Pend', Legrand: 'Mini Pendant' }, plan: { w: 14, h: 14 }, sym: '◇' },
+        brands: { Philips: 'MyLiving Pend', Regent: 'Dime Home Pendant 15W', Legrand: 'Mini Pendant' }, plan: { w: 14, h: 14 }, sym: '◇' },
     'LT_RES_PEND_25W': { name: 'Pendant Light 25W Dome', watts: 25, type: 'RES', sys: 'LTG', lm: 2000, cct: '3000K', dim: true,
         beam: 120, luxAt1m: 160, cri: 90, ip: 'IP20', ies: 'PEND_25W.ies', mount: 'pendant', elev: 2000, suspLen: 800,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 28 },
-        brands: { Philips: 'MyLiving Dome', Legrand: 'Dome Pendant' }, plan: { w: 18, h: 18 }, sym: '◇' },
+        brands: { Philips: 'MyLiving Dome', Regent: 'Dime Home Pendant 25W', Legrand: 'Dome Pendant' }, plan: { w: 18, h: 18 }, sym: '◇' },
     'LT_RES_SCONCE_7W': { name: 'Wall Sconce 7W LED', watts: 7, type: 'RES', sys: 'LTG', lm: 600, cct: '3000K', dim: true,
         beam: 90, luxAt1m: 190, cri: 90, ip: 'IP20', ies: 'SCONCE_7W.ies', mount: 'wall', elev: 2100,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 8 },
-        brands: { Philips: 'myLiving Wall', Legrand: 'Wall Sconce LED' }, plan: { w: 12, h: 14 }, sym: '◗' },
+        brands: { Philips: 'myLiving Wall', Regent: 'Dime Home Sconce 7W', Legrand: 'Wall Sconce LED' }, plan: { w: 12, h: 14 }, sym: '◗' },
     'LT_RES_SCONCE_12W': { name: 'Wall Sconce 12W Up/Down', watts: 12, type: 'RES', sys: 'LTG', lm: 1000, cct: '3000K', dim: true,
         beam: 120, luxAt1m: 160, cri: 90, ip: 'IP44', ies: 'SCONCE_12W.ies', mount: 'wall', elev: 2100,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 13 },
-        brands: { Philips: 'myLiving Bi', Legrand: 'Sconce Up/Down' }, plan: { w: 14, h: 16 }, sym: '◗' },
+        brands: { Philips: 'myLiving Bi', Regent: 'Dime Home Sconce 12W', Legrand: 'Sconce Up/Down' }, plan: { w: 14, h: 16 }, sym: '◗' },
     'LT_RES_BATH_12W': { name: 'Bath Vanity LED 12W IP44', watts: 12, type: 'RES', sys: 'LTG', lm: 1000, cct: '4000K', dim: false,
         beam: 110, luxAt1m: 80, cri: 90, ip: 'IP44', ies: 'BATH_12W.ies', mount: 'wall', elev: 2100,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 13 },
-        brands: { Philips: 'Bathroom LED', Legrand: 'Bath Vanity 12W' }, plan: { w: 24, h: 8 }, sym: '◻' },
+        brands: { Philips: 'Bathroom LED', Regent: 'Dime Home Bath 12W', Legrand: 'Bath Vanity 12W' }, plan: { w: 24, h: 8 }, sym: '◻' },
     'LT_RES_BATH_18W': { name: 'Bath Vanity LED 18W Mirror', watts: 18, type: 'RES', sys: 'LTG', lm: 1600, cct: '4000K', dim: true,
         beam: 120, luxAt1m: 130, cri: 92, ip: 'IP44', ies: 'BATH_18W.ies', mount: 'wall', elev: 2100,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 20 },
-        brands: { Philips: 'Linea Mirror', Legrand: 'Mirror Light 18W' }, plan: { w: 30, h: 6 }, sym: '◻' },
+        brands: { Philips: 'Linea Mirror', Regent: 'Dime Home Bath 18W', Legrand: 'Mirror Light 18W' }, plan: { w: 30, h: 6 }, sym: '◻' },
     'LT_RES_BATH_24W': { name: 'Bath LED 24W Ceiling IP44', watts: 24, type: 'RES', sys: 'LTG', lm: 2200, cct: '4000K', dim: false,
         beam: 120, luxAt1m: 175, cri: 85, ip: 'IP44', ies: 'BATH_CEIL_24.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 27 },
-        brands: { Philips: 'CL550 Bath', Legrand: 'Bath Ceiling LED' }, plan: { w: 20, h: 20 }, sym: '○' },
+        brands: { Philips: 'CL550 Bath', Regent: 'Dime Home Bath 24W', Legrand: 'Bath Ceiling LED' }, plan: { w: 20, h: 20 }, sym: '○' },
     'LT_RES_FAN_30W': { name: 'Ceiling Fan Light Kit 30W', watts: 30, type: 'RES', sys: 'LTG', lm: 2500, cct: '4000K', dim: true,
         beam: 120, luxAt1m: 200, cri: 80, ip: 'IP20', ies: 'FAN_LIGHT_30.ies', mount: 'ceiling_fan', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.85, loadClass: 'Lighting', sysType: 'balanced', apparent: 35 },
-        brands: { Havells: 'Stealth LED Fan', Crompton: 'Aura Fan' }, plan: { w: 28, h: 28 }, sym: '⊕' },
+        brands: { Regent: 'Casa Fan Light 30W', Havells: 'Stealth LED Fan', Crompton: 'Aura Fan' }, plan: { w: 28, h: 28 }, sym: '⊕' },
     'LT_RES_CEIL_15W': { name: 'Ceiling Mount Flush 15W', watts: 15, type: 'RES', sys: 'LTG', lm: 1350, cct: '3000K', dim: false,
         beam: 120, luxAt1m: 107, cri: 80, ip: 'IP20', ies: 'CEIL_FLUSH_15.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.85, loadClass: 'Lighting', sysType: 'balanced', apparent: 18 },
-        brands: { Philips: 'CL550', Legrand: 'Ceiling Flush 15W' }, plan: { w: 16, h: 16 }, sym: '○' },
+        brands: { Philips: 'CL550', Regent: 'Casa Ceiling 15W', Legrand: 'Ceiling Flush 15W' }, plan: { w: 16, h: 16 }, sym: '○' },
     'LT_RES_CEIL_24W': { name: 'Ceiling Mount Flush 24W', watts: 24, type: 'RES', sys: 'LTG', lm: 2200, cct: '4000K', dim: false,
         beam: 120, luxAt1m: 175, cri: 80, ip: 'IP20', ies: 'CEIL_FLUSH_24.ies', mount: 'surface', elev: 2700,
         conn: { voltage: 230, poles: 1, pf: 0.85, loadClass: 'Lighting', sysType: 'balanced', apparent: 28 },
-        brands: { Philips: 'CL560', Legrand: 'Ceiling Flush 24W' }, plan: { w: 20, h: 20 }, sym: '○' },
+        brands: { Philips: 'CL560', Regent: 'Casa Ceiling 24W', Legrand: 'Ceiling Flush 24W' }, plan: { w: 20, h: 20 }, sym: '○' },
     'LT_RES_NIGHT_1W': { name: 'Night Light 1W Sensor', watts: 1, type: 'RES', sys: 'LTG', lm: 50, cct: '2700K', dim: false,
         beam: 120, luxAt1m: 15, cri: 70, ip: 'IP20', ies: 'NIGHT_1W.ies', mount: 'wall', elev: 300,
         conn: { voltage: 230, poles: 1, pf: 0.5, loadClass: 'Lighting', sysType: 'balanced', apparent: 2 },
-        brands: { Legrand: 'Night LED Sensor', Havells: 'NiteGlow' }, plan: { w: 8, h: 8 }, sym: '○' },
+        brands: { Regent: 'Dime Home Night 1W', Legrand: 'Night LED Sensor', Havells: 'NiteGlow' }, plan: { w: 8, h: 8 }, sym: '○' },
     // ═══════════════════════════════════════════════════════════════
     // ═══ EXTERNAL — Pole / Wall Pack / Parking / Landscape / Facade / Pathway ═══
     // ═══════════════════════════════════════════════════════════════
     'LT_EXT_POLE_50W': { name: 'Pole Mount Street 50W IP66', watts: 50, type: 'EXT', sys: 'LTG', lm: 6500, cct: '5000K', dim: false,
         beam: 140, luxAt1m: 515, cri: 70, ip: 'IP66', ies: 'POLE_50W.ies', mount: 'pole', elev: 4000, poleHt: 4000,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 53 },
-        brands: { Philips: 'BRP120', Legrand: 'Street LED 50W', Havells: 'Jeta Pole' }, plan: { w: 22, h: 18 }, sym: '⚐' },
+        brands: { Philips: 'BRP120', Regent: 'Strada 50W', Legrand: 'Street LED 50W', Havells: 'Jeta Pole' }, plan: { w: 22, h: 18 }, sym: '⚐' },
     'LT_EXT_POLE_80W': { name: 'Pole Mount Street 80W IP66', watts: 80, type: 'EXT', sys: 'LTG', lm: 10400, cct: '5000K', dim: true,
         beam: 140, luxAt1m: 825, cri: 70, ip: 'IP66', ies: 'POLE_80W.ies', mount: 'pole', elev: 6000, poleHt: 6000,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 84 },
-        brands: { Philips: 'BRP130', Legrand: 'Street LED 80W' }, plan: { w: 26, h: 20 }, sym: '⚐' },
+        brands: { Philips: 'BRP130', Regent: 'Strada 80W', Legrand: 'Street LED 80W' }, plan: { w: 26, h: 20 }, sym: '⚐' },
     'LT_EXT_POLE_120W': { name: 'Pole Mount Street 120W IP66', watts: 120, type: 'EXT', sys: 'LTG', lm: 15600, cct: '5000K', dim: true,
         beam: 140, luxAt1m: 1238, cri: 70, ip: 'IP66', ies: 'POLE_120W.ies', mount: 'pole', elev: 8000, poleHt: 8000,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 126 },
-        brands: { Philips: 'BRP381', Legrand: 'Street LED 120W' }, plan: { w: 30, h: 22 }, sym: '⚐' },
+        brands: { Philips: 'BRP381', Regent: 'Strada 120W', Legrand: 'Street LED 120W' }, plan: { w: 30, h: 22 }, sym: '⚐' },
     'LT_EXT_POLE_200W': { name: 'Pole Mount Area 200W IP66', watts: 200, type: 'EXT', sys: 'LTG', lm: 26000, cct: '5000K', dim: true,
         beam: 120, luxAt1m: 2065, cri: 70, ip: 'IP66', ies: 'POLE_200W.ies', mount: 'pole', elev: 10000, poleHt: 10000,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 211 },
-        brands: { Philips: 'BRP392', Legrand: 'Area Light 200W' }, plan: { w: 34, h: 24 }, sym: '⚐' },
+        brands: { Philips: 'BRP392', Regent: 'Strada 200W', Legrand: 'Area Light 200W' }, plan: { w: 34, h: 24 }, sym: '⚐' },
     'LT_EXT_WALLPK_20W': { name: 'Wall Pack 20W IP65', watts: 20, type: 'EXT', sys: 'LTG', lm: 2400, cct: '5000K', dim: false,
         beam: 120, luxAt1m: 190, cri: 70, ip: 'IP65', ies: 'WALLPK_20W.ies', mount: 'wall', elev: 3000,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 22 },
-        brands: { Philips: 'BWC110', Legrand: 'Wall Pack 20W' }, plan: { w: 14, h: 12 }, sym: '▣' },
+        brands: { Philips: 'BWC110', Regent: 'Urban Wall 20W', Legrand: 'Wall Pack 20W' }, plan: { w: 14, h: 12 }, sym: '▣' },
     'LT_EXT_WALLPK_40W': { name: 'Wall Pack 40W IP65', watts: 40, type: 'EXT', sys: 'LTG', lm: 4800, cct: '5000K', dim: false,
         beam: 120, luxAt1m: 381, cri: 70, ip: 'IP65', ies: 'WALLPK_40W.ies', mount: 'wall', elev: 3500,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 44 },
-        brands: { Philips: 'BWC120', Legrand: 'Wall Pack 40W' }, plan: { w: 18, h: 14 }, sym: '▣' },
+        brands: { Philips: 'BWC120', Regent: 'Urban Wall 40W', Legrand: 'Wall Pack 40W' }, plan: { w: 18, h: 14 }, sym: '▣' },
     'LT_EXT_PARK_100W': { name: 'Parking LED 100W IP65', watts: 100, type: 'EXT', sys: 'LTG', lm: 13000, cct: '5000K', dim: false,
         beam: 110, luxAt1m: 1032, cri: 70, ip: 'IP65', ies: 'PARK_100W.ies', mount: 'surface_ceil', elev: 3500,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 105 },
-        brands: { Philips: 'BY480P', Legrand: 'Parking LED 100W' }, plan: { w: 28, h: 28 }, sym: '▣' },
+        brands: { Philips: 'BY480P', Regent: 'Urban Park 100W', Legrand: 'Parking LED 100W' }, plan: { w: 28, h: 28 }, sym: '▣' },
     'LT_EXT_PARK_150W': { name: 'Parking LED 150W IP65', watts: 150, type: 'EXT', sys: 'LTG', lm: 19500, cct: '5000K', dim: false,
         beam: 110, luxAt1m: 1548, cri: 70, ip: 'IP65', ies: 'PARK_150W.ies', mount: 'surface_ceil', elev: 4000,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 158 },
-        brands: { Philips: 'BY481P Parking', Legrand: 'Parking 150W' }, plan: { w: 32, h: 32 }, sym: '▣' },
+        brands: { Philips: 'BY481P Parking', Regent: 'Urban Park 150W', Legrand: 'Parking 150W' }, plan: { w: 32, h: 32 }, sym: '▣' },
     'LT_EXT_LAND_5W': { name: 'Landscape Spike 5W IP67', watts: 5, type: 'EXT', sys: 'LTG', lm: 400, cct: '3000K', dim: false,
         beam: 30, luxAt1m: 430, cri: 80, ip: 'IP67', ies: 'LAND_5W.ies', mount: 'ground', elev: 0,
         conn: { voltage: 24, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 6 },
-        brands: { Philips: 'Garden Spike', Legrand: 'Landscape 5W' }, plan: { w: 8, h: 8 }, sym: '▲' },
+        brands: { Philips: 'Garden Spike', Regent: 'Urban Garden 5W', Legrand: 'Landscape 5W' }, plan: { w: 8, h: 8 }, sym: '▲' },
     'LT_EXT_LAND_10W': { name: 'Landscape Spotlight 10W IP67', watts: 10, type: 'EXT', sys: 'LTG', lm: 800, cct: '3000K', dim: false,
         beam: 25, luxAt1m: 1300, cri: 80, ip: 'IP67', ies: 'LAND_10W.ies', mount: 'ground', elev: 0,
         conn: { voltage: 24, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 11 },
-        brands: { Philips: 'Garden Spot', Legrand: 'Landscape Spot 10W' }, plan: { w: 10, h: 10 }, sym: '▲' },
+        brands: { Philips: 'Garden Spot', Regent: 'Urban Garden 10W', Legrand: 'Landscape Spot 10W' }, plan: { w: 10, h: 10 }, sym: '▲' },
     'LT_EXT_FAC_18W': { name: 'Facade Washer 18W IP65', watts: 18, type: 'EXT', sys: 'LTG', lm: 1600, cct: '3000K/RGBW', dim: true, dimType: 'DMX',
         beam: 10, luxAt1m: 5100, cri: 80, ip: 'IP65', ies: 'FAC_18W.ies', mount: 'surface', elev: 1000, len: 600, stretchable: true,
         conn: { voltage: 24, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 19 },
-        brands: { Philips: 'ColorGraze', Legrand: 'Facade Wash 18W' }, plan: { w: 24, h: 6 }, sym: '═' },
+        brands: { Philips: 'ColorGraze', Regent: 'Urban Facade 18W', Legrand: 'Facade Wash 18W' }, plan: { w: 24, h: 6 }, sym: '═' },
     'LT_EXT_FAC_36W': { name: 'Facade Washer 36W IP65', watts: 36, type: 'EXT', sys: 'LTG', lm: 3200, cct: '3000K/RGBW', dim: true, dimType: 'DMX',
         beam: 10, luxAt1m: 10200, cri: 80, ip: 'IP65', ies: 'FAC_36W.ies', mount: 'surface', elev: 1000, len: 1000, stretchable: true,
         conn: { voltage: 24, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 38 },
-        brands: { Philips: 'ColorGraze Pro', Legrand: 'Facade Wash 36W' }, plan: { w: 40, h: 6 }, sym: '═' },
+        brands: { Philips: 'ColorGraze Pro', Regent: 'Urban Facade 36W', Legrand: 'Facade Wash 36W' }, plan: { w: 40, h: 6 }, sym: '═' },
     'LT_EXT_PATH_7W': { name: 'Pathway Light 7W IP54 Bollard', watts: 7, type: 'EXT', sys: 'LTG', lm: 500, cct: '3000K', dim: false,
         beam: 360, luxAt1m: 40, cri: 80, ip: 'IP54', ies: 'PATH_7W.ies', mount: 'bollard', elev: 800,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 8 },
-        brands: { Philips: 'Pedestal LED', Legrand: 'Pathway Bollard 7W' }, plan: { w: 12, h: 12 }, sym: '▮' },
+        brands: { Philips: 'Pedestal LED', Regent: 'Urban Path 7W', Legrand: 'Pathway Bollard 7W' }, plan: { w: 12, h: 12 }, sym: '▮' },
     'LT_EXT_STEP_3W': { name: 'Step Light 3W IP65 Recessed', watts: 3, type: 'EXT', sys: 'LTG', lm: 200, cct: '3000K', dim: false,
         beam: 120, luxAt1m: 60, cri: 80, ip: 'IP65', ies: 'STEP_3W.ies', mount: 'wall', elev: 200,
         conn: { voltage: 230, poles: 1, pf: 0.85, loadClass: 'Lighting', sysType: 'balanced', apparent: 4 },
-        brands: { Philips: 'Step Light', Legrand: 'Step LED 3W Recessed' }, plan: { w: 10, h: 6 }, sym: '▭' },
+        brands: { Philips: 'Step Light', Regent: 'Urban Step 3W', Legrand: 'Step LED 3W Recessed' }, plan: { w: 10, h: 6 }, sym: '▭' },
     'LT_EXT_CANOPY_40W': { name: 'Canopy Light 40W IP65', watts: 40, type: 'EXT', sys: 'LTG', lm: 4800, cct: '5000K', dim: false,
         beam: 120, luxAt1m: 381, cri: 70, ip: 'IP65', ies: 'CANOPY_40W.ies', mount: 'surface_ceil', elev: 3000,
         conn: { voltage: 230, poles: 1, pf: 0.92, loadClass: 'Lighting', sysType: 'balanced', apparent: 43 },
-        brands: { Philips: 'BY120P Canopy', Legrand: 'Canopy LED 40W' }, plan: { w: 20, h: 20 }, sym: '▣' },
+        brands: { Philips: 'BY120P Canopy', Regent: 'Urban Canopy 40W', Legrand: 'Canopy LED 40W' }, plan: { w: 20, h: 20 }, sym: '▣' },
     // ═══════════════════════════════════════════════════════════════
     // ═══ INDUSTRIAL — Explosion Proof / Vapor Tight / Clean Room / Low Bay ═══
     // ═══════════════════════════════════════════════════════════════
     'LT_IND_EXPL_40W': { name: 'Explosion Proof 40W ATEX Zone 1', watts: 40, type: 'IND', sys: 'LTG', lm: 4800, cct: '5000K', dim: false,
         beam: 120, luxAt1m: 381, cri: 70, ip: 'IP66', ies: 'EXPL_40W.ies', mount: 'surface', elev: 3500, atex: 'Zone 1/21',
         conn: { voltage: 230, poles: 1, pf: 0.92, loadClass: 'Lighting', sysType: 'balanced', apparent: 43 },
-        brands: { Philips: 'BY480X', Legrand: 'Explosion 40W' }, plan: { w: 22, h: 10 }, sym: '⊗' },
+        brands: { Philips: 'BY480X', Regent: 'Industry EXP 40W', Legrand: 'Explosion 40W' }, plan: { w: 22, h: 10 }, sym: '⊗' },
     'LT_IND_EXPL_80W': { name: 'Explosion Proof 80W ATEX Zone 1', watts: 80, type: 'IND', sys: 'LTG', lm: 9600, cct: '5000K', dim: false,
         beam: 110, luxAt1m: 762, cri: 70, ip: 'IP66', ies: 'EXPL_80W.ies', mount: 'surface', elev: 4000, atex: 'Zone 1/21',
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 84 },
-        brands: { Philips: 'BY481X', Legrand: 'Explosion 80W' }, plan: { w: 30, h: 12 }, sym: '⊗' },
+        brands: { Philips: 'BY481X', Regent: 'Industry EXP 80W', Legrand: 'Explosion 80W' }, plan: { w: 30, h: 12 }, sym: '⊗' },
     'LT_IND_EXPL_120W': { name: 'Explosion Proof 120W ATEX Zone 2', watts: 120, type: 'IND', sys: 'LTG', lm: 14400, cct: '5000K', dim: false,
         beam: 110, luxAt1m: 1143, cri: 70, ip: 'IP66', ies: 'EXPL_120W.ies', mount: 'surface', elev: 5000, atex: 'Zone 2/22',
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 126 },
-        brands: { Philips: 'BY482X' }, plan: { w: 36, h: 12 }, sym: '⊗' },
+        brands: { Philips: 'BY482X', Regent: 'Industry EXP 120W' }, plan: { w: 36, h: 12 }, sym: '⊗' },
     'LT_IND_VT_20W': { name: 'Vapor Tight 20W IP65', watts: 20, type: 'IND', sys: 'LTG', lm: 2400, cct: '5000K', dim: false,
         beam: 120, luxAt1m: 190, cri: 70, ip: 'IP65', ies: 'VT_20W.ies', mount: 'surface', elev: 3000,
         conn: { voltage: 230, poles: 1, pf: 0.9, loadClass: 'Lighting', sysType: 'balanced', apparent: 22 },
-        brands: { Philips: 'Pacific LED VT', Legrand: 'Vapor Tight 20W' }, plan: { w: 24, h: 8 }, sym: '⊞' },
+        brands: { Philips: 'Pacific LED VT', Regent: 'Tweak VT 20W', Legrand: 'Vapor Tight 20W' }, plan: { w: 24, h: 8 }, sym: '⊞' },
     'LT_IND_VT_40W': { name: 'Vapor Tight 40W IP66', watts: 40, type: 'IND', sys: 'LTG', lm: 5200, cct: '5000K', dim: false,
         beam: 120, luxAt1m: 413, cri: 70, ip: 'IP66', ies: 'VT_40W.ies', mount: 'surface', elev: 3500,
         conn: { voltage: 230, poles: 1, pf: 0.92, loadClass: 'Lighting', sysType: 'balanced', apparent: 43 },
-        brands: { Philips: 'Pacific LED VT HO', Legrand: 'Vapor Tight 40W' }, plan: { w: 36, h: 8 }, sym: '⊞' },
+        brands: { Philips: 'Pacific LED VT HO', Regent: 'Tweak VT 40W', Legrand: 'Vapor Tight 40W' }, plan: { w: 36, h: 8 }, sym: '⊞' },
     'LT_IND_VT_60W': { name: 'Vapor Tight 60W IP66', watts: 60, type: 'IND', sys: 'LTG', lm: 7800, cct: '5000K', dim: false,
         beam: 120, luxAt1m: 619, cri: 70, ip: 'IP66', ies: 'VT_60W.ies', mount: 'surface', elev: 4000,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 63 },
-        brands: { Philips: 'Pacific LED VT 60' }, plan: { w: 48, h: 8 }, sym: '⊞' },
+        brands: { Philips: 'Pacific LED VT 60', Regent: 'Tweak VT 60W' }, plan: { w: 48, h: 8 }, sym: '⊞' },
     'LT_IND_CLEAN_36W': { name: 'Clean Room Panel 36W IP54', watts: 36, type: 'IND', sys: 'LTG', lm: 3600, cct: '4000K', dim: true,
         beam: 110, luxAt1m: 286, cri: 90, ip: 'IP54', ies: 'CLEAN_36W.ies', mount: 'recessed', elev: 2700, ugr: 16,
         conn: { voltage: 230, poles: 1, pf: 0.92, loadClass: 'Lighting', sysType: 'balanced', apparent: 39 },
-        brands: { Philips: 'CleanFlux', Legrand: 'Clean Room 36W' }, plan: { w: 24, h: 24 }, sym: '□' },
+        brands: { Philips: 'CleanFlux', Regent: 'Industry Clean 36W', Legrand: 'Clean Room 36W' }, plan: { w: 24, h: 24 }, sym: '□' },
     'LT_IND_CLEAN_50W': { name: 'Clean Room Panel 50W IP54', watts: 50, type: 'IND', sys: 'LTG', lm: 5500, cct: '4000K', dim: true,
         beam: 110, luxAt1m: 437, cri: 90, ip: 'IP54', ies: 'CLEAN_50W.ies', mount: 'recessed', elev: 2700, ugr: 16,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 53 },
-        brands: { Philips: 'CleanFlux HO' }, plan: { w: 24, h: 24 }, sym: '□' },
+        brands: { Philips: 'CleanFlux HO', Regent: 'Industry Clean 50W' }, plan: { w: 24, h: 24 }, sym: '□' },
     'LT_IND_LOWBAY_40W': { name: 'Low Bay 40W IP50', watts: 40, type: 'IND', sys: 'LTG', lm: 5200, cct: '5000K', dim: false,
         beam: 90, luxAt1m: 655, cri: 80, ip: 'IP50', ies: 'LOWBAY_40W.ies', mount: 'surface_ceil', elev: 3500,
         conn: { voltage: 230, poles: 1, pf: 0.92, loadClass: 'Lighting', sysType: 'balanced', apparent: 43 },
-        brands: { Philips: 'BY120P Low', Legrand: 'Low Bay 40W' }, plan: { w: 24, h: 24 }, sym: '◉' },
+        brands: { Philips: 'BY120P Low', Regent: 'Tweak LB 40W', Legrand: 'Low Bay 40W' }, plan: { w: 24, h: 24 }, sym: '◉' },
     'LT_IND_LOWBAY_80W': { name: 'Low Bay 80W IP50', watts: 80, type: 'IND', sys: 'LTG', lm: 10400, cct: '5000K', dim: true,
         beam: 90, luxAt1m: 1310, cri: 80, ip: 'IP50', ies: 'LOWBAY_80W.ies', mount: 'surface_ceil', elev: 4500,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 84 },
-        brands: { Philips: 'BY120P 80W' }, plan: { w: 28, h: 28 }, sym: '◉' },
+        brands: { Philips: 'BY120P 80W', Regent: 'Tweak LB 80W' }, plan: { w: 28, h: 28 }, sym: '◉' },
     'LT_IND_HB_300W': { name: 'High Bay LED 300W IP65', watts: 300, type: 'IND', sys: 'LTG', lm: 42000, cct: '5000K', dim: true,
         beam: 90, luxAt1m: 5290, cri: 80, ip: 'IP65', ies: 'HB_300W.ies', mount: 'suspended', elev: 10000, suspLen: 500,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 316 },
-        brands: { Philips: 'BY698P' }, plan: { w: 40, h: 40 }, sym: '◉' },
+        brands: { Philips: 'BY698P', Regent: 'Industry HB 300W' }, plan: { w: 40, h: 40 }, sym: '◉' },
     'LT_IND_HB_400W': { name: 'High Bay LED 400W IP65', watts: 400, type: 'IND', sys: 'LTG', lm: 56000, cct: '5000K', dim: true,
         beam: 60, luxAt1m: 11270, cri: 80, ip: 'IP65', ies: 'HB_400W.ies', mount: 'suspended', elev: 12000, suspLen: 500,
         conn: { voltage: 230, poles: 1, pf: 0.95, loadClass: 'Lighting', sysType: 'balanced', apparent: 421 },
-        brands: { Philips: 'GreenPerform' }, plan: { w: 44, h: 44 }, sym: '◉' }
+        brands: { Philips: 'GreenPerform', Regent: 'Industry HB 400W' }, plan: { w: 44, h: 44 }, sym: '◉' }
 };
 // ═══ Auto-enrich LIGHT_DB: ensure all entries have va/pf for BOQ ═══
 (function () {
@@ -19120,12 +19379,29 @@ function sPipe(sys) {
         if (multiSel)
             multiSel = { items: [], fixtures: [], pipes: [], elSockets: [], lvDevices: [] };
         tool = { t: 'pipe', s: sys };
+        window._lastTool = { t: 'pipe', s: sys };
         showPipeBar(sys);
         document.querySelectorAll('.tb').forEach(b => b.classList.remove('act'));
         const btn = document.getElementById('tb' + sys);
         if (btn)
             btn.classList.add('act');
-        document.getElementById('cMode').textContent = 'Click to start ' + PIPE_SYS[sys].name + ' pipe';
+        // Restore last used material/size for this system if available
+        if (window._lastPipeSettings && window._lastPipeSettings[sys]) {
+            var _lps = window._lastPipeSettings[sys];
+            var _matSel = document.getElementById('pbMat');
+            if (_matSel && _lps.mat) {
+                for (var _mi = 0; _mi < _matSel.options.length; _mi++) {
+                    if (_matSel.options[_mi].value === _lps.mat) { _matSel.selectedIndex = _mi; updatePipeSizes(); break; }
+                }
+            }
+            var _szSel = document.getElementById('pbSize');
+            if (_szSel && _lps.size) {
+                for (var _si = 0; _si < _szSel.options.length; _si++) {
+                    if (parseFloat(_szSel.options[_si].value) === parseFloat(_lps.size)) { _szSel.selectedIndex = _si; break; }
+                }
+            }
+        }
+        document.getElementById('cMode').textContent = '✏ ' + PIPE_SYS[sys].name + ' — READY, click canvas to draw | ESC to stop';
     }
     catch (err) {
         console.error('sPipe error:', err);

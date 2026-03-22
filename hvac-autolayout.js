@@ -1215,7 +1215,7 @@ cx.setLineDash([]);
 var mx=(seg.from.x+seg.to.x)/2;
 var my=(seg.from.y+seg.to.y)/2;
 if(seg.cfm>0){
-var fs=Math.max(6,8/zm);
+var fs=8/zm;
 cx.font='bold '+fs+'px "JetBrains Mono"';
 cx.textAlign='center';cx.textBaseline='middle';
 var txt=seg.cfm+' CFM';
@@ -1265,7 +1265,7 @@ var velMin=sysInfo?sysInfo.velMin:3;
 
 sysDucts.forEach(function(d){
 if(!d.start||!d.end)return;
-var lw=Math.max(4,8/zm);
+var lw=8/zm;
 
 if(AL_SIM_MODE==='cfm'){
 var cfm=d.cfm||0;
@@ -1275,7 +1275,7 @@ cx.beginPath();cx.moveTo(d.start.x,d.start.y);cx.lineTo(d.end.x,d.end.y);cx.stro
 cx.globalAlpha=1;
 // CFM label
 var mx=(d.start.x+d.end.x)/2,my=(d.start.y+d.end.y)/2;
-var fs=Math.max(5,7/zm);
+var fs=7/zm;
 cx.font='bold '+fs+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='middle';
 cx.fillStyle=col;cx.fillText(cfm+'',mx,my-lw);
 }
@@ -1287,7 +1287,7 @@ cx.strokeStyle=col2;cx.lineWidth=lw;cx.globalAlpha=0.6;
 cx.beginPath();cx.moveTo(d.start.x,d.start.y);cx.lineTo(d.end.x,d.end.y);cx.stroke();
 cx.globalAlpha=1;
 var mx2=(d.start.x+d.end.x)/2,my2=(d.start.y+d.end.y)/2;
-var fs2=Math.max(5,7/zm);
+var fs2=7/zm;
 cx.font='bold '+fs2+'px "JetBrains Mono"';cx.textAlign='center';cx.textBaseline='middle';
 cx.fillStyle=col2;cx.fillText(vel.toFixed(1)+'m/s',mx2,my2-lw);
 }
@@ -1306,7 +1306,7 @@ var dxA=d.end.x-d.start.x,dyA=d.end.y-d.start.y;
 var lenA=Math.sqrt(dxA*dxA+dyA*dyA);if(lenA<5)return;
 var ux=dxA/lenA,uy=dyA/lenA;
 var vel2=d._vel||5;
-var spacing=Math.max(20,40/zm);
+var spacing=40/zm;
 var offset=(AL_SIM_ANIM*vel2*0.5)%spacing;
 var sysCol2=COL?COL[d.type]:'#2196F3';
 
@@ -1345,11 +1345,11 @@ var r3=12/zm;
 cx.fillStyle=col3;cx.globalAlpha=0.7;
 cx.beginPath();cx.arc(it.x,it.y,r3,0,Math.PI*2);cx.fill();
 cx.globalAlpha=1;
-cx.fillStyle='#fff';cx.font='bold '+Math.max(5,7/zm)+'px "JetBrains Mono"';
+cx.fillStyle='#fff';cx.font='bold '+7/zm+'px "JetBrains Mono"';
 cx.textAlign='center';cx.textBaseline='middle';
 cx.fillText(pct+'%',it.x,it.y);
 // CFM label below
-cx.fillStyle=col3;cx.font=Math.max(4,6/zm)+'px "JetBrains Mono"';
+cx.fillStyle=col3;cx.font=6/zm+'px "JetBrains Mono"';
 cx.fillText((it.cfm||0)+' CFM',it.x,it.y+r3+4/zm);
 });
 }

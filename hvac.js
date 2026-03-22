@@ -181,7 +181,11 @@ vrf_cass1:{name:'1-Way Cassette',cat:'Cassette',icon:'▤',
     {model:'MLZ-KP25',cap:'2.8kW',hp:1.0,w:1050,d:320,h:210,wt:12,liq:6.35,suc:12.7,drn:25,tag:'C1'},
     {model:'MLZ-KP35',cap:'3.6kW',hp:1.25,w:1050,d:320,h:210,wt:13,liq:6.35,suc:12.7,drn:25,tag:'C1'}
   ],
-  Toshiba:[]
+  Toshiba:[
+    {model:'MMU-UP0071YHP',cap:'2.2kW',hp:0.8,w:990,d:450,h:150,wt:11,liq:6.35,suc:9.52,drn:25,tag:'C1'},
+    {model:'MMU-UP0091YHP',cap:'2.5kW',hp:1.0,w:990,d:450,h:150,wt:11,liq:6.35,suc:9.52,drn:25,tag:'C1'},
+    {model:'MMU-UP0121YHP',cap:'3.6kW',hp:1.25,w:990,d:450,h:150,wt:12,liq:6.35,suc:9.52,drn:25,tag:'C1'}
+  ]
 },
 // ─── HI-WALL ───
 vrf_hiwall:{name:'Hi-Wall Unit',cat:'Wall Mount',icon:'▬',
@@ -295,7 +299,12 @@ vrf_floor_ceil:{name:'Floor/Ceiling Unit',cat:'Floor',icon:'▭',
     {model:'PKFY-P25VBM',cap:'2.8kW',hp:1.0,w:950,d:218,h:635,wt:16,liq:6.35,suc:12.7,drn:25,tag:'FC'},
     {model:'PKFY-P40VBM',cap:'4.5kW',hp:1.5,w:1100,d:218,h:635,wt:18,liq:9.52,suc:15.88,drn:25,tag:'FC'}
   ],
-  Toshiba:[]
+  Toshiba:[
+    {model:'MMK-AP0073HP',cap:'2.2kW',hp:0.8,w:1050,d:228,h:320,wt:15,liq:6.35,suc:12.7,drn:25,tag:'FC'},
+    {model:'MMK-AP0093HP',cap:'2.5kW',hp:1.0,w:1050,d:228,h:320,wt:15,liq:6.35,suc:12.7,drn:25,tag:'FC'},
+    {model:'MMK-AP0123HP',cap:'3.6kW',hp:1.25,w:1050,d:228,h:320,wt:16,liq:6.35,suc:12.7,drn:25,tag:'FC'},
+    {model:'MMK-AP0183HP',cap:'5.6kW',hp:2.0,w:1050,d:228,h:320,wt:17,liq:9.52,suc:15.88,drn:25,tag:'FC'}
+  ]
 },
 // ─── CEILING SUSPENDED ───
 vrf_ceiling:{name:'Ceiling Suspended',cat:'Ceiling',icon:'═',
@@ -308,7 +317,14 @@ vrf_ceiling:{name:'Ceiling Suspended',cat:'Ceiling',icon:'═',
     {model:'PCFY-P71',cap:'8.0kW',hp:3.0,w:1200,d:700,h:228,wt:25,liq:9.52,suc:15.88,drn:25,tag:'CS'},
     {model:'PCFY-P100',cap:'11.2kW',hp:4.0,w:1400,d:700,h:228,wt:29,liq:12.7,suc:15.88,drn:25,tag:'CS'}
   ],
-  Toshiba:[]
+  Toshiba:[
+    {model:'MMC-UP0151HP',cap:'4.5kW',hp:1.5,w:1100,d:700,h:230,wt:22,liq:6.35,suc:12.7,drn:25,tag:'CS'},
+    {model:'MMC-UP0181HP',cap:'5.6kW',hp:2.0,w:1100,d:700,h:230,wt:23,liq:6.35,suc:12.7,drn:25,tag:'CS'},
+    {model:'MMC-UP0241HP',cap:'7.1kW',hp:2.5,w:1200,d:700,h:230,wt:25,liq:6.35,suc:12.7,drn:25,tag:'CS'},
+    {model:'MMC-UP0271HP',cap:'8.0kW',hp:3.0,w:1200,d:700,h:230,wt:26,liq:9.52,suc:15.88,drn:25,tag:'CS'},
+    {model:'MMC-UP0361HP',cap:'11.2kW',hp:4.0,w:1400,d:700,h:230,wt:30,liq:9.52,suc:15.88,drn:25,tag:'CS'},
+    {model:'MMC-UP0481HP',cap:'14.0kW',hp:5.0,w:1600,d:700,h:230,wt:34,liq:9.52,suc:15.88,drn:25,tag:'CS'}
+  ]
 }
 };
 
@@ -326,7 +342,21 @@ VRF_IDU_DB.vrf_cass_round={name:'Round Flow Cassette',cat:'Cassette',icon:'◉',
     {model:'FXFSQ80ARV16',cap:'11.2kW',hp:4.0,btu:38200,w:298,d:840,h:840,wt:25,liq:9.52,suc:15.88,drn:25,tag:'CR',cfm:776},
     {model:'FXFSQ100ARV16',cap:'14.0kW',hp:5.0,btu:47800,w:298,d:840,h:840,wt:25,liq:9.52,suc:15.88,drn:25,tag:'CR',cfm:918},
     {model:'FXFSQ125ARV16',cap:'16.0kW',hp:5.5,btu:54600,w:298,d:840,h:840,wt:26,liq:9.52,suc:15.88,drn:25,tag:'CR',cfm:1074}
-  ],Mitsubishi:[],Toshiba:[]
+  ],Mitsubishi:[
+    {model:'PLFY-M32VEM',cap:'3.6kW',hp:1.25,w:258,d:840,h:840,wt:19,liq:6.35,suc:12.7,drn:25,tag:'CR',cfm:400},
+    {model:'PLFY-M40VEM',cap:'4.5kW',hp:1.5,w:258,d:840,h:840,wt:19,liq:6.35,suc:12.7,drn:25,tag:'CR',cfm:420},
+    {model:'PLFY-M50VEM',cap:'5.6kW',hp:2.0,w:258,d:840,h:840,wt:19,liq:6.35,suc:12.7,drn:25,tag:'CR',cfm:470},
+    {model:'PLFY-M63VEM',cap:'7.1kW',hp:2.5,w:258,d:840,h:840,wt:21,liq:9.52,suc:15.88,drn:25,tag:'CR',cfm:560},
+    {model:'PLFY-M80VEM',cap:'9.0kW',hp:3.0,w:258,d:840,h:840,wt:21,liq:9.52,suc:15.88,drn:25,tag:'CR',cfm:700},
+    {model:'PLFY-M100VEM',cap:'11.2kW',hp:4.0,w:298,d:840,h:840,wt:24,liq:9.52,suc:15.88,drn:25,tag:'CR',cfm:780},
+    {model:'PLFY-M125VEM',cap:'14.0kW',hp:5.0,w:258,d:840,h:840,wt:24,liq:9.52,suc:15.88,drn:25,tag:'CR',cfm:920}
+  ],Toshiba:[
+    {model:'MMU-AP0124H',cap:'3.6kW',hp:1.25,w:258,d:840,h:840,wt:18,liq:6.35,suc:12.7,drn:25,tag:'CR',cfm:390},
+    {model:'MMU-AP0154H',cap:'4.5kW',hp:1.5,w:258,d:840,h:840,wt:18,liq:6.35,suc:12.7,drn:25,tag:'CR',cfm:410},
+    {model:'MMU-AP0184H',cap:'5.6kW',hp:2.0,w:258,d:840,h:840,wt:19,liq:9.52,suc:15.88,drn:25,tag:'CR',cfm:460},
+    {model:'MMU-AP0244H',cap:'7.1kW',hp:2.5,w:258,d:840,h:840,wt:20,liq:9.52,suc:15.88,drn:25,tag:'CR',cfm:550},
+    {model:'MMU-AP0304H',cap:'9.0kW',hp:3.0,w:298,d:840,h:840,wt:22,liq:9.52,suc:15.88,drn:25,tag:'CR',cfm:700}
+  ]
 };
 // Double Flow (2-Way) Cassette — FXCQ series (Daikin Page_2)
 VRF_IDU_DB.vrf_cass_dbl={name:'Double Flow Cassette',cat:'Cassette',icon:'▥',
@@ -338,7 +368,15 @@ VRF_IDU_DB.vrf_cass_dbl={name:'Double Flow Cassette',cat:'Cassette',icon:'▥',
     {model:'FXCQ63AVM',cap:'7.1kW',hp:2.5,btu:24300,w:200,d:960,h:640,wt:25,liq:9.52,suc:15.88,drn:25,tag:'C2',cfm:604},
     {model:'FXCQ80AVM',cap:'9.0kW',hp:3.0,btu:31700,w:220,d:1230,h:700,wt:33,liq:9.52,suc:15.88,drn:25,tag:'C2',cfm:836},
     {model:'FXCQ125AVM',cap:'14.0kW',hp:5.0,btu:44600,w:220,d:1230,h:700,wt:38,liq:12.7,suc:15.88,drn:25,tag:'C2',cfm:1076}
-  ],Mitsubishi:[],Toshiba:[]
+  ],Mitsubishi:[
+    {model:'MLZ-KP09',cap:'2.6kW',hp:1.0,w:186,d:1102,h:360,wt:11,liq:6.35,suc:9.52,drn:25,tag:'C2',cfm:300},
+    {model:'MLZ-KP12',cap:'3.5kW',hp:1.25,w:186,d:1102,h:360,wt:11,liq:6.35,suc:9.52,drn:25,tag:'C2',cfm:360},
+    {model:'MLZ-KP18',cap:'5.3kW',hp:2.0,w:186,d:1102,h:360,wt:14,liq:6.35,suc:12.7,drn:25,tag:'C2',cfm:460}
+  ],Toshiba:[
+    {model:'MMU-AP007S2',cap:'2.2kW',hp:0.75,w:222,d:970,h:480,wt:15,liq:6.35,suc:12.7,drn:25,tag:'C2',cfm:280},
+    {model:'MMU-AP012S2',cap:'3.6kW',hp:1.25,w:222,d:970,h:480,wt:16,liq:6.35,suc:12.7,drn:25,tag:'C2',cfm:350},
+    {model:'MMU-AP018S2',cap:'5.6kW',hp:2.0,w:222,d:970,h:480,wt:18,liq:9.52,suc:15.88,drn:25,tag:'C2',cfm:450}
+  ]
 };
 // Corner Cassette — FREQ series (Daikin Page_2)
 VRF_IDU_DB.vrf_cass_corner={name:'Corner Cassette',cat:'Cassette',icon:'◧',
@@ -348,7 +386,7 @@ VRF_IDU_DB.vrf_cass_corner={name:'Corner Cassette',cat:'Cassette',icon:'◧',
     {model:'FREQ40AV36',cap:'4.5kW',hp:1.5,btu:15400,w:200,d:640,h:640,wt:17,liq:6.35,suc:12.7,drn:25,tag:'CC',cfm:459},
     {model:'FREQ50AV36',cap:'5.6kW',hp:2.0,btu:19100,w:200,d:640,h:640,wt:17,liq:9.52,suc:15.88,drn:25,tag:'CC',cfm:459},
     {model:'FREQ63AV36',cap:'7.1kW',hp:2.5,btu:24300,w:200,d:640,h:640,wt:17,liq:9.52,suc:15.88,drn:25,tag:'CC',cfm:459}
-  ],Mitsubishi:[],Toshiba:[]
+  ],Mitsubishi:[],Toshiba:[] // Corner cassette is Daikin-exclusive
 };
 // Slim Ceiling Mounted Duct 700W — FXDQ series (Daikin Page_2)
 VRF_IDU_DB.vrf_duct_slim700={name:'Slim Duct 700mm',cat:'Ductable',icon:'⊞',esp:'30Pa',
@@ -356,7 +394,16 @@ VRF_IDU_DB.vrf_duct_slim700={name:'Slim Duct 700mm',cat:'Ductable',icon:'⊞',es
     {model:'FXDQ20PV36',cap:'2.2kW',hp:0.75,btu:7500,w:200,d:700,h:620,wt:23,liq:6.35,suc:12.7,drn:25,tag:'SD7',cfm:282,esp:'30Pa'},
     {model:'FXDQ25PV36',cap:'2.8kW',hp:1.0,btu:9600,w:200,d:700,h:620,wt:23,liq:6.35,suc:12.7,drn:25,tag:'SD7',cfm:354,esp:'30Pa'},
     {model:'FXDQ32PV36',cap:'3.6kW',hp:1.25,btu:12500,w:200,d:700,h:620,wt:23,liq:6.35,suc:12.7,drn:25,tag:'SD7',cfm:354,esp:'30Pa'}
-  ],Mitsubishi:[],Toshiba:[]
+  ],Mitsubishi:[
+    {model:'PEFY-P15VMS1',cap:'1.7kW',hp:0.6,w:200,d:752,h:625,wt:17,liq:6.35,suc:12.7,drn:32,tag:'SD7',cfm:240,esp:'30Pa'},
+    {model:'PEFY-P20VMS1',cap:'2.2kW',hp:0.8,w:200,d:752,h:625,wt:19,liq:6.35,suc:12.7,drn:32,tag:'SD7',cfm:282,esp:'30Pa'},
+    {model:'PEFY-P25VMS1',cap:'2.8kW',hp:1.0,w:200,d:752,h:625,wt:19,liq:6.35,suc:12.7,drn:32,tag:'SD7',cfm:318,esp:'30Pa'},
+    {model:'PEFY-P32VMS1',cap:'3.6kW',hp:1.25,w:200,d:752,h:625,wt:20,liq:6.35,suc:12.7,drn:32,tag:'SD7',cfm:354,esp:'30Pa'}
+  ],Toshiba:[
+    {model:'MMD-AP0076SH',cap:'2.2kW',hp:0.75,w:200,d:700,h:620,wt:17,liq:6.35,suc:12.7,drn:25,tag:'SD7',cfm:240,esp:'25Pa'},
+    {model:'MMD-AP0096SH',cap:'2.8kW',hp:1.0,w:200,d:700,h:620,wt:18,liq:6.35,suc:12.7,drn:25,tag:'SD7',cfm:300,esp:'25Pa'},
+    {model:'MMD-AP0126SH',cap:'3.6kW',hp:1.25,w:200,d:700,h:620,wt:19,liq:6.35,suc:12.7,drn:25,tag:'SD7',cfm:340,esp:'25Pa'}
+  ]
 };
 // Slim Ceiling Mounted Duct 900/1100W — FXDQ series (Daikin Page_2)
 VRF_IDU_DB.vrf_duct_slim900={name:'Slim Duct 900/1100mm',cat:'Ductable',icon:'⊞',esp:'40Pa',
@@ -364,7 +411,15 @@ VRF_IDU_DB.vrf_duct_slim900={name:'Slim Duct 900/1100mm',cat:'Ductable',icon:'�
     {model:'FXDQ40NV36',cap:'4.5kW',hp:1.5,btu:13400,w:200,d:900,h:620,wt:31,liq:6.35,suc:12.7,drn:25,tag:'SD9',cfm:271,esp:'40Pa'},
     {model:'FXDQ50NV36',cap:'5.6kW',hp:2.0,btu:19100,w:200,d:900,h:620,wt:31,liq:12.7,suc:12.7,drn:25,tag:'SD9',cfm:441,esp:'40Pa'},
     {model:'FXDQ63NV36',cap:'7.1kW',hp:2.5,btu:24300,w:200,d:1100,h:620,wt:31,liq:12.7,suc:12.7,drn:25,tag:'SD9',cfm:512,esp:'40Pa'}
-  ],Mitsubishi:[],Toshiba:[]
+  ],Mitsubishi:[
+    {model:'PEFY-P40VMS1',cap:'4.5kW',hp:1.5,w:200,d:952,h:625,wt:24,liq:6.35,suc:12.7,drn:32,tag:'SD9',cfm:400,esp:'40Pa'},
+    {model:'PEFY-P50VMS1',cap:'5.6kW',hp:2.0,w:200,d:952,h:625,wt:24,liq:6.35,suc:12.7,drn:32,tag:'SD9',cfm:460,esp:'40Pa'},
+    {model:'PEFY-P63VMS1',cap:'7.1kW',hp:2.5,w:200,d:1152,h:625,wt:28,liq:9.52,suc:15.88,drn:32,tag:'SD9',cfm:530,esp:'40Pa'}
+  ],Toshiba:[
+    {model:'MMD-AP0156SH',cap:'4.5kW',hp:1.5,w:200,d:900,h:620,wt:24,liq:6.35,suc:12.7,drn:25,tag:'SD9',cfm:380,esp:'35Pa'},
+    {model:'MMD-AP0186SH',cap:'5.6kW',hp:2.0,w:200,d:900,h:620,wt:26,liq:9.52,suc:15.88,drn:25,tag:'SD9',cfm:440,esp:'35Pa'},
+    {model:'MMD-AP0246SH',cap:'7.1kW',hp:2.5,w:200,d:1100,h:620,wt:28,liq:9.52,suc:15.88,drn:25,tag:'SD9',cfm:510,esp:'35Pa'}
+  ]
 };
 // Ceiling Mounted Duct — Low Static (FXMQ20-50PVE, Daikin Page_1 right)
 VRF_IDU_DB.vrf_duct_low={name:'Duct Low Static',cat:'Ductable',icon:'⊞',esp:'50Pa',
@@ -374,7 +429,18 @@ VRF_IDU_DB.vrf_duct_low={name:'Duct Low Static',cat:'Ductable',icon:'⊞',esp:'5
     {model:'FXMQ32PVE',cap:'3.6kW',hp:1.25,btu:10900,w:300,d:700,h:700,wt:27,liq:6.35,suc:12.7,drn:25,tag:'DL',cfm:459,esp:'50Pa'},
     {model:'FXMQ40PVE',cap:'4.5kW',hp:1.5,btu:13300,w:300,d:1000,h:700,wt:33,liq:6.35,suc:12.7,drn:25,tag:'DL',cfm:459,esp:'50Pa'},
     {model:'FXMQ50PVE',cap:'5.6kW',hp:2.0,btu:15400,w:300,d:1000,h:700,wt:33,liq:9.52,suc:15.88,drn:25,tag:'DL',cfm:565,esp:'50Pa'}
-  ],Mitsubishi:[],Toshiba:[]
+  ],Mitsubishi:[
+    {model:'PEFY-P20VML',cap:'2.2kW',hp:0.8,w:225,d:720,h:550,wt:18,liq:6.35,suc:12.7,drn:32,tag:'DL',cfm:280,esp:'50Pa'},
+    {model:'PEFY-P25VML',cap:'2.8kW',hp:1.0,w:225,d:720,h:550,wt:18,liq:6.35,suc:12.7,drn:32,tag:'DL',cfm:320,esp:'50Pa'},
+    {model:'PEFY-P32VML',cap:'3.6kW',hp:1.25,w:225,d:720,h:550,wt:18,liq:6.35,suc:12.7,drn:32,tag:'DL',cfm:370,esp:'50Pa'},
+    {model:'PEFY-P40VML',cap:'4.5kW',hp:1.5,w:225,d:900,h:550,wt:22,liq:6.35,suc:12.7,drn:32,tag:'DL',cfm:430,esp:'50Pa'},
+    {model:'PEFY-P50VML',cap:'5.6kW',hp:2.0,w:225,d:900,h:550,wt:22,liq:6.35,suc:12.7,drn:32,tag:'DL',cfm:500,esp:'50Pa'}
+  ],Toshiba:[
+    {model:'MMD-AP0076H',cap:'2.2kW',hp:0.75,w:300,d:700,h:550,wt:18,liq:6.35,suc:12.7,drn:25,tag:'DL',cfm:270,esp:'45Pa'},
+    {model:'MMD-AP0096H',cap:'2.8kW',hp:1.0,w:300,d:700,h:550,wt:19,liq:6.35,suc:12.7,drn:25,tag:'DL',cfm:310,esp:'45Pa'},
+    {model:'MMD-AP0126H',cap:'3.6kW',hp:1.25,w:300,d:700,h:700,wt:22,liq:6.35,suc:12.7,drn:25,tag:'DL',cfm:380,esp:'45Pa'},
+    {model:'MMD-AP0156H',cap:'4.5kW',hp:1.5,w:300,d:1000,h:700,wt:26,liq:6.35,suc:12.7,drn:25,tag:'DL',cfm:430,esp:'45Pa'}
+  ]
 };
 // Floor Standing Duct Type — FXVQ (Daikin Page_3 bottom)
 VRF_IDU_DB.vrf_tfa={name:'TFA (Floor Standing Duct)',cat:'Floor',icon:'▭',
@@ -384,7 +450,16 @@ VRF_IDU_DB.vrf_tfa={name:'TFA (Floor Standing Duct)',cat:'Floor',icon:'▭',
     {model:'FXVQ250NY1',cap:'28.0kW',hp:10.0,btu:95500,w:1670,d:1170,h:510,wt:166,liq:12.7,suc:22.2,drn:32,tag:'TFA',cfm:3036,esp:'281Pa'},
     {model:'FXVQ400NY1',cap:'45.0kW',hp:15.6,btu:154000,w:1900,d:1170,h:720,wt:226,liq:15.88,suc:22.2,drn:32,tag:'TFA',cfm:4730,esp:'420Pa'},
     {model:'FXVQ500NY16',cap:'56.0kW',hp:20.0,btu:191000,w:1900,d:1610,h:720,wt:326,liq:15.88,suc:28.58,drn:32,tag:'TFA',cfm:6072,esp:'290Pa'}
-  ],Mitsubishi:[],Toshiba:[]
+  ],Mitsubishi:[
+    {model:'PFFY-P20VKM',cap:'2.2kW',hp:0.8,w:600,d:700,h:200,wt:15,liq:6.35,suc:12.7,drn:25,tag:'TFA',cfm:280,esp:'30Pa'},
+    {model:'PFFY-P25VKM',cap:'2.8kW',hp:1.0,w:600,d:700,h:200,wt:15,liq:6.35,suc:12.7,drn:25,tag:'TFA',cfm:320,esp:'30Pa'},
+    {model:'PFFY-P32VKM',cap:'3.6kW',hp:1.25,w:600,d:700,h:200,wt:15,liq:6.35,suc:12.7,drn:25,tag:'TFA',cfm:370,esp:'30Pa'},
+    {model:'PFFY-P40VKM',cap:'4.5kW',hp:1.5,w:600,d:700,h:200,wt:17,liq:6.35,suc:12.7,drn:25,tag:'TFA',cfm:430,esp:'30Pa'}
+  ],Toshiba:[
+    {model:'MMF-AP0076H',cap:'2.2kW',hp:0.75,w:600,d:700,h:210,wt:15,liq:6.35,suc:12.7,drn:25,tag:'TFA',cfm:270,esp:'25Pa'},
+    {model:'MMF-AP0126H',cap:'3.6kW',hp:1.25,w:600,d:700,h:210,wt:16,liq:6.35,suc:12.7,drn:25,tag:'TFA',cfm:350,esp:'25Pa'},
+    {model:'MMF-AP0186H',cap:'5.6kW',hp:2.0,w:600,d:700,h:210,wt:18,liq:9.52,suc:15.88,drn:25,tag:'TFA',cfm:460,esp:'30Pa'}
+  ]
 };
 // Floor Standing Type / Concealed — FXLQ/FXNQ (Daikin Page_3 left)
 VRF_IDU_DB.vrf_floor_stand={name:'Floor Standing',cat:'Floor',icon:'▮',
@@ -395,7 +470,18 @@ VRF_IDU_DB.vrf_floor_stand={name:'Floor Standing',cat:'Floor',icon:'▮',
     {model:'FXLQ32MAVE',cap:'3.6kW',hp:1.25,btu:12200,w:600,d:1400,h:222,wt:30,liq:6.35,suc:12.7,drn:25,tag:'FS',cfm:282},
     {model:'FXLQ50MAVE',cap:'5.6kW',hp:2.0,btu:19100,w:604,d:1400,h:222,wt:36,liq:9.52,suc:15.88,drn:25,tag:'FS',cfm:491},
     {model:'FXLQ63MAVE',cap:'7.1kW',hp:2.5,btu:24200,w:610,d:1350,h:220,wt:36,liq:9.52,suc:15.88,drn:25,tag:'FS',cfm:565}
-  ],Mitsubishi:[],Toshiba:[]
+  ],Mitsubishi:[
+    {model:'PFFY-P20VLEM',cap:'2.2kW',hp:0.8,w:1050,d:640,h:220,wt:23,liq:6.35,suc:12.7,drn:25,tag:'FS',cfm:280},
+    {model:'PFFY-P25VLEM',cap:'2.8kW',hp:1.0,w:1050,d:640,h:220,wt:23,liq:6.35,suc:12.7,drn:25,tag:'FS',cfm:320},
+    {model:'PFFY-P32VLEM',cap:'3.6kW',hp:1.25,w:1170,d:760,h:220,wt:27,liq:6.35,suc:12.7,drn:25,tag:'FS',cfm:370},
+    {model:'PFFY-P40VLEM',cap:'4.5kW',hp:1.5,w:1170,d:760,h:220,wt:27,liq:6.35,suc:12.7,drn:25,tag:'FS',cfm:430},
+    {model:'PFFY-P50VLEM',cap:'5.6kW',hp:2.0,w:1410,d:1000,h:220,wt:35,liq:6.35,suc:12.7,drn:25,tag:'FS',cfm:490},
+    {model:'PFFY-P63VLEM',cap:'7.1kW',hp:2.5,w:1410,d:1000,h:220,wt:35,liq:9.52,suc:15.88,drn:25,tag:'FS',cfm:560}
+  ],Toshiba:[
+    {model:'MMF-AP0076SH',cap:'2.2kW',hp:0.75,w:1050,d:640,h:222,wt:22,liq:6.35,suc:12.7,drn:25,tag:'FS',cfm:260},
+    {model:'MMF-AP0126SH',cap:'3.6kW',hp:1.25,w:1050,d:640,h:222,wt:24,liq:6.35,suc:12.7,drn:25,tag:'FS',cfm:350},
+    {model:'MMF-AP0186SH',cap:'5.6kW',hp:2.0,w:1170,d:760,h:222,wt:30,liq:9.52,suc:15.88,drn:25,tag:'FS',cfm:460}
+  ]
 };
 // Floor Concealed Type — same structure, alias
 VRF_IDU_DB.vrf_floor_concealed=VRF_IDU_DB.vrf_floor_stand;
@@ -521,7 +607,12 @@ vrf_odu_xl:{name:'ODU Module (50+HP)',cat:'ODU',icon:'▣',
     {model:'PUHY-P1100',cap:'123kW',hp:44,w:2100,d:930,h:1700,wt:530,liq:22.2,suc:44.45,pwr:'3Ph',tag:'ODU'},
     {model:'PUHY-P1200',cap:'134kW',hp:48,w:2100,d:930,h:1700,wt:550,liq:22.2,suc:50.8,pwr:'3Ph',tag:'ODU'}
   ],
-  Toshiba:[]
+  Toshiba:[
+    {model:'MMY-MAP1606HT8P',cap:'45.0kW',hp:16,w:1710,d:1240,h:765,wt:280,liq:12.7,suc:28.58,pwr:'3Ph',tag:'ODU'},
+    {model:'MMY-MAP1806HT8P',cap:'50.4kW',hp:18,w:1710,d:1240,h:765,wt:290,liq:12.7,suc:28.58,pwr:'3Ph',tag:'ODU'},
+    {model:'MMY-MAP2006HT8P',cap:'56.0kW',hp:20,w:1710,d:1240,h:765,wt:300,liq:15.88,suc:28.58,pwr:'3Ph',tag:'ODU'},
+    {model:'MMY-MAP2206HT8P',cap:'61.5kW',hp:22,w:1710,d:1240,h:765,wt:310,liq:15.88,suc:28.58,pwr:'3Ph',tag:'ODU'}
+  ]
 }
 };
 
@@ -2772,17 +2863,39 @@ connectors:[
 {type:'WST',pos:'bottom',size:40,elev:0,trap:'p-trap'}],
 _rules:{outlet:['WST'],inlet:['CWS','HWS'],noConnect:['SOL','FWS','FLS']},minPressure:100,
 plan:{w:170,h:70},elev:{w:170,h:55},col:'#FCE4EC',sym:'BT'},
-// FLOOR TRAPS
+// FLOOR TRAPS — Enhanced with size/way variants, grating, water seal
 FT:{name:'Floor Trap',cat:'Drainage',
-variants:['Nahni Trap 1-Way Inlet','Nahni Trap 2-Way Inlet','Nahni Trap 3-Way Inlet','Nahni Trap 4-Way Inlet','Gully Trap (Deep Seal)'],
+variants:[
+'Nahni Trap 75mm 1-Way','Nahni Trap 75mm 2-Way','Nahni Trap 75mm 3-Way','Nahni Trap 75mm 4-Way',
+'Nahni Trap 100mm 1-Way','Nahni Trap 100mm 2-Way','Nahni Trap 100mm 3-Way','Nahni Trap 100mm 4-Way',
+'Nahni Trap 110mm 1-Way','Nahni Trap 110mm 2-Way','Nahni Trap 110mm 3-Way','Nahni Trap 110mm 4-Way',
+'Nahni Trap 150mm 1-Way','Nahni Trap 150mm 2-Way','Nahni Trap 150mm 3-Way','Nahni Trap 150mm 4-Way',
+'Round Trap 75mm 1-Way','Round Trap 75mm 2-Way','Round Trap 75mm 3-Way','Round Trap 75mm 4-Way',
+'Round Trap 100mm 1-Way','Round Trap 100mm 2-Way','Round Trap 100mm 3-Way','Round Trap 100mm 4-Way',
+'Round Trap 110mm 1-Way','Round Trap 110mm 2-Way','Round Trap 110mm 3-Way','Round Trap 110mm 4-Way',
+'Round Trap 150mm 1-Way','Round Trap 150mm 2-Way','Round Trap 150mm 3-Way','Round Trap 150mm 4-Way',
+'Deep Seal 75mm 1-Way','Deep Seal 75mm 2-Way','Deep Seal 75mm 3-Way','Deep Seal 75mm 4-Way',
+'Deep Seal 100mm 1-Way','Deep Seal 100mm 2-Way','Deep Seal 100mm 3-Way','Deep Seal 100mm 4-Way',
+'Deep Seal 110mm 1-Way','Deep Seal 110mm 2-Way','Deep Seal 110mm 3-Way','Deep Seal 110mm 4-Way',
+'Deep Seal 150mm 1-Way','Deep Seal 150mm 2-Way','Deep Seal 150mm 3-Way','Deep Seal 150mm 4-Way',
+'Bottom Discharge 75mm 1-Way','Bottom Discharge 75mm 2-Way','Bottom Discharge 75mm 3-Way',
+'Bottom Discharge 100mm 1-Way','Bottom Discharge 100mm 2-Way','Bottom Discharge 100mm 3-Way',
+'Bottom Discharge 110mm 1-Way','Bottom Discharge 110mm 2-Way','Bottom Discharge 110mm 3-Way',
+'Bottom Discharge 150mm 1-Way','Bottom Discharge 150mm 2-Way','Bottom Discharge 150mm 3-Way',
+'Gully Trap 75mm (Deep Seal)','Gully Trap 100mm (Deep Seal)','Gully Trap 110mm (Deep Seal)','Gully Trap 150mm (Deep Seal)'],
 fu:0,flow:0,elev_mm:0,rough_in:0,
-_rules:{outlet:['WST'],inlet:['WST'],noConnect:['CWS','HWS','FWS','SOL']},
+_rules:{outlet:['WST','DRN'],inlet:['WST'],noConnect:['CWS','HWS','FWS','SOL']},
+_ftSpec:{
+waterSeal:50,gratingMat:'SS 304',gratingSize:150,
+sizes:{75:{outlet:75,inlet:40,plan:{w:15,h:15}},100:{outlet:100,inlet:50,plan:{w:20,h:20}},110:{outlet:110,inlet:50,plan:{w:22,h:22}},150:{outlet:150,inlet:75,plan:{w:28,h:28}}},
+bodyMat:'PVC / CPVC / CI'
+},
 connectors:[
-{type:'WST',pos:'left',size:50,elev:0,note:'Inlet 1 (50mm waste)'},
-{type:'WST',pos:'right',size:50,elev:0,note:'Inlet 2 (2-way+)'},
-{type:'WST',pos:'top',size:50,elev:0,note:'Inlet 3 (3-way+)'},
-{type:'WST',pos:'back',size:50,elev:0,note:'Inlet 4 (4-way)'},
-{type:'WST',pos:'bottom',size:75,elev:-100,note:'Outlet to waste stack (75mm)'}],
+{type:'WST',pos:'left',size:50,elev:0,note:'Inlet 1 — Top vertical (floor water/shower)',_way:1},
+{type:'WST',pos:'right',size:50,elev:0,note:'Inlet 2 — Side (wash basin waste)',_way:2},
+{type:'WST',pos:'top',size:50,elev:0,note:'Inlet 3 — Side (shower line)',_way:3},
+{type:'WST',pos:'back',size:50,elev:0,note:'Inlet 4 — Side (extra fixture)',_way:4},
+{type:'WST',pos:'bottom',size:75,elev:-100,note:'Outlet to waste stack',_way:0}],
 plan:{w:20,h:20},elev:{w:20,h:25},col:'#EFEBE9',sym:'FT'},
 // GEYSERS / WATER HEATERS
 GY:{name:'Geyser/Water Heater',cat:'Equipment',
@@ -3202,7 +3315,25 @@ variants:['K8.0 EC (Ø20)','K11.2 EC (Ø25)'],
 fu:0,flow:1.3,elev_mm:2700,rough_in:0,
 connectors:[{type:'FSD',pos:'top',size:25,elev:3500,valve:'none'}],
 _rules:{outlet:[],inlet:['FSD','FSB'],noConnect:['CWS','HWS']},minPressure:50,
-plan:{w:24,h:24},elev:{w:20,h:30},col:'#EDE7F6',sym:'▼',_isSprinkler:true,_sprinklerType:'ECP'}}
+plan:{w:24,h:24},elev:{w:20,h:30},col:'#EDE7F6',sym:'▼',_isSprinkler:true,_sprinklerType:'ECP'},
+SPK_QRU:{name:'Quick Response Upright',cat:'Fire',
+variants:['K5.6 QR (Ø15)','K8.0 QR (Ø20)'],
+fu:0,flow:0.9,elev_mm:2800,rough_in:0,
+connectors:[{type:'FSB',pos:'bottom',size:25,elev:3500,valve:'none'}],
+_rules:{outlet:[],inlet:['FSB'],noConnect:['CWS','HWS']},minPressure:50,
+plan:{w:20,h:20},elev:{w:15,h:30},col:'#FFE0E0',sym:'▲',_isSprinkler:true,_sprinklerType:'QRU'},
+SPK_QRSW:{name:'QR Sidewall Sprinkler',cat:'Fire',
+variants:['K5.6 QRSW (Ø15)','K8.0 QRSW (Ø20)'],
+fu:0,flow:1.0,elev_mm:2700,rough_in:0,
+connectors:[{type:'FSB',pos:'back',size:25,elev:2700,valve:'none'}],
+_rules:{outlet:[],inlet:['FSB'],noConnect:['CWS','HWS']},minPressure:70,
+plan:{w:18,h:18},elev:{w:15,h:20},col:'#FFF3E0',sym:'◁',_isSprinkler:true,_sprinklerType:'QRSW'},
+SPK_LO:{name:'Large Orifice Sprinkler',cat:'Fire',
+variants:['K8.0 LO (Ø20)','K11.2 LO (Ø25)'],
+fu:0,flow:1.5,elev_mm:2700,rough_in:0,
+connectors:[{type:'FSD',pos:'top',size:25,elev:3500,valve:'none'}],
+_rules:{outlet:[],inlet:['FSD','FSB'],noConnect:['CWS','HWS']},minPressure:70,
+plan:{w:22,h:22},elev:{w:18,h:30},col:'#FFCDD2',sym:'▼',_isSprinkler:true,_sprinklerType:'LO'}}
 
 
 // ═══ FIRE FIGHTING SPRINKLER DATABASE (IS:15105 / NFPA 13) ═══

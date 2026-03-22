@@ -1,0 +1,50 @@
+{
+  "name": "mep-design-studio",
+  "version": "9.22.0",
+  "description": "MEP Design Studio — Canvas-based MEP engineering design software by MAARS TECH ENGINEERS",
+  "private": true,
+  "main": "electron-main.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.0"
+  },
+  "build": {
+    "appId": "com.maarstech.mep-studio",
+    "productName": "MEP Design Studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron-main.js",
+      "index.html",
+      "style.css",
+      "dist/**",
+      "vendor/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerHeaderIcon": "icon.ico",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "spurohit12",
+      "repo": "mep-design-studio"
+    }
+  }
+}

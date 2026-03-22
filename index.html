@@ -4,15 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MEP Design Studio V9.22 — MAARS TECH ENGINEERS</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/svg2pdf.js@2/dist/svg2pdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/svg2pdf.umd.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/dxf-parser.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Roboto:wght@400;700&family=Inter:wght@400;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=972">
 </head>
 <body>
 <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -79,6 +80,16 @@
 <option value="Kolhapur" data-lat="16.7050" data-lng="74.2433">Kolhapur</option>
 <option value="Navi Mumbai" data-lat="19.0330" data-lng="73.0297">Navi Mumbai</option>
 <option value="Vasai-Virar" data-lat="19.3919" data-lng="72.8397">Vasai-Virar</option>
+<option value="Satara" data-lat="17.6805" data-lng="74.0183">Satara</option>
+<option value="Sangli" data-lat="16.8524" data-lng="74.5815">Sangli</option>
+<option value="Ahmednagar" data-lat="19.0948" data-lng="74.7480">Ahmednagar</option>
+<option value="Latur" data-lat="18.4088" data-lng="76.5604">Latur</option>
+<option value="Amravati" data-lat="20.9320" data-lng="77.7523">Amravati</option>
+<option value="Chandrapur" data-lat="19.9615" data-lng="79.2961">Chandrapur</option>
+<option value="Jalgaon" data-lat="21.0077" data-lng="75.5626">Jalgaon</option>
+<option value="Ratnagiri" data-lat="16.9902" data-lng="73.3120">Ratnagiri</option>
+<option value="Palghar" data-lat="19.6968" data-lng="72.7654">Palghar</option>
+<option value="Kalyan-Dombivli" data-lat="19.2437" data-lng="73.1355">Kalyan-Dombivli</option>
 </optgroup>
 <optgroup label="Delhi NCR">
 <option value="New Delhi" data-lat="28.6139" data-lng="77.2090">New Delhi</option>
@@ -93,6 +104,11 @@
 <option value="Mysuru" data-lat="12.2958" data-lng="76.6394">Mysuru</option>
 <option value="Hubli-Dharwad" data-lat="15.3647" data-lng="75.1240">Hubli-Dharwad</option>
 <option value="Mangaluru" data-lat="12.9141" data-lng="74.8560">Mangaluru</option>
+<option value="Belagavi" data-lat="15.8497" data-lng="74.4977">Belagavi (Belgaum)</option>
+<option value="Davangere" data-lat="14.4644" data-lng="75.9218">Davangere</option>
+<option value="Tumkur" data-lat="13.3379" data-lng="77.1173">Tumkur</option>
+<option value="Shimoga" data-lat="13.9299" data-lng="75.5681">Shimoga</option>
+<option value="Gulbarga" data-lat="17.3297" data-lng="76.8343">Gulbarga (Kalaburagi)</option>
 </optgroup>
 <optgroup label="Tamil Nadu">
 <option value="Chennai" data-lat="13.0827" data-lng="80.2707">Chennai</option>
@@ -100,17 +116,27 @@
 <option value="Madurai" data-lat="9.9252" data-lng="78.1198">Madurai</option>
 <option value="Tiruchirappalli" data-lat="10.7905" data-lng="78.7047">Tiruchirappalli</option>
 <option value="Salem" data-lat="11.6643" data-lng="78.1460">Salem</option>
+<option value="Tirunelveli" data-lat="8.7139" data-lng="77.7567">Tirunelveli</option>
+<option value="Erode" data-lat="11.3410" data-lng="77.7172">Erode</option>
+<option value="Vellore" data-lat="12.9165" data-lng="79.1325">Vellore</option>
+<option value="Hosur" data-lat="12.7409" data-lng="77.8253">Hosur</option>
 </optgroup>
 <optgroup label="Telangana">
 <option value="Hyderabad" data-lat="17.3850" data-lng="78.4867">Hyderabad</option>
 <option value="Warangal" data-lat="17.9784" data-lng="79.5941">Warangal</option>
 <option value="Secunderabad" data-lat="17.4399" data-lng="78.4983">Secunderabad</option>
+<option value="Nizamabad" data-lat="18.6725" data-lng="78.0940">Nizamabad</option>
+<option value="Karimnagar" data-lat="18.4386" data-lng="79.1288">Karimnagar</option>
 </optgroup>
 <optgroup label="Andhra Pradesh">
 <option value="Visakhapatnam" data-lat="17.6868" data-lng="83.2185">Visakhapatnam</option>
 <option value="Vijayawada" data-lat="16.5062" data-lng="80.6480">Vijayawada</option>
 <option value="Amaravati" data-lat="16.5131" data-lng="80.5150">Amaravati</option>
 <option value="Tirupati" data-lat="13.6288" data-lng="79.4192">Tirupati</option>
+<option value="Guntur" data-lat="16.3067" data-lng="80.4365">Guntur</option>
+<option value="Nellore" data-lat="14.4426" data-lng="79.9865">Nellore</option>
+<option value="Kakinada" data-lat="16.9891" data-lng="82.2475">Kakinada</option>
+<option value="Rajahmundry" data-lat="17.0005" data-lng="81.8040">Rajahmundry</option>
 </optgroup>
 <optgroup label="Gujarat">
 <option value="Ahmedabad" data-lat="23.0225" data-lng="72.5714">Ahmedabad</option>
@@ -119,18 +145,30 @@
 <option value="Rajkot" data-lat="22.3039" data-lng="70.8022">Rajkot</option>
 <option value="Gandhinagar" data-lat="23.2156" data-lng="72.6369">Gandhinagar</option>
 <option value="GIFT City" data-lat="23.1547" data-lng="72.6825">GIFT City</option>
+<option value="Bhavnagar" data-lat="21.7645" data-lng="72.1519">Bhavnagar</option>
+<option value="Jamnagar" data-lat="22.4707" data-lng="70.0577">Jamnagar</option>
+<option value="Anand" data-lat="22.5645" data-lng="72.9289">Anand</option>
+<option value="Vapi" data-lat="20.3893" data-lng="72.9106">Vapi</option>
 </optgroup>
 <optgroup label="West Bengal">
 <option value="Kolkata" data-lat="22.5726" data-lng="88.3639">Kolkata</option>
 <option value="Howrah" data-lat="22.5958" data-lng="88.2636">Howrah</option>
 <option value="Durgapur" data-lat="23.5204" data-lng="87.3119">Durgapur</option>
 <option value="Siliguri" data-lat="26.7271" data-lng="88.3953">Siliguri</option>
+<option value="Asansol" data-lat="23.6889" data-lng="86.9661">Asansol</option>
+<option value="Kharagpur" data-lat="22.3460" data-lng="87.2320">Kharagpur</option>
+<option value="Haldia" data-lat="22.0667" data-lng="88.0698">Haldia</option>
+<option value="Bardhaman" data-lat="23.2324" data-lng="87.8615">Bardhaman</option>
 </optgroup>
 <optgroup label="Rajasthan">
 <option value="Jaipur" data-lat="26.9124" data-lng="75.7873">Jaipur</option>
 <option value="Jodhpur" data-lat="26.2389" data-lng="73.0243">Jodhpur</option>
 <option value="Udaipur" data-lat="24.5854" data-lng="73.7125">Udaipur</option>
 <option value="Kota" data-lat="25.2138" data-lng="75.8648">Kota</option>
+<option value="Ajmer" data-lat="26.4499" data-lng="74.6399">Ajmer</option>
+<option value="Bikaner" data-lat="28.0229" data-lng="73.3119">Bikaner</option>
+<option value="Bhilwara" data-lat="25.3407" data-lng="74.6313">Bhilwara</option>
+<option value="Alwar" data-lat="27.5530" data-lng="76.6346">Alwar</option>
 </optgroup>
 <optgroup label="Madhya Pradesh">
 <option value="Indore" data-lat="22.7196" data-lng="75.8577">Indore</option>
@@ -145,12 +183,21 @@
 <option value="Varanasi" data-lat="25.3176" data-lng="83.0064">Varanasi</option>
 <option value="Prayagraj" data-lat="25.4358" data-lng="81.8463">Prayagraj</option>
 <option value="Meerut" data-lat="28.9845" data-lng="77.7064">Meerut</option>
+<option value="Aligarh" data-lat="27.8974" data-lng="78.0880">Aligarh</option>
+<option value="Bareilly" data-lat="28.3670" data-lng="79.4304">Bareilly</option>
+<option value="Moradabad" data-lat="28.8386" data-lng="78.7733">Moradabad</option>
+<option value="Gorakhpur" data-lat="26.7606" data-lng="83.3732">Gorakhpur</option>
+<option value="Mathura" data-lat="27.4924" data-lng="77.6737">Mathura</option>
 </optgroup>
 <optgroup label="Kerala">
 <option value="Kochi" data-lat="9.9312" data-lng="76.2673">Kochi</option>
 <option value="Thiruvananthapuram" data-lat="8.5241" data-lng="76.9366">Thiruvananthapuram</option>
 <option value="Kozhikode" data-lat="11.2588" data-lng="75.7804">Kozhikode</option>
 <option value="Thrissur" data-lat="10.5276" data-lng="76.2144">Thrissur</option>
+<option value="Kannur" data-lat="11.8745" data-lng="75.3704">Kannur</option>
+<option value="Kollam" data-lat="8.8932" data-lng="76.6141">Kollam</option>
+<option value="Palakkad" data-lat="10.7867" data-lng="76.6548">Palakkad</option>
+<option value="Alappuzha" data-lat="9.4981" data-lng="76.3388">Alappuzha</option>
 </optgroup>
 <optgroup label="Punjab & Haryana">
 <option value="Chandigarh" data-lat="30.7333" data-lng="76.7794">Chandigarh</option>
@@ -158,20 +205,43 @@
 <option value="Amritsar" data-lat="31.6340" data-lng="74.8723">Amritsar</option>
 <option value="Jalandhar" data-lat="31.3260" data-lng="75.5762">Jalandhar</option>
 <option value="Panchkula" data-lat="30.6942" data-lng="76.8606">Panchkula</option>
+<option value="Patiala" data-lat="30.3398" data-lng="76.3869">Patiala</option>
+<option value="Bathinda" data-lat="30.2110" data-lng="74.9455">Bathinda</option>
+<option value="Mohali" data-lat="30.7046" data-lng="76.7179">Mohali</option>
+<option value="Karnal" data-lat="29.6857" data-lng="76.9905">Karnal</option>
+<option value="Panipat" data-lat="29.3909" data-lng="76.9635">Panipat</option>
+<option value="Hisar" data-lat="29.1492" data-lng="75.7217">Hisar</option>
+<option value="Sonipat" data-lat="28.9931" data-lng="77.0151">Sonipat</option>
 </optgroup>
 <optgroup label="Odisha">
 <option value="Bhubaneswar" data-lat="20.2961" data-lng="85.8245">Bhubaneswar</option>
 <option value="Cuttack" data-lat="20.4625" data-lng="85.8830">Cuttack</option>
+<option value="Rourkela" data-lat="22.2604" data-lng="84.8536">Rourkela</option>
+<option value="Berhampur" data-lat="19.3150" data-lng="84.7941">Berhampur</option>
+<option value="Sambalpur" data-lat="21.4669" data-lng="83.9812">Sambalpur</option>
 </optgroup>
 <optgroup label="Assam & NE">
 <option value="Guwahati" data-lat="26.1445" data-lng="91.7362">Guwahati</option>
 <option value="Imphal" data-lat="24.8170" data-lng="93.9368">Imphal</option>
 <option value="Shillong" data-lat="25.5788" data-lng="91.8933">Shillong</option>
+<option value="Dibrugarh" data-lat="27.4728" data-lng="94.9120">Dibrugarh</option>
+<option value="Jorhat" data-lat="26.7509" data-lng="94.2037">Jorhat</option>
+<option value="Tezpur" data-lat="26.6338" data-lng="92.7926">Tezpur</option>
+<option value="Agartala" data-lat="23.8315" data-lng="91.2868">Agartala</option>
+<option value="Aizawl" data-lat="23.7271" data-lng="92.7176">Aizawl</option>
+<option value="Gangtok" data-lat="27.3389" data-lng="88.6065">Gangtok</option>
+<option value="Itanagar" data-lat="27.0844" data-lng="93.6053">Itanagar</option>
+<option value="Dimapur" data-lat="25.9065" data-lng="93.7272">Dimapur</option>
 </optgroup>
 <optgroup label="Bihar & Jharkhand">
 <option value="Patna" data-lat="25.6093" data-lng="85.1376">Patna</option>
 <option value="Ranchi" data-lat="23.3441" data-lng="85.3096">Ranchi</option>
 <option value="Jamshedpur" data-lat="22.8046" data-lng="86.2029">Jamshedpur</option>
+<option value="Gaya" data-lat="24.7955" data-lng="85.0002">Gaya</option>
+<option value="Muzaffarpur" data-lat="26.1225" data-lng="85.3906">Muzaffarpur</option>
+<option value="Bhagalpur" data-lat="25.2425" data-lng="86.9842">Bhagalpur</option>
+<option value="Dhanbad" data-lat="23.7957" data-lng="86.4304">Dhanbad</option>
+<option value="Bokaro" data-lat="23.6693" data-lng="86.1511">Bokaro</option>
 </optgroup>
 <optgroup label="Chhattisgarh">
 <option value="Raipur" data-lat="21.2514" data-lng="81.6296">Raipur</option>
@@ -204,20 +274,56 @@
 <div class="proj-field"><label>Application</label>
 <select id="projApplication">
 <option value="">— Select —</option>
+<optgroup label="Commercial">
 <option value="Commercial">Commercial Office</option>
-<option value="Residential">Residential</option>
-<option value="Hospital">Hospital / Healthcare</option>
-<option value="Hotel">Hotel / Hospitality</option>
-<option value="Retail">Retail / Mall</option>
-<option value="Industrial">Industrial / Factory</option>
-<option value="Data Center">Data Center</option>
-<option value="Educational">Educational Institution</option>
-<option value="Mixed Use">Mixed Use Development</option>
-<option value="Pharmaceutical">Pharmaceutical</option>
 <option value="IT Park">IT Park / Tech Campus</option>
+<option value="Co-Working">Co-Working Space</option>
+<option value="Retail">Retail / Mall / Showroom</option>
+<option value="Hotel">Hotel / Hospitality</option>
+<option value="Restaurant">Restaurant / Food Court</option>
+<option value="Convention">Convention Center / Banquet</option>
+</optgroup>
+<optgroup label="Residential">
+<option value="Residential">Residential Apartments</option>
+<option value="Villa">Villa / Bungalow</option>
+<option value="Township">Township / Society</option>
+<option value="Hostel">Hostel / PG / Dormitory</option>
+</optgroup>
+<optgroup label="Industrial">
+<option value="Manufacturing">Manufacturing Plant</option>
+<option value="Warehouse">Warehouse / Logistics</option>
+<option value="Cold Storage">Cold Storage / Refrigerated</option>
+<option value="Industrial">Industrial / Factory</option>
+<option value="Pharmaceutical">Pharmaceutical</option>
+<option value="Food Processing">Food Processing Unit</option>
+<option value="Textile">Textile Mill</option>
+<option value="Auto">Automobile / Assembly</option>
+</optgroup>
+<optgroup label="Institutional">
+<option value="Hospital">Hospital / Healthcare</option>
+<option value="Clinic">Clinic / Diagnostic Center</option>
+<option value="Educational">Educational Institution</option>
+<option value="Laboratory">Laboratory / Research Center</option>
+<option value="Government">Government / Public Building</option>
+<option value="Religious">Temple / Religious Building</option>
+</optgroup>
+<optgroup label="Infrastructure">
+<option value="Data Center">Data Center</option>
+<option value="Airport">Airport / Terminal</option>
+<option value="Metro">Metro Station / Railway</option>
+<option value="Bus Terminal">Bus Terminal / Depot</option>
+<option value="Parking">Multi-Level Parking</option>
+</optgroup>
+<optgroup label="Special">
+<option value="Mixed Use">Mixed Use Development</option>
+<option value="Sports">Sports Complex / Stadium</option>
+<option value="Cinema">Cinema / Multiplex</option>
+<option value="Museum">Museum / Exhibition Hall</option>
+<option value="Server Room">Server Room / Telecom</option>
 <option value="Other">Other</option>
+</optgroup>
 </select></div>
-<div class="proj-field"><label>Tentative Area (sq.ft.)</label><input type="number" id="projArea" placeholder="e.g. 50000" min="0"></div>
+<div class="proj-field"><label>Tentative Area (sq.m.)</label><input type="number" id="projArea" placeholder="e.g. 5000" min="0"></div>
 </div>
 </div>
 
@@ -438,6 +544,8 @@
 <div class="tab-ctx" id="tabCtxMenu">
 <div class="tab-ctx-item" onclick="tabCtxRename()">✏️ Rename Canvas</div>
 <div class="tab-ctx-item" onclick="tabCtxService()">🔧 Change Service</div>
+<div class="tab-ctx-item" onclick="tabCtxViewType()">🔄 Toggle Floor/Ceiling Plan</div>
+<div class="tab-ctx-item" onclick="tabCtxLevel()">🏢 Change Level</div>
 <div class="tab-ctx-sep"></div>
 <div class="tab-ctx-item" onclick="tabCtxDuplicate()">📋 Duplicate Canvas</div>
 <div class="tab-ctx-item" onclick="tabCtxMoveLeft()">⬅ Move Left</div>
@@ -533,6 +641,9 @@
 </select>
 <select id="dbInsPos" style="padding:3px 4px;border:1px solid #aaa;border-radius:3px;font-size:0.65rem;width:58px;">
 <option value="External">Ext</option><option value="Internal">Int</option><option value="Both">Both</option>
+</select>
+<select id="dbLining" style="padding:3px 4px;border:1px solid #aaa;border-radius:3px;font-size:0.65rem;width:62px;" title="Acoustic lining thickness">
+<option value="">No Lining</option><option value="25">Lin 25mm</option><option value="50">Lin 50mm</option>
 </select>
 <span style="flex:1"></span>
 <button onclick="applyDuctBar()" style="padding:3px 12px;background:#1565C0;color:#fff;border:none;border-radius:3px;font-weight:700;font-size:0.7rem;cursor:pointer;">Apply</button>
@@ -657,16 +768,14 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button onclick="closeCdBar()" style="padding:4px 12px;background:#c62828;color:#fff;border:none;border-radius:4px;font-weight:700;font-size:0.72rem;cursor:pointer">✕ Close</button>
 </div>
 
-<header class="hdr"><div class="hdr-c"><div><h1>🏗️ MEP Design Studio V9.22</h1><p>Project Manager · Multi-Canvas · HVAC · Plumbing · Fire · Electrical · LV</p><span class="bdg" style="background:var(--acc);color:var(--pri)">V9.22</span><span class="bdg" style="background:#E65100;color:#fff">PROJECT MGR</span><span class="bdg" style="background:#FF5722;color:#fff">HVAC</span><span class="bdg" style="background:#1565C0;color:#fff">PLMB</span><span class="bdg" style="background:#D50000;color:#fff">FIRE</span><span class="bdg" style="background:#4A148C;color:#fff">ELEC</span><span class="bdg" style="background:#455A64;color:#fff">LV</span></div><div class="co"><div class="cn">MAARS TECH ENGINEERS</div><div class="ld" id="liveD"></div></div></div></header>
+<header class="hdr"><div class="hdr-c"><div><h1>🏗️ MEP Design Studio V9.22</h1><p>Project Manager · Multi-Canvas · HVAC · Plumbing · Fire · Electrical · LV</p><span class="bdg" style="background:var(--acc);color:var(--pri)">V9.22</span><span class="bdg" style="background:#E65100;color:#fff">PROJECT MGR</span><span class="bdg" style="background:#FF5722;color:#fff">HVAC</span><span class="bdg" style="background:#1565C0;color:#fff">PLMB</span><span class="bdg" style="background:#D50000;color:#fff">FIRE</span><span class="bdg" style="background:#4A148C;color:#fff">ELEC</span><span class="bdg" style="background:#455A64;color:#fff">LV</span><span class="bdg" style="background:#0D47A1;color:#fff">NET</span></div><div class="co"><div class="cn">MAARS TECH ENGINEERS</div><div class="ld" id="liveD"></div></div></div></header>
 <div class="mc">
 <!-- ROW 1: Duct Systems + Fittings -->
 <div class="tb-bar" id="svcRow_HVAC_1">
 <span class="tl">DUCT:</span>
 <button class="tb s-sa" onclick="sD('supply')" id="tbSA">🟦 SA Duct</button><button class="tb s-ra" onclick="sD('return')" id="tbRA">🟧 RA Duct</button><button class="tb s-ea" onclick="sD('exhaust')" id="tbEA">🟪 EA Duct</button><button class="tb s-fa" onclick="sD('fresh')" id="tbFA">🟩 FA Duct</button><button class="tb s-te" onclick="sD('toilet')" id="tbTE">🟫 TE Duct</button><button class="tb s-ke" onclick="sD('kitchen')" id="tbKE">🔴 KE Duct</button><button class="tb s-tf" onclick="sD('tfa')" id="tbTF">🩵 TFA</button><button class="tb s-uf" onclick="sD('utfa')" id="tbUF">💚 UFA</button><button class="tb" onclick="showCfmAccumulation()" style="font-size:0.55rem;padding:2px 5px;background:#E91E63;color:#fff;font-weight:700;border-radius:4px;margin-left:4px" title="Calculate CFM at AHU from all terminals">∑CFM</button><button class="tb" onclick="openAutoLayout()" id="tbAutoLayout" style="font-size:0.55rem;padding:2px 6px;background:#D50000;color:#fff;font-weight:700;border-radius:4px;margin-left:4px;letter-spacing:0.3px" title="🚀 Auto Layout — Wizard-based automated duct routing, sizing, balancing &amp; simulation">🚀 Auto Layout</button>
-<div class="tb-sep"></div><span class="tl">ASHRAE:</span>
-<button class="tb" onclick="sT('fit','tap_str')" title="Straight Tap Branch">⊥ Tap</button><button class="tb" onclick="sT('fit','tap_bevel')" title="Bevel Tap Branch">◇ Bevel</button><button class="tb" onclick="sT('fit','tap_conic')" title="Conical Tap Branch">⊚ Conic</button><button class="tb" onclick="sT('fit','tap_45')" title="45° Branch Takeoff">∠ 45°T</button><button class="tb" onclick="sT('fit','tee_rect')" title="Rectangular Tee">⊤ Tee</button><button class="tb" onclick="sT('fit','wye')" title="Wye Branch">⋎ Wye</button><button class="tb" onclick="sT('fit','tap_rnd')" title="Round Tap">○ RndT</button><button class="tb" onclick="sT('fit','tee_rnd')" title="Round Tee">⊤ RndTee</button>
-<div class="tb-sep"></div><span class="tl">FIT:</span>
-<button class="tb" onclick="sT('fit','elbow90')" title="90° Elbow Bend">↪ 90°</button><button class="tb" onclick="sT('fit','elbow45')" title="45° Elbow Bend">↗ 45°</button><button class="tb" onclick="sT('fit','trans')" title="Transition / Taper">⧉ Trans</button><button class="tb" onclick="sT('fit','vcd')" title="Volume Control Damper">🎛 VCD</button><button class="tb" onclick="sT('fit','fd')" title="Fire Damper">🔥 FD</button><button class="tb" onclick="sT('fit','sd')" title="Smoke Damper">💨 SD</button>
+<div class="tb-sep"></div>
+<button class="tb" onclick="showDuctFitPicker()" style="font-size:0.55rem;color:#fff;background:#1A237E;border-radius:3px;font-weight:700" title="Duct Fittings — ASHRAE Branches, Elbows, Transitions, Dampers">🔧 Duct Fit ▾</button>
 <div class="tb-sep"></div>
 <button class="tb" onclick="generateDuctReport()" style="font-size:0.5rem;color:#1A237E;background:#E8EAF6;padding:2px 5px;font-weight:700" title="Generate Duct System Report — PDF/Print">📊Report</button>
 <button class="tb" id="btn2DDuct" onclick="toggleDuct2DMode()" oncontextmenu="event.preventDefault();adjustDuct2DScale()" style="font-size:0.55rem;color:#fff;background:#0D47A1;border-radius:3px;padding:2px 5px;font-weight:700" title="🔧 2D Double-Line Duct View — Auto-Fittings + Color by System | Right-click: adjust scale">🔧2D Ducts</button>
@@ -760,7 +869,11 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <select id="termSzSel" title="Terminal Size" style="font-size:0.55rem;padding:1px 2px;border:1px solid #E91E63;border-radius:2px;max-width:110px">
 <option value="">— Size —</option>
 </select>
+<label style="font-size:0.5rem;margin-left:2px"><input type="checkbox" id="termAutoSnap" checked style="width:10px;height:10px"> Auto-fit duct</label>
 <button class="tb" style="background:#FCE4EC;color:#AD1457;font-size:0.5rem;padding:2px 5px" onclick="placeTerminal()" title="Place Terminal">📌Place</button>
+<button class="tb" style="background:#BF360C;color:#fff;font-weight:700;font-size:0.5rem;padding:2px 5px" onclick="connectAllTerminals()" title="Connect all terminals to nearest ducts">〰ConnAll</button>
+<button class="tb" style="background:#E0F2F1;color:#00695C;font-size:0.5rem;padding:2px 4px;font-weight:700;border:1px solid #80CBC4" onclick="document.getElementById('termSel').value='am_4way';onTermSelect()" title="Airmaster Catalog (airmaster.co.in)">🏭Airmaster</button>
+<button class="tb" style="background:#FFF3E0;color:#E65100;font-size:0.5rem;padding:2px 4px;font-weight:700;border:1px solid #FFCC80" onclick="document.getElementById('termSel').value='cos_4way';onTermSelect()" title="Cosmos ADP Catalog (cosmosadp.com)">🏭Cosmos</button>
 
 <div class="tb-sep"></div><span class="tl">DAMPER:</span>
 <select id="dmpSel" title="Select Damper Type" style="font-size:0.55rem;padding:1px 2px;border:1px solid #D32F2F;border-radius:2px;max-width:110px" onchange="onDmpSelect()">
@@ -811,10 +924,18 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <option value="dx_unit">🧊 DX Unit</option>
 </optgroup>
 <optgroup label="Ventilation">
-<option value="hru">♻ HRU/ERV</option>
+<option value="hru">♻ HRU/ERV (Basic)</option>
 <option value="exfan_axial">🌪 Axial Exhaust Fan</option>
 <option value="exfan_centri">🌪 Centrifugal Fan</option>
 <option value="exfan_inline">🌪 Inline Duct Fan</option>
+</optgroup>
+<optgroup label="Heat Recovery (HRW)">
+<option value="hrw_total">♻ HRW Total (Enthalpy)</option>
+<option value="hrw_sensible">♻ HRW Sensible Only</option>
+<option value="hrw_coil">♻ HRW Run-Around Coil</option>
+<option value="hrw_plate">♻ HRW Plate HEX</option>
+<option value="hrw_heatpipe">♻ HRW Heat Pipe</option>
+<option value="hrw_twin">♻ HRW Twin Coil (Glycol)</option>
 </optgroup>
 <optgroup label="Attenuators">
 <option value="sa_rect">🔇 Sound Att Rect</option>
@@ -890,6 +1011,7 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <option value="">— Size —</option>
 </select>
 <button class="tb" style="background:#E0F2F1;color:#00695C;font-size:0.5rem;padding:2px 5px" onclick="placeEquip()" title="Place Equipment">📌Place</button>
+<button class="tb" style="background:#E3F2FD;color:#1565C0;font-size:0.5rem;padding:2px 4px;font-weight:700;border:1px solid #90CAF9" onclick="document.getElementById('eqSel').value='kg_cce';onEqSelect()" title="Kruger Fan Catalog (krugerfan.com)">🏭Kruger</button>
 <div id="itMfrInfo" style="display:none;margin:2px 0;padding:4px 6px;border:1px solid #42A5F5;border-radius:4px;font-size:0.5rem;max-width:280px"></div>
 
 <div class="tb-sep"></div><span class="tl">VAV:</span>
@@ -1014,17 +1136,18 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 </div>
 <!-- ROW 3: Edit + View + Export (COMMON — always visible) -->
 <div class="tb-bar" id="svcRow_COMMON">
-<span style="display:inline-flex;gap:3px;align-items:center;background:linear-gradient(135deg,#0D47A1,#1565C0);padding:3px 6px;border-radius:4px;border:2px solid #FFD600;margin-right:4px">
-<span style="color:#FFD600;font-size:0.58rem;font-weight:800">⚙SVC</span>
-<button class="tb" id="svcAll" onclick="switchService('ALL')" style="background:#FFD600;color:#0D47A1;font-weight:800;border:none;padding:3px 8px;font-size:0.62rem">🔀ALL</button>
-<button class="tb" id="svcHVAC" onclick="switchService('HVAC')" style="background:#FF5722;color:#fff;font-weight:700;border:none;padding:3px 8px;font-size:0.62rem">🌀HVC</button>
-<button class="tb" id="svcPLMB" onclick="switchService('PLMB')" style="background:#1976D2;color:#fff;font-weight:700;border:none;padding:3px 8px;font-size:0.62rem">🔵PLB</button>
-<button class="tb" id="svcFIRE" onclick="switchService('FIRE')" style="background:#D50000;color:#fff;font-weight:700;border:none;padding:3px 8px;font-size:0.62rem">🔴FIR</button>
-<button class="tb" id="svcELEC" onclick="switchService('ELEC')" style="background:#4A148C;color:#fff;font-weight:700;border:none;padding:3px 8px;font-size:0.62rem">⚡ELC</button>
-<button class="tb" id="svcLV" onclick="switchService('LV')" style="background:#455A64;color:#fff;font-weight:700;border:none;padding:3px 8px;font-size:0.62rem;opacity:0.6">🔒LV</button>
-<button class="tb" id="svcARCH" onclick="switchService('ARCH')" style="background:#E65100;color:#fff;font-weight:700;border:none;padding:3px 8px;font-size:0.62rem;opacity:0.6">🏗ARCH</button>
-<button class="tb" onclick="toggleMultiService()" id="multiSvcBtn" style="background:rgba(255,255,255,0.15);color:#FFD600;border:1px solid #FFD600;padding:2px 5px;font-size:0.5rem">Mlt</button>
-<span id="svcIndicator" style="font-size:0.5rem;font-weight:700;color:#FFD600">ALL</span>
+<span style="display:inline-flex;gap:3px;align-items:center;background:rgba(245,248,252,0.6);padding:3px 6px;border-radius:4px;border:1px solid #ddd;margin-right:4px">
+<span style="color:#555;font-size:0.58rem;font-weight:800">⚙SVC</span>
+<button class="tb" id="svcAll" onclick="switchService('ALL')" style="background:#FFF9C4;color:#0D47A1;font-weight:800;border:1px solid #F9A825;padding:3px 8px;font-size:0.62rem">🔀ALL</button>
+<button class="tb" id="svcHVAC" onclick="switchService('HVAC')" style="background:#FFCCBC;color:#BF360C;font-weight:700;border:1px solid #FF8A65;padding:3px 8px;font-size:0.62rem">🌀HVC</button>
+<button class="tb" id="svcPLMB" onclick="switchService('PLMB')" style="background:#BBDEFB;color:#0D47A1;font-weight:700;border:1px solid #64B5F6;padding:3px 8px;font-size:0.62rem">🔵PLB</button>
+<button class="tb" id="svcFIRE" onclick="switchService('FIRE')" style="background:#FFCDD2;color:#B71C1C;font-weight:700;border:1px solid #EF9A9A;padding:3px 8px;font-size:0.62rem">🔴FIR</button>
+<button class="tb" id="svcELEC" onclick="switchService('ELEC')" style="background:#E1BEE7;color:#4A148C;font-weight:700;border:1px solid #CE93D8;padding:3px 8px;font-size:0.62rem">⚡ELC</button>
+<button class="tb" id="svcLV" onclick="switchService('LV')" style="background:#CFD8DC;color:#263238;font-weight:700;border:1px solid #90A4AE;padding:3px 8px;font-size:0.62rem">🔒LV</button>
+<button class="tb" id="svcNET" onclick="switchService('NET')" style="background:#BBDEFB;color:#0D47A1;font-weight:700;border:1px solid #64B5F6;padding:3px 8px;font-size:0.62rem">🌐NET</button>
+<button class="tb" id="svcARCH" onclick="switchService('ARCH')" style="background:#FFE0B2;color:#BF360C;font-weight:700;border:1px solid #FFB74D;padding:3px 8px;font-size:0.62rem">🏗ARCH</button>
+<button class="tb" onclick="toggleMultiService()" id="multiSvcBtn" style="background:rgba(21,101,192,0.08);color:#1565C0;border:1px solid #90CAF9;padding:2px 5px;font-size:0.5rem">Mlt</button>
+<span id="svcIndicator" style="font-size:0.5rem;font-weight:700;color:#1565C0">ALL SERVICES ACTIVE</span>
 </span>
 <span class="tl">EDIT:</span>
 <button class="tb" onclick="sT('sel',null)">👆 Select</button><button class="tb" onclick="doUndo()" title="Undo (Ctrl+Z)">↩ Undo</button><button class="tb" onclick="doRedo()" title="Redo (Ctrl+Y)">↪ Redo</button><button class="tb" onclick="doCopy()" title="Copy Selected (Ctrl+C)">📋 Copy</button><button class="tb" onclick="doPaste()" title="Paste (Ctrl+V)">📌 Paste</button><button class="tb" onclick="doDel()" title="Delete Selected (Del)">🗑 Delete</button><button class="tb" onclick="doErase()" title="Erase Mode — Click items to remove">🧹 Erase</button><button class="tb" onclick="doClear()" title="Clear All">🔄 Clear</button><button class="tb" onclick="openBlockLibrary()" title="Block Templates — Save/Load reusable element groups (B)" style="background:linear-gradient(135deg,#FF6F00,#E65100);color:#fff;font-weight:700">🧱 Blocks</button>
@@ -1042,6 +1165,7 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button class="tb" id="btnHiddenInfo" style="font-size:0.5rem;padding:2px 5px;color:#C62828;background:#FFEBEE;font-weight:700;display:none" onclick="showHiddenPanel()" title="View/manage hidden elements (Ctrl+Shift+H)">🔴 Hidden: 0</button>
 <button class="tb" id="btnVG" style="font-size:0.5rem;padding:2px 5px;color:#1565C0;background:#E3F2FD;font-weight:700" onclick="showVGPanel()" title="Visibility Graphics — Toggle service layers (V)">👁 VG</button>
 <button class="tb" id="btnVG" style="font-size:0.5rem;padding:2px 5px;color:#1565C0;background:#E3F2FD;font-weight:800" onclick="showVisibilityGraphics()" title="Visibility Graphics — Show/Hide service layers (V key)">👁VG</button>
+<button class="tb" id="btnInsToggle" style="font-size:0.55rem;padding:2px 6px;color:#00897B;background:#E0F2F1;font-weight:700" onclick="toggleInsulAll()" title="Toggle all insulation & lining visibility">▧Insul</button>
 <button class="tb" id="btnInsExt" style="font-size:0.5rem;padding:2px 5px;color:#00897B;background:#E0F2F1;font-weight:700" onclick="toggleInsulHatch('ext')" title="Toggle external insulation hatch on ducts">▧ExtIns</button>
 <button class="tb" id="btnInsInt" style="font-size:0.5rem;padding:2px 5px;color:#00897B;background:#E0F2F1;font-weight:700" onclick="toggleInsulHatch('int')" title="Toggle internal insulation hatch on ducts">▨IntIns</button>
 <button class="tb" id="btnMCopy" style="font-size:0.5rem;padding:2px 5px;color:#4A148C;background:#F3E5F5;font-weight:700" onclick="startMCopy()" title="Multi-Copy MEP Fixtures — Dotted preview + click to place (M key)">⊞MCopy</button>
@@ -1070,11 +1194,19 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button class="tb" style="background:#F3E5F5;color:#6A1B9A;font-weight:800;border:2px solid #6A1B9A" onclick="startSectionTool()" title="✂ Section Cut Tool — Draw section line on plan, view Revit-style cross-section">✂Section</button>
 <button class="tb" style="background:#e8eaf6;color:#283593;font-weight:700" onclick="sT('text','text')" title="🔤 Canvas Text — Place text with optional rounded box">🔤 Text</button>
 <button class="tb" onclick="doLay()">📄 Layout</button>
+<div class="tb-sep"></div><span class="tl" style="color:#880E4F">SCHEDULES:</span>
+<button class="tb" onclick="showDuctSchedule()" style="font-size:0.5rem;color:#fff;background:#1565C0;font-weight:700;border-radius:3px" title="Duct Schedule">📋D.Sch</button>
+<button class="tb" onclick="showPipeSchedule()" style="font-size:0.5rem;color:#fff;background:#00695C;font-weight:700;border-radius:3px" title="Pipe Schedule (All Pipes)">📋P.Sch</button>
+<button class="tb" onclick="showRefPipeSchedule()" style="font-size:0.5rem;color:#fff;background:#880E4F;font-weight:700;border-radius:3px" title="Ref Piping Schedule & BOM">❄Ref.Sch</button>
+<button class="tb" onclick="showFullBOQ()" style="font-size:0.5rem;color:#fff;background:#E65100;font-weight:700;border-radius:3px" title="Full BOQ">📦BOQ</button>
+<button class="tb" onclick="showProjectReportPDF()" style="font-size:0.5rem;color:#fff;background:#283593;font-weight:700;border-radius:3px" title="Project Report PDF">📄Report</button>
 <div class="tb-sep"></div><span class="tl">BG:</span>
 <button class="tb" style="background:linear-gradient(135deg,#00695C,#004D40);color:#fff;font-weight:700" onclick="document.getElementById('refIn').click()" title="Insert multiple Images & PDFs as reference layers">📎 Insert Ref</button>
 <button class="tb" style="background:#e3f2fd;color:#1565C0" onclick="doImg()">🖼️ Import IMG</button>
 <button class="tb" style="background:#fce4ec;color:#c62828" onclick="doPdfImport()">📄 Import PDF</button>
+<button class="tb" style="background:#E8EAF6;color:#283593;font-weight:700" onclick="document.getElementById('dxfIn').click()" title="Import DXF/DWG as reference background layer">📐 Import DXF</button>
 <button class="tb" style="background:#ffebee;color:#c62828" onclick="removeBg()">✕ Remove BG</button>
+<button class="tb" style="background:#E3F2FD;color:#1565C0;font-weight:700" onclick="startRealignPdf()" title="Realign PDF — pick 2 reference points to match PDF with MEP elements">🔄 Realign PDF</button>
 <button class="tb" style="background:#E8EAF6;color:#283593;font-weight:700" onclick="placeNorthArrow()" title="Place North Arrow — click to position, click arrow to rotate">⬆ North</button>
 <button class="tb" id="btnMEPLegend" style="background:linear-gradient(135deg,#0D47A1,#1565C0);color:#fff;font-weight:700;font-size:0.52rem;border:1px solid #0D47A1" onclick="toggleMEPLegend()" title="MEP LEGENDS — A3 Landscape Legend Sheet | Multi-Column | CAD Quality | Auto-Qty">📋LEGENDS</button>
 <button class="tb" style="background:#E3F2FD;color:#0D47A1;font-weight:600;font-size:0.48rem" onclick="showLegendProjectInfo()" title="Enter Client, Project Name, Location, Date for Legend title block">📝Proj Info</button>
@@ -1085,7 +1217,8 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button class="tb" id="lockBtn" style="display:none;background:#fff3e0;color:#e65100;font-weight:700" onclick="togLock()">🔒 Lock</button>
 <input type="file" id="imgIn" accept="image/*" multiple style="display:none" onchange="hImg(event)">
 <input type="file" id="pdfIn" accept=".pdf" multiple style="display:none" onchange="hPdf(event)">
-<input type="file" id="refIn" accept="image/*,.pdf" multiple style="display:none" onchange="hRefInsert(event)">
+<input type="file" id="refIn" accept="image/*,.pdf,.dxf,.dwg" multiple style="display:none" onchange="hRefInsert(event)">
+<input type="file" id="dxfIn" accept=".dxf,.dwg" multiple style="display:none" onchange="hDxfImport(event)">
 <input type="file" id="svgIn" accept=".svg" style="display:none" onchange="_handleSvgImport(event)">
 <button class="tb" style="background:#e8f5e9;color:#2E7D32;font-weight:700" onclick="doScl()">📐 Scale</button>
 <div class="tb-sep"></div><span class="tl">EXPORT:</span>
@@ -1094,7 +1227,9 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button class="tb" style="background:linear-gradient(135deg,#E65100,#BF360C);color:#fff;font-weight:700;font-size:0.62rem;border:none;padding:4px 10px" onclick="openProjectDialog()" title="Open Project Info — Edit project details, add canvases, manage layouts">📋 Project</button>
 <button class="bex xl" onclick="eXL()">📗 Excel</button><button class="bex pd" onclick="ePDF()">📄 PDF</button><button class="bex pd" onclick="exportLayoutPDF(true)" style="background:#1565C0" title="Export MEP Layout Drawing as PDF (raster, with header/border/schedule)">🖨️ Layout PDF</button><button class="bex pd" onclick="exportVectorPDF(true)" style="background:#00695C" title="Export Vector PDF — crisp, zoomable, no pixelation">🖨️ Vector PDF</button><button class="bex dx" onclick="eDXF()">📐 DXF</button><button class="bex pd" onclick="exportSVG()" style="background:#00695C" title="Export Vector SVG Drawing">🖼️ SVG</button><button class="bex pd" onclick="importSVG()" style="background:#1565C0" title="Import SVG (round-trip or as background)">📥 SVG Import</button><button class="bex dx" onclick="exportToDXF()" style="background:#283593;color:#fff" title="Export Enhanced DXF (layered, all disciplines)">📐 DXF V2</button>
 </div>
-<div class="img-bar" id="imgBar"><label>🖼️BG:</label><div id="bgLayerList" style="display:flex;gap:3px;max-width:520px;overflow-x:auto;align-items:center;padding:2px 0"></div><span id="imgInfo">—</span><label>Op:</label><input type="range" id="imgOp" min="5" max="100" value="100" oninput="bgAlpha=this.value/100;if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();document.getElementById('opV').textContent=this.value+'%';if(typeof _saveBgPosition==='function')_saveBgPosition();"><span id="opV">100%</span><label>Br:</label><input type="range" id="imgBr" min="20" max="250" value="100" oninput="bgBright=+this.value;if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();document.getElementById('brV').textContent=this.value+'%';if(typeof _saveBgPosition==='function')_saveBgPosition();" title="Background brightness (100%=normal)"><span id="brV">100%</span><button onclick="bgFit='actual';if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();if(typeof _saveBgPosition==='function')_saveBgPosition();">Actual</button><button onclick="bgFit='fitW';if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();if(typeof _saveBgPosition==='function')_saveBgPosition();">FitW</button><button onclick="bgFit='fitH';if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();if(typeof _saveBgPosition==='function')_saveBgPosition();">FitH</button><button onclick="bgFit='fit';if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();if(typeof _saveBgPosition==='function')_saveBgPosition();">Fit</button><button onclick="bgFit='stretch';if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();if(typeof _saveBgPosition==='function')_saveBgPosition();">Stretch</button><span style="margin-left:4px;border-left:1px solid #ccc;padding-left:4px">↻</span><button onclick="rotateBg(-90)" title="Rotate 90° CCW" style="font-weight:700;color:#1565C0;padding:1px 4px">↺90</button><button onclick="rotateBg(90)" title="Rotate 90° CW" style="font-weight:700;color:#1565C0;padding:1px 4px">↻90</button><button onclick="rotateBg(-1)" title="Rotate 1° CCW" style="padding:1px 3px">↺1</button><button onclick="rotateBg(1)" title="Rotate 1° CW" style="padding:1px 3px">↻1</button><input type="number" id="bgRotVal" value="0" min="0" max="360" step="0.5" style="width:42px;padding:1px 2px;font-size:0.65rem;text-align:center" onchange="setBgRotation(this.value)" title="Custom rotation angle (degrees)"><span style="font-size:0.6rem">°</span><button onclick="togLock()" id="lockBtn2" style="font-weight:700;color:#e65100">🔒Lock</button><button onclick="removeBg()" style="color:#c62828;font-weight:700">✕Remove</button></div>
+<div class="img-bar" id="imgBar"><label>🖼️BG:</label><div id="bgLayerList" style="display:flex;gap:3px;max-width:520px;overflow-x:auto;align-items:center;padding:2px 0"></div><span id="imgInfo">—</span><label>Op:</label><input type="range" id="imgOp" min="5" max="100" value="100" oninput="bgAlpha=this.value/100;if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();document.getElementById('opV').textContent=this.value+'%';if(typeof _saveBgPosition==='function')_saveBgPosition();"><span id="opV">100%</span><label>Br:</label><input type="range" id="imgBr" min="20" max="250" value="100" oninput="bgBright=+this.value;if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();document.getElementById('brV').textContent=this.value+'%';if(typeof _saveBgPosition==='function')_saveBgPosition();" title="Background brightness (100%=normal)"><span id="brV">100%</span><button onclick="bgFit='actual';if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();if(typeof _saveBgPosition==='function')_saveBgPosition();">Actual</button><button onclick="bgFit='fitW';if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();if(typeof _saveBgPosition==='function')_saveBgPosition();">FitW</button><button onclick="bgFit='fitH';if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();if(typeof _saveBgPosition==='function')_saveBgPosition();">FitH</button><button onclick="bgFit='fit';if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();if(typeof _saveBgPosition==='function')_saveBgPosition();">Fit</button><button onclick="bgFit='stretch';if(typeof _writeBgToLayer==='function')_writeBgToLayer();draw();if(typeof _saveBgPosition==='function')_saveBgPosition();">Stretch</button><span style="margin-left:4px;border-left:1px solid #ccc;padding-left:4px">↻</span><button onclick="rotateBg(-90)" title="Rotate 90° CCW" style="font-weight:700;color:#1565C0;padding:1px 4px">↺90</button><button onclick="rotateBg(90)" title="Rotate 90° CW" style="font-weight:700;color:#1565C0;padding:1px 4px">↻90</button><button onclick="rotateBg(-1)" title="Rotate 1° CCW" style="padding:1px 3px">↺1</button><button onclick="rotateBg(1)" title="Rotate 1° CW" style="padding:1px 3px">↻1</button><input type="number" id="bgRotVal" value="0" min="0" max="360" step="0.5" style="width:42px;padding:1px 2px;font-size:0.65rem;text-align:center" onchange="setBgRotation(this.value)" title="Custom rotation angle (degrees)"><span style="font-size:0.6rem">°</span><button onclick="togLock()" id="lockBtn2" style="font-weight:700;color:#e65100">🔒Lock</button><button onclick="removeBg()" style="color:#c62828;font-weight:700">✕Remove</button><button onclick="toggleLayerPanel()" style="font-weight:700;color:#283593;background:#E8EAF6;border:1.5px solid #283593;margin-left:4px" title="Open Layer Manager panel">☰ Layers</button></div>
+<!-- ═══ LAYER MANAGER PANEL ═══ -->
+<div id="layerPanel" class="layer-pnl"><div class="layer-pnl-hdr"><span style="font-weight:700;font-size:.75rem;color:#283593">☰ Layer Manager</span><button onclick="toggleLayerPanel()" style="background:none;border:none;font-size:1rem;cursor:pointer;color:#999;padding:0 4px">&times;</button></div><div id="layerPanelList" class="layer-pnl-body"></div><div class="layer-pnl-ftr"><button onclick="document.getElementById('refIn').click()" style="flex:1;padding:6px;background:#E8EAF6;color:#283593;border:1.5px solid #283593;border-radius:4px;font-weight:700;font-size:.6rem;cursor:pointer">+ Add Layer</button><button onclick="document.getElementById('dxfIn').click()" style="flex:1;padding:6px;background:#EDE7F6;color:#4527A0;border:1.5px solid #4527A0;border-radius:4px;font-weight:700;font-size:.6rem;cursor:pointer">📐 Add DXF</button></div></div>
 <div class="grd-bar" id="editBar" style="background:#e3f2fd;border:1px solid #90CAF9">
 <label style="color:#1565C0;font-weight:700">✏EDIT:</label>
 <button onclick="startCmd('align')" title="Align elements (AL)" style="font-weight:700;color:#1565C0">⫼Align</button>
@@ -1102,7 +1237,7 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button onclick="startCmd('trim')" title="Trim at boundary" style="color:#D32F2F">✂Trim</button>
 <button onclick="startCmd('extend')" title="Extend to boundary" style="color:#2E7D32">⟼Extend</button>
 <button onclick="startCmd('offset')" title="Offset/Copy parallel" style="color:#6A1B9A">⧉Offset</button>
-<button onclick="startCmd('mirror')" title="Mirror selection" style="color:#00838F">⟃Mirror</button>
+<button onclick="startCmd('mirror')" title="Mirror selection" style="color:#00838F">⟃Mirror</button><button onclick="togglePinSelected()" title="Pin/Unpin (P key)" style="color:#C62828;font-weight:700">📌Pin</button><button onclick="startSplitMode()" title="Split at point (S key)" style="color:#6A1B9A;font-weight:700">✂Split</button><button onclick="startMatchProps()" title="Match Properties" style="color:#00695C;font-weight:700">🎨Match</button>
 <button onclick="startCmd('mirrorLine')" title="Mirror by drawn line" style="color:#00838F">⌇MirLine</button>
 <button onclick="startCmd('rotateFree')" title="Rotate by angle" style="color:#E65100">↻RotAngle</button>
 <div style="border-left:2px solid #90CAF9;padding-left:6px;margin-left:4px;display:flex;gap:4px;align-items:center;">
@@ -1112,7 +1247,7 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 </div>
 <div class="grd-bar" id="grdBar"><label>⊞Grid:</label><button onclick="togGrid()" title="Toggle Grid" id="grdTog">ON</button><label>Sp:</label><input type="number" id="grdSp" value="50" min="10" max="200" step="10" onchange="gridSp=+this.value;draw()"><span>px</span><button onclick="gridStyle='line';draw()">Line</button><button onclick="gridStyle='dot';draw()">Dot</button>
 <span style="margin-left:6px;border-left:1px solid #CE93D8;padding-left:6px"><label>Duct Wt:</label><input type="range" id="ductWtSlider" min="0.4" max="3.0" step="0.1" value="1.2" style="width:55px;vertical-align:middle" oninput="ductLineW=+this.value;document.getElementById('ductWtVal').textContent=this.value+'px';draw()" title="Duct line thickness"><span id="ductWtVal" style="min-width:24px;display:inline-block">1.2px</span></span>
-<span style="margin-left:4px;border-left:1px solid #CE93D8;padding-left:4px"><button onclick="startMove()" title="Move selected (M key)" style="font-weight:700;color:#1565C0">✥Move</button><button onclick="rotateSelected()" title="Rotate 45° (Space) — 8 directions" style="font-weight:700;color:#E65100">↻Rot</button><button onclick="editDamperDepth()" title="Edit damper depth" style="font-weight:700;color:#D32F2F">⊡Depth</button></span>
+<span style="margin-left:4px;border-left:1px solid #CE93D8;padding-left:4px"><button onclick="startMove()" title="Move selected (M key)" style="font-weight:700;color:#1565C0">✥Move</button><button onclick="rotateSelected()" title="Rotate 45° (Space) — 8 directions" style="font-weight:700;color:#E65100">↻Rot</button><button onclick="togglePinSelected()" title="Pin/Unpin selected (P key) — Prevent move/delete" style="font-weight:700;color:#C62828;background:#FFEBEE">📌Pin</button><button onclick="startSplitMode()" title="Split pipe/duct at point (S key)" style="font-weight:700;color:#6A1B9A;background:#F3E5F5">✂Split</button><button onclick="startMatchProps()" title="Match Properties — Copy style to other elements" style="font-weight:700;color:#00695C;background:#E0F2F1">🎨Match</button><button onclick="editDamperDepth()" title="Edit damper depth" style="font-weight:700;color:#D32F2F">⊡Depth</button></span>
 </div>
 <div class="leg" id="svcRow_HVAC_leg"><div class="li"><div class="lc" style="background:var(--sa)"></div>SA</div><div class="li"><div class="lc" style="background:var(--ra)"></div>RA</div><div class="li"><div class="lc" style="background:var(--ea)"></div>EA</div><div class="li"><div class="lc" style="background:var(--fa)"></div>FA</div><div class="li"><div class="lc" style="background:var(--te)"></div>TE</div><div class="li"><div class="lc" style="background:var(--ke)"></div>KE</div><div class="li"><div class="lc" style="background:var(--tf)"></div>TFA</div><div class="li"><div class="lc" style="background:var(--uf)"></div>UFA</div><div class="li" style="border-left:1px solid #ccc;padding-left:4px"><div class="lc" style="background:#E91E63"></div>Ref-LQ</div><div class="li"><div class="lc" style="background:#9C27B0"></div>Ref-SC</div><div class="li"><div class="lc" style="background:#795548"></div>VRF-DR</div></div>
 <!-- ROW 4: Plumbing / Piping / Fire Systems -->
@@ -1123,7 +1258,6 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button class="tb" onclick="sPipe('HWR')" id="tbHWR" style="color:#E65100;font-size:0.55rem" title="Hot Water Return">🟠 HWR</button>
 <button class="tb" onclick="sPipe('DOM')" id="tbDOM" style="color:#2E7D32;font-size:0.55rem" title="Domestic Water">🟢 DOM</button>
 <button class="tb" onclick="sPipe('FLS')" id="tbFLS" style="color:#00838F;font-size:0.55rem" title="Flushing">🔷 FLS</button>
-<button class="tb" onclick="sPipe('FWS')" id="tbFWS" style="color:#D32F2F;font-size:0.55rem" title="Fire Water Supply">🔴 FWS</button>
 <button class="tb" onclick="sPipe('WST')" id="tbWST" style="color:#6D4C41;font-size:0.55rem" title="Waste Water">🟤 WST</button>
 <button class="tb" onclick="sPipe('SOL')" id="tbSOL" style="color:#37474F;font-size:0.55rem" title="Soil">⬛ SOL</button>
 <button class="tb" onclick="sPipe('VNT')" id="tbVNT" style="color:#78909C;font-size:0.55rem" title="Vent">🔘 VNT</button>
@@ -1131,115 +1265,28 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button class="tb" onclick="sPipe('CHWS')" id="tbCHWS" style="color:#00BCD4;font-size:0.55rem" title="Chilled Water Supply">❄S CHW</button>
 <button class="tb" onclick="sPipe('CHWR')" id="tbCHWR" style="color:#26C6DA;font-size:0.55rem" title="Chilled Water Return">❄R CHW</button>
 <button class="tb" onclick="sPipe('DRN')" id="tbDRN" style="color:#795548;font-size:0.55rem" title="Drain">🚰 DRN</button>
-<span style="color:#D50000;font-size:0.45rem;font-weight:800;margin:0 2px">|🔥</span>
-<button class="tb" onclick="sPipe('FSM')" id="tbFSM" style="color:#D50000;font-weight:700;font-size:0.55rem" title="Fire Sprinkler Main Ø50-200">🔴FSM</button>
-<button class="tb" onclick="sPipe('FSB')" id="tbFSB" style="color:#FF1744;font-weight:700;font-size:0.55rem" title="Fire Sprinkler Branch Ø25-65">🔴FSB</button>
-<button class="tb" onclick="sPipe('FSD')" id="tbFSD" style="color:#FF5252;font-size:0.55rem" title="Fire Sprinkler Drop Ø25">🔴FSD</button>
-<button class="tb" onclick="sPipe('FHM')" id="tbFHM" style="color:#B71C1C;font-weight:700;font-size:0.55rem" title="Fire Hydrant Main Ø80-200">🔴FHM</button>
-<button class="tb" onclick="sPipe('FHB')" id="tbFHB" style="color:#C62828;font-size:0.55rem" title="Fire Hydrant Branch">🔴FHB</button>
-<button class="tb" onclick="sPipe('FST')" id="tbFST" style="color:#880E4F;font-size:0.55rem" title="Fire Standpipe">🔴FST</button>
-
 <span style="color:#666;margin:0 3px">|</span>
 <button class="tb" onclick="placeRiser()" id="tbRiser" style="font-size:0.55rem;color:#00695C;font-weight:700" title="Pipe Riser / Shaft Section">⬤ RISER</button>
-<span class="tl" style="color:#5D4037">FIX:</span>
-<button class="tb" onclick="placeFixture('WC')" id="tbWC" style="font-size:0.55rem" title="Water Closet">🚽WC</button>
-<button class="tb" onclick="placeFixture('WB')" style="font-size:0.55rem" title="Wash Basin">🪥WB</button>
-<button class="tb" onclick="placeFixture('SK')" style="font-size:0.55rem" title="Kitchen Sink">🍽SK</button>
-<button class="tb" onclick="placeFixture('SH')" style="font-size:0.55rem" title="Shower">🚿SH</button>
-<button class="tb" onclick="placeFixture('BT')" style="font-size:0.55rem" title="Bath Tub">🛁BT</button>
-<button class="tb" onclick="placeFixture('UR')" style="font-size:0.55rem" title="Urinal">🚹UR</button>
-<button class="tb" onclick="placeFixture('BDT')" style="font-size:0.55rem" title="Bidet/HF">🚿BD</button>
-<button class="tb" onclick="placeFixture('TAP')" style="font-size:0.55rem" title="Tap/Faucet">🔧T</button>
-<button class="tb" onclick="placeFixture('ABL')" style="font-size:0.55rem" title="Ablution Tap">🚰AB</button>
-<button class="tb" onclick="placeFixture('ABLM')" style="font-size:0.55rem" title="Ablution Mixer">🚰AM</button>
-<button class="tb" onclick="placeFixture('FT')" style="font-size:0.55rem" title="Floor Trap">⊡FT</button>
-<button class="tb" onclick="placeFixture('CO')" style="font-size:0.55rem" title="Cleanout">⊙CO</button>
-<button class="tb" onclick="placeFixture('GY')" style="font-size:0.55rem" title="Geyser">♨GY</button>
-<button class="tb" onclick="placeFixture('WM')" style="font-size:0.55rem" title="Washing Machine">🧺WM</button>
-<button class="tb" onclick="placeFixture('DW')" style="font-size:0.55rem" title="Dishwasher">🍽DW</button>
-<button class="tb" onclick="placeFixture('HB')" style="font-size:0.55rem" title="Hose Bib">🚰HB</button>
-<button class="tb" onclick="placeFixture('DF')" style="font-size:0.55rem" title="Drinking Fountain">🚰DF</button>
-<button class="tb" onclick="placeFixture('RD')" style="font-size:0.55rem" title="Roof Drain">🌧RD</button>
-<button class="tb" onclick="placeFixture('IC')" style="font-size:0.55rem" title="Inspection Chamber">🔲IC</button>
-<button class="tb" onclick="placeFixture('LSK')" style="font-size:0.55rem" title="Lab Sink">🔬LSK</button>
-<button class="tb" onclick="placeFixture('EWS')" style="font-size:0.55rem" title="Eye Wash/Emergency">🚨EWS</button>
+<span class="tl" style="color:#4A148C">V.PIPE:</span>
+<button class="tb" onclick="showRiserBuilder('DOM')" style="font-size:0.5rem;color:#1a5c24;font-weight:700" title="Vertical Pipe — Domestic Water Supply">⬍DWS</button>
+<button class="tb" onclick="showRiserBuilder('CWS')" style="font-size:0.5rem;color:#0d4a8f;font-weight:700" title="Vertical Pipe — Cold Water Supply">⬍CWS</button>
+<button class="tb" onclick="showRiserBuilder('FLS')" style="font-size:0.5rem;color:#006672;font-weight:700" title="Vertical Pipe — Flushing / FEW">⬍FEW</button>
+<button class="tb" onclick="showRiserBuilder('HWS')" style="font-size:0.5rem;color:#9e2020;font-weight:700" title="Vertical Pipe — Hot Water Supply">⬍HWS</button>
+<button class="tb" onclick="showRiserBuilder('SOL')" style="font-size:0.5rem;color:#27353b;font-weight:700" title="Vertical Pipe — Soil Pipe">⬍SOIL</button>
+<button class="tb" onclick="showRiserBuilder('WST')" style="font-size:0.5rem;color:#563c32;font-weight:700" title="Vertical Pipe — Waste Water">⬍WST</button>
+<button class="tb" onclick="showRiserBuilder('VNT')" style="font-size:0.5rem;color:#5c7080;font-weight:700" title="Vertical Pipe — Vent Pipe">⬍VNT</button>
+<button class="tb" onclick="showRiserBuilder('RWP')" style="font-size:0.5rem;color:#015f97;font-weight:700" title="Vertical Pipe — Rain Water Pipe">⬍RWP</button>
+<button class="tb" onclick="showPipeClampDialog()" style="font-size:0.5rem;color:#fff;background:#455A64;border-radius:3px;padding:2px 5px;font-weight:700" title="Pipe Clamp / Bracket Support">🔩Clamp</button>
+<span class="tl" style="color:#5D4037">FIXTURES:</span>
+<button class="tb" onclick="showSanitaryPicker()" style="font-size:0.62rem;color:#fff;background:#00695C;border-radius:4px;font-weight:800;padding:3px 8px;min-width:90px" title="Sanitary Fixtures — WC, Basin, Shower, Bath, Urinal, Taps, Equipment">🚽 Sanitary ▾</button>
+<button class="tb" onclick="showKitchenPicker()" style="font-size:0.62rem;color:#fff;background:#E65100;border-radius:4px;font-weight:800;padding:3px 8px;min-width:90px" title="Kitchen & Beverage — Commercial Sinks, Cooking, Cold, Beverage Equipment">🍳 Kitchen ▾</button>
+<button class="tb" onclick="showDrainagePicker()" style="font-size:0.62rem;color:#fff;background:#4E342E;border-radius:4px;font-weight:800;padding:3px 8px;min-width:90px" title="Drainage — Floor Trap, Nahni Trap, Gully Trap, Cleanout, Inspection Chamber">⊡ Drainage ▾</button>
+<button class="tb" onclick="showPlumbFitPicker()" style="font-size:0.55rem;color:#fff;background:#795548;border-radius:3px;font-weight:700;padding:2px 6px" title="Pipe Fittings — Bends, Tees, Reducers">🔧 Pipe Fit ▾</button>
 <span style="color:#666;margin:0 2px">|</span>
-<span class="tl" style="color:#4E342E">FIT:</span>
-<button class="tb" onclick="showPlumbFitPicker()" style="font-size:0.55rem;color:#fff;background:#4E342E;border-radius:3px;font-weight:700" title="Plumbing Pipe Fittings — Bends, Tees, Y-Joints, Traps, Reducers for SOL/WST/VNT/RWP">🔧 Pipe Fit ▾</button>
-<button class="tb" onclick="plcPlumbFit('elbow90')" style="font-size:0.55rem;color:#4E342E" title="90° Bend">↪90°</button>
-<button class="tb" onclick="plcPlumbFit('elbow45')" style="font-size:0.55rem;color:#4E342E" title="45° Bend">↗45°</button>
-<button class="tb" onclick="plcPlumbFit('tee')" style="font-size:0.55rem;color:#4E342E" title="Tee Junction">⊤T</button>
-<button class="tb" onclick="plcPlumbFit('yJoint')" style="font-size:0.55rem;color:#4E342E" title="Y-Junction (45° Branch)">⋎Y</button>
-<button class="tb" onclick="plcPlumbFit('reducer')" style="font-size:0.55rem;color:#4E342E" title="Reducer">▷◁</button>
-<button class="tb" onclick="plcPlumbFit('cleanout')" style="font-size:0.55rem;color:#4E342E" title="Cleanout / Access">⊙CO</button>
-<span class="tl" style="color:#E65100">KITCHEN:</span>
-<button class="tb" onclick="placeFixture('CSK')" style="font-size:0.55rem;color:#E65100" title="Commercial Kitchen Sink">🍳CSK</button>
-<button class="tb" onclick="placeFixture('CDW')" style="font-size:0.55rem;color:#E65100" title="Commercial Dishwasher">🍽CDW</button>
-<button class="tb" onclick="placeFixture('PRS')" style="font-size:0.55rem;color:#E65100" title="Pre-Rinse Spray">💦PRS</button>
-<button class="tb" onclick="placeFixture('BM')" style="font-size:0.55rem;color:#E65100" title="Bain Marie/Food Warmer">🍲BM</button>
-<button class="tb" onclick="placeFixture('STM')" style="font-size:0.55rem;color:#E65100" title="Steam Table">♨STM</button>
-<button class="tb" onclick="placeFixture('CMB')" style="font-size:0.55rem;color:#E65100" title="Combi Oven/Steamer">🔥CMB</button>
-<button class="tb" onclick="placeFixture('TBP')" style="font-size:0.55rem;color:#E65100" title="Tilting Bratt Pan/Kettle">🫕TBP</button>
-<button class="tb" onclick="placeFixture('ICE')" style="font-size:0.55rem;color:#0277BD" title="Ice Machine">🧊ICE</button>
-<button class="tb" onclick="placeFixture('FWD')" style="font-size:0.55rem;color:#E65100" title="Food Waste Disposer">🗑FWD</button>
-<button class="tb" onclick="placeFixture('HWS_ST')" style="font-size:0.55rem;color:#E65100" title="Handwash Station">🧼HWS</button>
-<button class="tb" onclick="placeFixture('WOK')" style="font-size:0.55rem;color:#E65100" title="Wok/Chinese Range">🥘WOK</button>
-<button class="tb" onclick="placeFixture('TND')" style="font-size:0.55rem;color:#E65100" title="Tandoor/Clay Oven">🫓TND</button>
-<button class="tb" onclick="placeFixture('PP_EQ')" style="font-size:0.55rem;color:#E65100" title="Potato Peeler">🥔PP</button>
-<button class="tb" onclick="placeFixture('PTF')" style="font-size:0.55rem;color:#E65100" title="Pot Filler">🚰PTF</button>
-<button class="tb" onclick="placeFixture('PSK')" style="font-size:0.55rem;color:#E65100" title="Prep Sink">🍴PSK</button>
-<button class="tb" onclick="placeFixture('MSK')" style="font-size:0.55rem;color:#795548" title="Mop Sink/Janitor">🧹MSK</button>
-<button class="tb" onclick="placeFixture('GBD')" style="font-size:0.55rem;color:#795548" title="Garbage Disposal">🗑GBD</button>
-<button class="tb" onclick="placeFixture('WSF')" style="font-size:0.55rem;color:#0277BD" title="Water Softener">💧WSF</button>
-<span style="color:#666;margin:0 2px">|</span>
-<span class="tl" style="color:#6A1B9A">BEVERAGE:</span>
-<button class="tb" onclick="placeFixture('WCL')" style="font-size:0.55rem;color:#0277BD" title="Water Cooler/Dispenser">🚰WCL</button>
-<button class="tb" onclick="placeFixture('VND')" style="font-size:0.55rem;color:#6A1B9A" title="Vending Machine">🥤VND</button>
-<button class="tb" onclick="placeFixture('CFM')" style="font-size:0.55rem;color:#795548" title="Coffee Machine">☕CFM</button>
-<button class="tb" onclick="placeFixture('HWU')" style="font-size:0.55rem;color:#E65100" title="Water Boiler/Urn">♨HWU</button>
-<button class="tb" onclick="placeFixture('SOD')" style="font-size:0.55rem;color:#0277BD" title="Soda/Carbonation Machine">🥤SOD</button>
-<button class="tb" onclick="placeFixture('JCD')" style="font-size:0.55rem;color:#2E7D32" title="Juice Dispenser">🧃JCD</button>
-<button class="tb" onclick="placeFixture('VSC')" style="font-size:0.55rem;color:#2E7D32" title="Visi Cooler/Display Fridge">🧊VSC</button>
-<button class="tb" onclick="placeFixture('WIC')" style="font-size:0.55rem;color:#0277BD" title="Walk-In Cooler/Freezer">❄WIC</button>
-<span style="color:#666;margin:0 2px">|</span>
-<span class="tl" style="color:#D50000;font-weight:800">🔥FIRE:</span>
-<select id="fireHazardSel" onchange="updateFireHazard()" style="font-size:0.5rem;padding:1px 2px;border:1px solid #D50000;border-radius:2px;color:#D50000;max-width:70px" title="Hazard Classification">
-<option value="light">Light</option><option value="ordinary_I" selected>OH-I</option><option value="ordinary_II">OH-II</option><option value="extra_I">EH-I</option><option value="extra_II">EH-II</option>
-</select>
-<button class="tb" onclick="showSprinklerPlaceDialog()" style="font-size:0.55rem;color:#fff;background:#D50000;border-radius:3px;padding:2px 5px;font-weight:700" title="Place Sprinklers — Qty, Spacing, Type Dialog">🔥SPK</button>
-<button class="tb" onclick="placeFixture('SPK_SSP')" style="font-size:0.6rem;color:#D50000;font-weight:700" title="Standard Pendent Sprinkler K5.6">▼SP</button>
-<button class="tb" onclick="placeFixture('SPK_SSU')" style="font-size:0.6rem;color:#D50000;font-weight:700" title="Standard Upright Sprinkler">▲SU</button>
-<button class="tb" onclick="placeFixture('SPK_QRP')" style="font-size:0.6rem;color:#FF1744;font-weight:700" title="Quick Response Pendent">▼QR</button>
-<button class="tb" onclick="placeFixture('SPK_SWP')" style="font-size:0.6rem;color:#E65100;font-weight:700" title="Sidewall Sprinkler">◀SW</button>
-<button class="tb" onclick="placeFixture('SPK_DREN')" style="font-size:0.6rem;color:#FF6D00;font-weight:700" title="Drencher/Open Sprinkler">✱DR</button>
-<button class="tb" onclick="placeFixture('SPK_CP')" style="font-size:0.6rem;color:#6A1B9A;font-weight:700" title="Concealed Pendent">○CP</button>
-<button class="tb" onclick="placeFixture('SPK_ECP')" style="font-size:0.6rem;color:#AA00FF;font-weight:700" title="Extended Coverage Pendent">▼EC</button>
-<select id="fireDropType" style="font-size:0.5rem;padding:1px 2px;border:1px solid #D50000;border-radius:2px;color:#C62828;max-width:60px" title="Drop Connection Type">
-<option value="FD10">Flex 1.0m</option><option value="FD12" selected>Flex 1.2m</option><option value="FD15">Flex 1.5m</option><option value="RD08">Rigid 0.8m</option><option value="RD10">Rigid 1.0m</option>
-</select>
-<button class="tb" onclick="placeFireValve('osny')" style="font-size:0.55rem;color:#B71C1C" title="OS&Y Gate Valve (Fire)">⊠OS</button>
-<button class="tb" onclick="placeFireValve('alarm')" style="font-size:0.55rem;color:#D50000" title="Alarm Check Valve">⊳ACV</button>
-<button class="tb" onclick="placeFireValve('deluge')" style="font-size:0.55rem;color:#FF1744" title="Deluge Valve">⊕DLV</button>
-<button class="tb" onclick="placeFireValve('fdc')" style="font-size:0.55rem;color:#D50000" title="Fire Dept Connection">◉FDC</button>
-<button class="tb" onclick="_startFireSourcePick()" style="font-size:0.55rem;color:#fff;background:#D50000;border-radius:3px;padding:2px 5px;font-weight:700" title="📍 Pick Fire Pipe Source — Click pipes to add/remove source points. Multi-source. ESC cancel">📍Source</button>
-<button class="tb" onclick="fireAutoSizeAll()" style="font-size:0.55rem;color:#fff;background:#FF6F00;border-radius:3px;padding:2px 5px;font-weight:700" title="Auto-Size ALL Fire Pipes — NBC2016/NFPA13 Schedule + Split + Reducers + Caps">🔥📏 Auto Size</button>
-<button class="tb" onclick="showFireSizePanel()" style="font-size:0.55rem;color:#fff;background:#E91E63;border-radius:3px;padding:2px 5px;font-weight:700" title="Fire Pipe Sizing Panel — Set Source, View Results, Adjust">🔥⚙ Size Panel</button>
-<button class="tb" id="btnFireCalcModal" onclick="showFireCalcMethodModal()" style="font-size:0.6rem;color:#fff;background:linear-gradient(135deg,#D50000,#B71C1C);border-radius:4px;padding:3px 8px;font-weight:700;border:2px solid #FF5252;box-shadow:0 2px 6px rgba(213,0,0,0.4);animation:pulse-fire 2s infinite" title="🔥 Fire Hydraulic Calculation — Select from 4 Methods (IS:15105/NFPA 13)">🔥📐 FIRE CALC</button>
-
 <button class="tb" onclick="autoGenerateAnnotations()" style="font-size:0.55rem;color:#fff;background:#2196F3;border-radius:3px;padding:2px 5px;font-weight:700" title="Auto-generate Revit-style labels for all MEP elements">🏷️ Gen Labels</button>
 <button class="tb" id="toggleAnnotBtn" onclick="toggleAnnotations()" style="font-size:0.55rem;color:#fff;background:#4CAF50;border-radius:3px;padding:2px 5px;font-weight:700" title="Show/Hide all annotations">👁️ Labels ON</button>
-
-
-
-<button class="tb" id="btnCritPath" onclick="toggleCriticalPath()" style="font-size:0.55rem;color:#fff;background:#9E9E9E;border-radius:3px;padding:2px 5px;font-weight:700" title="Highlight Critical Path">⚡Path</button>
-<button class="tb" id="btnSpkCovToggle" onclick="toggleSpkCoverage()" style="font-size:0.55rem;color:#fff;background:#2E7D32;border-radius:3px;padding:2px 5px;font-weight:700" title="Toggle Sprinkler Coverage Circles ON/OFF">◎Cov</button>
-<button class="tb" id="btnShowDisconnected" onclick="toggleShowDisconnected()" style="font-size:0.55rem;color:#fff;background:#9E9E9E;border-radius:3px;padding:2px 5px;font-weight:700" title="Show Disconnected Fire Pipes">🔌Disc</button>
-<button class="tb" onclick="startFireConnect()" style="font-size:0.55rem;color:#fff;background:#B71C1C;border-radius:3px;padding:2px 5px;font-weight:700" title="Sequential Connect Sprinklers to Pipes">🔗Conn</button>
-<button class="tb" id="btnAutoConnect" onclick="autoConnectDisconnectedPipes()" style="font-size:0.55rem;color:#fff;background:#FF6F00;border-radius:3px;padding:2px 5px;font-weight:700" title="Auto-Connect All Disconnected Fire Pipes">⚡Auto</button>
-<button class="tb" id="btnAutoCapEnds" onclick="autoCapOpenEndpoints()" style="font-size:0.55rem;color:#fff;background:#6A1B9A;border-radius:3px;padding:2px 5px;font-weight:700" title="Auto-Cap All Open Endpoints (Close System)">🔒Cap</button>
 <button class="tb" id="btn2DPipe" onclick="togglePipe2DMode()" oncontextmenu="event.preventDefault();adjust2DScale()" style="font-size:0.55rem;color:#fff;background:#283593;border-radius:3px;padding:2px 5px;font-weight:700" title="🔧 2D Double-Line Pipe View — Auto-Fittings | Right-click: adjust scale">🔧2D Pipes</button>
 <button class="tb" onclick="ctxVerticalPipeFromToolbar()" style="font-size:0.55rem;color:#fff;background:#6A1B9A;border-radius:3px;padding:2px 5px;font-weight:700" title="⬍ Vertical Pipe Connection — Select a pipe first, then click this to create Up/Down connection">⬍ Vert</button>
-
 <span style="color:#666;margin:0 2px">|</span>
 <span class="tl" style="color:#1565C0">VALVE:</span>
 <button class="tb" onclick="placeValve('ball')" style="font-size:0.55rem;color:#1565C0" title="Ball Valve">⊗BV</button>
@@ -1266,7 +1313,8 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button class="tb" onclick="togglePipeLabels()" id="tbHideLabels" style="font-size:0.55rem;color:#C62828;font-weight:700" title="Hide/Show Repetitive Pipe Labels">👁 Labels</button>
 <button class="tb" onclick="calcPlumbingBtn()" style="font-size:0.55rem;color:#2E7D32;font-weight:700;background:#E8F5E9" title="Calculate/Recalculate Plumbing System">🔄 Calc P</button>
 <span style="color:#666;margin:0 2px">|</span>
-<button class="tb" onclick="showPipeSchedule()" style="font-size:0.55rem;color:#00695C" title="Pipe Schedule">📋P.Sch</button>
+<button class="tb" onclick="showPipeSchedule()" style="font-size:0.55rem;color:#00695C" title="Pipe Schedule (All Pipes)">📋P.Sch</button>
+<button class="tb" onclick="showRefPipeSchedule()" style="font-size:0.55rem;color:#880E4F;font-weight:700" title="Ref Piping Schedule & BOM">❄Ref.Sch</button>
 <button class="tb" onclick="autoPipeSizeAll()" style="font-size:0.5rem;color:#fff;background:#00695C;font-weight:700;border:2px solid #004D40" title="Auto Calculate All Pipe Sizes (FU + Velocity Method)">📐AutoSize</button>
 <button class="tb" onclick="showProjectReportPDF()" style="font-size:0.5rem;color:#fff;background:#1565C0;font-weight:700;border:2px solid #0D47A1" title="Professional PDF Report — Project Details, Pipe Schedule, Measurements">📄Report</button>
 <button class="tb" onclick="showDuctSchedule()" style="font-size:0.55rem;color:#1565C0" title="Duct Schedule">📋D.Sch</button>
@@ -1279,9 +1327,67 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 
 <button class="tb" onclick="exportFullDXF()" style="font-size:0.5rem;color:#1A237E;background:#E8EAF6;font-weight:700" title="Export Full Layout DXF (HVAC+Plumbing+Fire)">📐 DXF All</button>
 <button class="tb" onclick="showHelpMenu()" style="font-size:0.5rem;color:#6A1B9A;background:#F3E5F5;font-weight:700" title="Help — Edit Commands, Shortcuts & How to Use">📖Help</button>
+<button class="tb" id="btnMepGuide" onclick="toggleMepGuides()" style="font-size:0.5rem;color:#fff;background:#4CAF50;font-weight:700;border-radius:3px;padding:2px 5px" title="Toggle contextual workflow guides ON/OFF">📖 Guide ON</button>
+<button class="tb" onclick="showCategoryGuides('HVAC')" style="font-size:0.45rem;color:#1565C0;font-weight:700" title="HVAC Workflow Guides">🌀G</button>
+<button class="tb" onclick="showCategoryGuides('PLMB')" style="font-size:0.45rem;color:#00695C;font-weight:700" title="Plumbing Workflow Guides">💧G</button>
+<button class="tb" onclick="showCategoryGuides('FIRE')" style="font-size:0.45rem;color:#D50000;font-weight:700" title="Fire Workflow Guides">🔥G</button>
+<button class="tb" onclick="showCategoryGuides('ELEC')" style="font-size:0.45rem;color:#4A148C;font-weight:700" title="Electrical Workflow Guides">⚡G</button>
+<button class="tb" onclick="showCategoryGuides('LV')" style="font-size:0.45rem;color:#455A64;font-weight:700" title="LV/FAS Workflow Guides">🔒G</button>
 <button class="tb" onclick="activateMSC()" id="btnMSC" style="font-size:0.6rem;color:#fff;background:linear-gradient(135deg,#E65100,#FF6F00);font-weight:800;border:2px solid #BF360C;border-radius:6px;padding:3px 8px;box-shadow:0 2px 6px rgba(230,81,0,0.4)" title="Multi-Sensor Connector — auto-detects nearby service to place any fixture type">🔗 MSC</button>
 <button class="tb" onclick="showCTSAPanel()" id="btnCTSA" style="font-size:0.5rem;color:#37474F;background:linear-gradient(135deg,#ECEFF1,#CFD8DC);font-weight:700" title="Cross-Talk Sound Attenuator — Z/L piece with grille">🔇 CTSA</button>
 <button class="tb" onclick="togglePipeView()" id="tbPipeView" style="font-size:0.55rem;color:#6A1B9A" title="Plan/Elevation Toggle">📐 Plan</button>
+</div>
+<!-- ROW 5: FIRE FIGHTING — Dedicated Fire Suppression Toolbar -->
+<div class="tb-bar" id="svcRow_FIRE" style="background:linear-gradient(135deg,#FFEBEE,#FCE4EC);border:2px solid #EF5350;display:none">
+<span class="tl" style="color:#D50000;font-weight:800;font-size:0.7rem">🔥 FIRE FIGHTING</span>
+<span class="tl" style="color:#D50000">PIPE:</span>
+<button class="tb" onclick="sPipe('FWS')" id="tbFWS" style="color:#D32F2F;font-size:0.55rem" title="Fire Water Supply">🔴 FWS</button>
+<button class="tb" onclick="sPipe('FSM')" id="tbFSM" style="color:#D50000;font-weight:700;font-size:0.55rem" title="Fire Sprinkler Main Ø50-200">🔴FSM</button>
+<button class="tb" onclick="sPipe('FSB')" id="tbFSB" style="color:#FF1744;font-weight:700;font-size:0.55rem" title="Fire Sprinkler Branch Ø25-65">🔴FSB</button>
+<button class="tb" onclick="sPipe('FSD')" id="tbFSD" style="color:#FF5252;font-size:0.55rem" title="Fire Sprinkler Drop Ø25">🔴FSD</button>
+<button class="tb" onclick="sPipe('FHM')" id="tbFHM" style="color:#B71C1C;font-weight:700;font-size:0.55rem" title="Fire Hydrant Main Ø80-200">🔴FHM</button>
+<button class="tb" onclick="sPipe('FHB')" id="tbFHB" style="color:#C62828;font-size:0.55rem" title="Fire Hydrant Branch">🔴FHB</button>
+<button class="tb" onclick="sPipe('FST')" id="tbFST" style="color:#880E4F;font-size:0.55rem" title="Fire Standpipe">🔴FST</button>
+<div class="tb-sep"></div>
+<span class="tl" style="color:#D50000">SPK:</span>
+<select id="fireHazardSel" onchange="updateFireHazard()" style="font-size:0.5rem;padding:1px 2px;border:1px solid #D50000;border-radius:2px;color:#D50000;max-width:70px" title="Hazard Classification">
+<option value="light">Light</option><option value="ordinary_I" selected>OH-I</option><option value="ordinary_II">OH-II</option><option value="extra_I">EH-I</option><option value="extra_II">EH-II</option>
+</select>
+<button class="tb" onclick="showSprinklerPlaceDialog()" style="font-size:0.55rem;color:#fff;background:#D50000;border-radius:3px;padding:2px 5px;font-weight:700" title="Place Sprinklers — Qty, Spacing, Type Dialog">🔥SPK</button>
+<button class="tb" onclick="placeFixture('SPK_SSP')" style="font-size:0.6rem;color:#D50000;font-weight:700" title="Standard Pendent Sprinkler K5.6">▼SP</button>
+<button class="tb" onclick="placeFixture('SPK_SSU')" style="font-size:0.6rem;color:#D50000;font-weight:700" title="Standard Upright Sprinkler">▲SU</button>
+<button class="tb" onclick="placeFixture('SPK_QRP')" style="font-size:0.6rem;color:#FF1744;font-weight:700" title="Quick Response Pendent">▼QR</button>
+<button class="tb" onclick="placeFixture('SPK_SWP')" style="font-size:0.6rem;color:#E65100;font-weight:700" title="Sidewall Sprinkler">◀SW</button>
+<button class="tb" onclick="placeFixture('SPK_DREN')" style="font-size:0.6rem;color:#FF6D00;font-weight:700" title="Drencher/Open Sprinkler">✱DR</button>
+<button class="tb" onclick="placeFixture('SPK_CP')" style="font-size:0.6rem;color:#6A1B9A;font-weight:700" title="Concealed Pendent">○CP</button>
+<button class="tb" onclick="placeFixture('SPK_ECP')" style="font-size:0.6rem;color:#AA00FF;font-weight:700" title="Extended Coverage Pendent">▼EC</button>
+<button class="tb" onclick="placeFixture('SPK_QRU')" style="font-size:0.6rem;color:#FF1744;font-weight:700" title="Quick Response Upright">▲QU</button>
+<button class="tb" onclick="placeFixture('SPK_QRSW')" style="font-size:0.6rem;color:#E65100;font-weight:700" title="QR Sidewall Sprinkler">◁QS</button>
+<button class="tb" onclick="placeFixture('SPK_LO')" style="font-size:0.6rem;color:#D50000;font-weight:700" title="Large Orifice Sprinkler K8.0">▼LO</button>
+<select id="fireDropType" style="font-size:0.5rem;padding:1px 2px;border:1px solid #D50000;border-radius:2px;color:#C62828;max-width:60px" title="Drop Connection Type">
+<option value="FD10">Flex 1.0m</option><option value="FD12" selected>Flex 1.2m</option><option value="FD15">Flex 1.5m</option><option value="RD08">Rigid 0.8m</option><option value="RD10">Rigid 1.0m</option>
+</select>
+<div class="tb-sep"></div>
+<span class="tl" style="color:#B71C1C">VALVE:</span>
+<button class="tb" onclick="placeFireValve('osny')" style="font-size:0.55rem;color:#B71C1C" title="OS&Y Gate Valve (Fire)">⊠OS</button>
+<button class="tb" onclick="placeFireValve('alarm')" style="font-size:0.55rem;color:#D50000" title="Alarm Check Valve">⊳ACV</button>
+<button class="tb" onclick="placeFireValve('deluge')" style="font-size:0.55rem;color:#FF1744" title="Deluge Valve">⊕DLV</button>
+<button class="tb" onclick="placeFireValve('fdc')" style="font-size:0.55rem;color:#D50000" title="Fire Dept Connection">◉FDC</button>
+<div class="tb-sep"></div>
+<span class="tl" style="color:#C62828">TOOLS:</span>
+<button class="tb" onclick="_startFireSourcePick()" style="font-size:0.55rem;color:#fff;background:#D50000;border-radius:3px;padding:2px 5px;font-weight:700" title="📍 Pick Fire Pipe Source">📍Source</button>
+<button class="tb" onclick="fireAutoSizeAll()" style="font-size:0.55rem;color:#fff;background:#FF6F00;border-radius:3px;padding:2px 5px;font-weight:700" title="Auto-Size ALL Fire Pipes">🔥📏 Auto Size</button>
+<button class="tb" onclick="showFireSizePanel()" style="font-size:0.55rem;color:#fff;background:#E91E63;border-radius:3px;padding:2px 5px;font-weight:700" title="Fire Pipe Sizing Panel">🔥⚙ Size Panel</button>
+<button class="tb" id="btnFireCalcModal" onclick="showFireCalcMethodModal()" style="font-size:0.6rem;color:#fff;background:linear-gradient(135deg,#D50000,#B71C1C);border-radius:4px;padding:3px 8px;font-weight:700;border:2px solid #FF5252;box-shadow:0 2px 6px rgba(213,0,0,0.4);animation:pulse-fire 2s infinite" title="🔥 Fire Hydraulic Calculation">🔥📐 FIRE CALC</button>
+<button class="tb" id="btnCritPath" onclick="toggleCriticalPath()" style="font-size:0.55rem;color:#fff;background:#9E9E9E;border-radius:3px;padding:2px 5px;font-weight:700" title="Highlight Critical Path">⚡Path</button>
+<button class="tb" id="btnSpkCovToggle" onclick="toggleSpkCoverage()" style="font-size:0.55rem;color:#fff;background:#2E7D32;border-radius:3px;padding:2px 5px;font-weight:700" title="Toggle Sprinkler Coverage Circles">◎Cov</button>
+<button class="tb" id="btnShowDisconnected" onclick="toggleShowDisconnected()" style="font-size:0.55rem;color:#fff;background:#9E9E9E;border-radius:3px;padding:2px 5px;font-weight:700" title="Show Disconnected Fire Pipes">🔌Disc</button>
+<button class="tb" onclick="startFireConnect()" style="font-size:0.55rem;color:#fff;background:#B71C1C;border-radius:3px;padding:2px 5px;font-weight:700" title="Sequential Connect Sprinklers">🔗Conn</button>
+<button class="tb" id="btnAutoConnect" onclick="autoConnectDisconnectedPipes()" style="font-size:0.55rem;color:#fff;background:#FF6F00;border-radius:3px;padding:2px 5px;font-weight:700" title="Auto-Connect All Disconnected Fire Pipes">⚡Auto</button>
+<button class="tb" id="btnAutoCapEnds" onclick="autoCapOpenEndpoints()" style="font-size:0.55rem;color:#fff;background:#6A1B9A;border-radius:3px;padding:2px 5px;font-weight:700" title="Auto-Cap All Open Endpoints">🔒Cap</button>
+<button class="tb" onclick="showBOQ_Fire()" style="font-size:0.5rem;color:#D50000;background:#FFEBEE;font-weight:700" title="Fire BOQ/BOM — PDF & Excel">📦FIRE BOQ</button>
+<div class="tb-sep"></div>
+<button class="tb" id="btn2DPipeFire" onclick="togglePipe2DMode()" oncontextmenu="event.preventDefault();adjust2DScale()" style="font-size:0.55rem;color:#fff;background:#283593;border-radius:3px;padding:2px 5px;font-weight:700" title="🔧 2D Double-Line Pipe View — Auto-Fittings | Right-click: adjust scale">🔧2D Pipes</button>
 </div>
 <!-- ROW 7: Electrical Design — MEGA DROPDOWN BUTTONS -->
 <div class="tb-bar" id="svcRow_ELEC_1" style="background:linear-gradient(135deg,#E8EAF6,#EDE7F6);border:1px solid #7986CB;">
@@ -1457,16 +1563,12 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 </div>
 </div></div>
 
-<!-- DATA / BMS MEGA DROPDOWN -->
+<!-- BMS MEGA DROPDOWN (Data/Voice/WiFi moved to Networking row) -->
 <div class="mega-dd">
-<button class="mega-btn" onclick="toggleMegaDD('dd_data',event)" style="background:linear-gradient(135deg,#2E7D32,#1B5E20)">🌐 Data & BMS <span class="arrow">▾</span></button>
+<button class="mega-btn" onclick="toggleMegaDD('dd_data',event)" style="background:linear-gradient(135deg,#2E7D32,#1B5E20)">🖥 BMS <span class="arrow">▾</span></button>
 <div class="mega-panel" id="dd_data">
 <div class="mega-grid">
-<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Data'),'dd_data')"><span class="mi-icon">▽</span><span class="mi-label">Data Outlets (RJ45)</span><span class="mi-badge">Cat6A</span></div>
-<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Voice'),'dd_data')"><span class="mi-icon">☎</span><span class="mi-label">Voice Outlets (RJ11)</span><span class="mi-badge">RJ11</span></div>
-<div class="mega-item" onclick="megaAction(()=>showLVPicker('SCS'),'dd_data')"><span class="mi-icon">🌐</span><span class="mi-label">Structured Cabling</span><span class="mi-badge">TIA-568</span></div>
 <div class="mega-item" onclick="megaAction(()=>showLVPicker('BMS'),'dd_data')"><span class="mi-icon">🖥</span><span class="mi-label">BMS / IBMS</span></div>
-<div class="mega-item" onclick="megaAction(()=>showLVPicker('WIFI'),'dd_data')"><span class="mi-icon">📶</span><span class="mi-label">WiFi AP</span><span class="mi-badge">802.11</span></div>
 </div>
 </div></div>
 
@@ -1491,6 +1593,60 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button class="mega-btn" onclick="showLVBOQ()" style="background:linear-gradient(135deg,#455A64,#37474F);font-size:0.72rem;padding:5px 10px">📋 LV BOQ</button>
 <button class="mega-btn" onclick="document.getElementById('lvLoadInput').click()" style="background:linear-gradient(135deg,#1565C0,#0D47A1);font-size:0.72rem;padding:5px 10px">📂 Open</button>
 <input type="file" id="lvLoadInput" accept=".json" onchange="loadLVJSON(event)" style="display:none">
+</div>
+<!-- ROW 9B: NETWORKING — Data, Voice, WiFi, Racks, Patch Panels -->
+<div class="tb-bar" id="svcRow_NET" style="background:linear-gradient(135deg,#E3F2FD,#E8EAF6);border:2px solid #42A5F5;display:none">
+<span class="tl" style="color:#0D47A1;font-weight:800;font-size:0.7rem">🌐 NETWORKING</span>
+
+<!-- DATA OUTLETS MEGA DROPDOWN -->
+<div class="mega-dd">
+<button class="mega-btn" onclick="toggleMegaDD('dd_net_data',event)" style="background:linear-gradient(135deg,#1565C0,#0D47A1)">▽ Data Outlets <span class="arrow">▾</span></button>
+<div class="mega-panel" id="dd_net_data">
+<div class="mega-grid">
+<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Data'),'dd_net_data')"><span class="mi-icon">▽</span><span class="mi-label">Data Outlets (RJ45)</span><span class="mi-badge">Cat6A</span></div>
+<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Data'),'dd_net_data')"><span class="mi-icon">▽D</span><span class="mi-label">Cat6A Single/Dual/Quad</span><span class="mi-badge">10G</span></div>
+<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Data'),'dd_net_data')"><span class="mi-icon">▽5</span><span class="mi-label">Cat5e Outlets</span><span class="mi-badge">1G</span></div>
+</div>
+</div></div>
+
+<!-- VOICE & TELEPHONE MEGA DROPDOWN -->
+<div class="mega-dd">
+<button class="mega-btn" onclick="toggleMegaDD('dd_net_voice',event)" style="background:linear-gradient(135deg,#2E7D32,#1B5E20)">☎ Voice & Tel <span class="arrow">▾</span></button>
+<div class="mega-panel" id="dd_net_voice">
+<div class="mega-grid">
+<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Voice'),'dd_net_voice')"><span class="mi-icon">☎</span><span class="mi-label">RJ-11 Voice (1-Line)</span><span class="mi-badge">RJ11</span></div>
+<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Voice'),'dd_net_voice')"><span class="mi-icon">☎2</span><span class="mi-label">RJ-14 Voice (2-Line)</span><span class="mi-badge">RJ14</span></div>
+<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Data'),'dd_net_voice')"><span class="mi-icon">▽☎</span><span class="mi-label">Data + Voice Combo</span><span class="mi-badge">RJ45+RJ11</span></div>
+</div>
+</div></div>
+
+<!-- WIFI & WIRELESS MEGA DROPDOWN -->
+<div class="mega-dd">
+<button class="mega-btn" onclick="toggleMegaDD('dd_net_wifi',event)" style="background:linear-gradient(135deg,#00838F,#006064)">📶 WiFi & Wireless <span class="arrow">▾</span></button>
+<div class="mega-panel" id="dd_net_wifi">
+<div class="mega-grid">
+<div class="mega-item" onclick="megaAction(()=>showLVPicker('WIFI'),'dd_net_wifi')"><span class="mi-icon">📶</span><span class="mi-label">WiFi Access Points</span><span class="mi-badge">802.11ax/be</span></div>
+<div class="mega-item" onclick="megaAction(()=>showLVPicker('SCS'),'dd_net_wifi')"><span class="mi-icon">🌐</span><span class="mi-label">Structured Cabling</span><span class="mi-badge">TIA-568</span></div>
+<div class="mega-item" onclick="megaAction(()=>{_showWiFiRange=!_showWiFiRange;draw();},'dd_net_wifi')"><span class="mi-icon">📡</span><span class="mi-label">WiFi Coverage Toggle</span><span class="mi-badge">Toggle</span></div>
+</div>
+</div></div>
+
+<!-- RACKS & INFRASTRUCTURE MEGA DROPDOWN -->
+<div class="mega-dd">
+<button class="mega-btn" onclick="toggleMegaDD('dd_net_rack',event)" style="background:linear-gradient(135deg,#37474F,#263238)">▣ Racks & Panels <span class="arrow">▾</span></button>
+<div class="mega-panel" id="dd_net_rack">
+<div class="mega-grid">
+<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Networking'),'dd_net_rack')"><span class="mi-icon">▣S</span><span class="mi-label">Server Racks</span><span class="mi-badge">TIA-942</span></div>
+<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Networking'),'dd_net_rack')"><span class="mi-icon">▣N</span><span class="mi-label">Network Racks</span><span class="mi-badge">TIA-568</span></div>
+<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Networking'),'dd_net_rack')"><span class="mi-icon">▣I</span><span class="mi-label">ISP / Telecom Racks</span><span class="mi-badge">ISO 24764</span></div>
+<div class="mega-item" onclick="megaAction(()=>showSocketPicker('Networking'),'dd_net_rack')"><span class="mi-icon">PP</span><span class="mi-label">Patch Panels</span><span class="mi-badge">Cat5e-6A</span></div>
+</div>
+</div></div>
+
+<!-- NETWORKING TOOLS (direct) -->
+<button class="mega-btn" onclick="toggleWiFiRange()" style="background:linear-gradient(135deg,#006064,#00838F);font-size:0.72rem;padding:5px 10px">📡 WiFi Range</button>
+<button class="mega-btn" onclick="autoLoopLVDevices('SCS')" style="background:linear-gradient(135deg,#00838F,#006064);font-size:0.68rem;padding:4px 8px" title="Auto-loop WiFi APs &amp; SCS devices">📶 WiFi Loop</button>
+<button class="mega-btn" onclick="showSocketPicker('Networking')" style="background:linear-gradient(135deg,#37474F,#263238);font-size:0.68rem;padding:4px 8px" title="Browse all networking equipment">▣ All Equipment</button>
 </div>
 <!-- ROW 10: ARCHITECTURE / CIVIL DRAWING TOOLS -->
 <div class="tb-bar" id="svcRow_ARCH" style="background:linear-gradient(135deg,#FFF8E1,#FFF3E0);border:2px solid #F57F17;display:none">
@@ -1658,7 +1814,7 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button class="tb areaShapeBtn" id="asCirc" onclick="archSetAreaShape('circle')" title="Circle" style="padding:2px 5px;font-size:0.65rem;border:1px solid #3949AB;border-radius:3px;background:#fff;cursor:pointer">○</button>
 <button class="tb areaShapeBtn" id="asEll" onclick="archSetAreaShape('ellipse')" title="Ellipse" style="padding:2px 5px;font-size:0.65rem;border:1px solid #3949AB;border-radius:3px;background:#fff;cursor:pointer">⬮</button>
 </div>
-<div class="lg" style="display:grid;grid-template-columns:1fr 235px;gap:4px">
+<div class="lg" id="mainGrid" style="display:grid;grid-template-columns:1fr 7px 280px;gap:0">
 <div class="pnl">
 <div class="pt">📐 Canvas <span id="zmPct" style="font-size:0.55rem;color:#0D47A1;font-family:'JetBrains Mono';margin-left:4px">100%</span>
 </div>
@@ -1715,7 +1871,7 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <div class="cc" id="cvWrap">
 
 
-<canvas id="cv"  width="1400" height="750"></canvas>
+<canvas id="cv"  width="1400" height="950"></canvas>
 <!-- Custom Scrollbars for Pan Navigation -->
 <div id="hScrollTrack" style="position:absolute;bottom:0;left:0;right:14px;height:14px;background:rgba(0,0,0,0.06);border-top:1px solid rgba(0,0,0,0.1);cursor:pointer;z-index:8;border-radius:0 0 0 3px;">
   <div id="hScrollThumb" style="position:absolute;top:2px;height:10px;min-width:40px;background:rgba(0,0,0,0.25);border-radius:5px;cursor:grab;" onmousedown="startHScroll(event)"></div>
@@ -1732,9 +1888,93 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 </div>
 <div class="tb-block" id="tBlock"><div class="tbr" style="text-align:center;border-bottom:2px solid #333;padding:3px"><b>MAARS TECH ENGINEERS</b><br><span style="font-size:0.4rem">116,DSU Bhavan,Veera Desai Rd,Andheri(W),Mum-53</span></div><div class="tbr"><b>Project:</b><br><input id="tbProj" style="width:100%;font-size:0.46rem;border:1px solid #999;padding:1px" value="Project Name"></div><div class="tbr"><b>Drawing:</b><br><input id="tbDwg" style="width:100%;font-size:0.46rem;border:1px solid #999;padding:1px" value="HVAC Duct Layout"></div><div class="tbr"><b>Dwg No:</b> <input id="tbDno" style="width:55px;font-size:0.46rem;border:1px solid #999" value="MTE-001"></div><div class="tbr"><b>Rev:</b> <input id="tbRev" style="width:25px;font-size:0.46rem;border:1px solid #999" value="R0"> <b>Date:</b> <span id="tbDate"></span></div><div class="tbr"><b>Scale:</b> <span id="tbScl">NTS</span></div><div class="tbr"><b>Chk:</b> <input id="tbChk" style="width:50px;font-size:0.46rem;border:1px solid #999"> <b>App:</b> <input id="tbApp" style="width:50px;font-size:0.46rem;border:1px solid #999"></div><div style="padding:2px"><b>NOTES:</b><br><textarea id="tbNotes" style="width:100%;height:100px;font-size:0.42rem;border:1px solid #999;padding:1px;resize:vertical" placeholder="1. All ducts GI per SMACNA&#10;2. Branch H = Main H - 50mm&#10;3. VCD at all branches&#10;4. Fire dampers at fire walls"></textarea></div></div></div>
 <div class="ci"><span>🖱<span id="mP">0,0</span></span><span>📐<span id="aI">—</span></span><span>📏<span id="lI">—</span></span><span>🔍<span id="zI">100%</span></span><span>✋Pan:<span id="pI">0,0</span></span><span>Scl:<span id="scI">50px/m</span></span><span>Lay:<span id="lyI">Custom</span></span><span>D:<span id="dC">0</span></span><span>I:<span id="iC">0</span></span><span>T:<span id="tC">0</span></span><span>Grid:<span id="gI">ON 50</span></span><span style="color:#888">Space+Drag=Pan | MidBtn=Pan | Wheel=Zoom</span><span style="color:#1565C0;font-weight:700">V9.27a</span></div></div>
-<div class="pnl" style="max-height:80vh;overflow-y:auto">
+<div id="sidebarResizeHandle" style="width:7px;cursor:col-resize;background:linear-gradient(to right,transparent 1px,#90a4ae 3px,transparent 5px);transition:background 0.15s;flex-shrink:0" title="Drag left/right to resize sidebar"></div>
+<div class="pnl" id="rightSidebar" style="max-height:80vh;overflow-y:auto;min-width:180px">
 <div class="pt">⚙ Properties</div>
 <div id="noS" style="text-align:center;padding:6px;color:var(--txt2)"><p style="font-size:0.58rem">📋 Draw duct → auto size<br>⊥ Branch = Main-50mm H<br>▭ VAV PID Rect/Oval<br>🔤 Click to add text<br>📏 Measure tool</p></div>
+<!-- ═══ VIEW PROPERTIES PANEL (Revit-style) ═══ -->
+<div id="viewPropsPanel" style="display:none">
+<div class="pt" style="font-size:0.7rem;border-bottom:2px solid #1565C0;color:#1565C0">🔍 View Properties</div>
+<!-- Identity Data -->
+<div style="background:#e3f2fd;border-radius:4px;padding:4px 6px;margin:4px 0;font-size:0.5rem;font-weight:700;color:#1565C0">Identity Data</div>
+<div class="pg"><label class="pl">View Name</label><input class="pi" id="vpName" placeholder="Auto-generated"></div>
+<div class="pg"><label class="pl">View Type</label>
+<select class="pi" id="vpType" onchange="_vpPreviewUpdate()">
+<option value="floor_plan">📋 Floor Plan</option>
+<option value="ceiling_plan">🔲 Ceiling Plan</option>
+</select></div>
+<div class="pg"><label class="pl">Associated Level</label>
+<select class="pi" id="vpLevel" onchange="_vpPreviewUpdate()"></select></div>
+<div class="sg">
+<div class="pg"><label class="pl">FFL</label><span id="vpFFL" class="sv" style="font-size:0.7rem">—</span></div>
+<div class="pg"><label class="pl">Floor Height</label><span id="vpF2F" class="sv" style="font-size:0.7rem">—</span></div>
+</div>
+<!-- Discipline -->
+<div style="background:#e8f5e9;border-radius:4px;padding:4px 6px;margin:4px 0;font-size:0.5rem;font-weight:700;color:#2E7D32">Discipline</div>
+<div class="pg"><label class="pl">Discipline Filter</label>
+<select class="pi" id="vpDiscipline">
+<option value="ALL">All MEP</option>
+<option value="HVAC">HVAC</option>
+<option value="PLMB">Plumbing</option>
+<option value="FIRE">Fire Fighting</option>
+<option value="ELEC">Electrical</option>
+<option value="LV">Low Voltage</option>
+<option value="ARCH">Architectural</option>
+</select></div>
+<!-- Visibility Overrides -->
+<div style="background:#fff3e0;border-radius:4px;padding:4px 6px;margin:4px 0;font-size:0.5rem;font-weight:700;color:#e65100">Visibility / Graphics</div>
+<div id="vpVisOverrides" style="font-size:0.56rem;padding:2px"></div>
+<!-- Underlay -->
+<div style="background:#f3e5f5;border-radius:4px;padding:4px 6px;margin:4px 0;font-size:0.5rem;font-weight:700;color:#6A1B9A">Underlay</div>
+<div class="pg"><label style="font-size:0.56rem;cursor:pointer"><input type="checkbox" id="vpUnderlayOn"> Show Underlay</label></div>
+<div class="pg"><label class="pl">Underlay Level</label>
+<select class="pi" id="vpUnderlayLevel"></select></div>
+<div class="pg"><label class="pl">Opacity</label>
+<input type="range" id="vpUnderlayAlpha" min="5" max="50" step="5" value="30" style="width:100%">
+<span id="vpUnderlayAlphaVal" style="font-size:0.5rem;color:var(--txt2)">30%</span></div>
+<!-- View Range -->
+<div style="background:#fce4ec;border-radius:4px;padding:4px 6px;margin:4px 0;font-size:0.5rem;font-weight:700;color:#c62828">View Range</div>
+<div class="sg">
+<div class="pg"><label class="pl">Cut Plane (mm)</label><input type="number" class="pi" id="vpCutPlane" placeholder="Auto" min="0" max="20000"></div>
+<div class="pg"><label class="pl">Bottom (mm)</label><input type="number" class="pi" id="vpBottom" placeholder="Auto" min="-5000" max="20000"></div>
+</div>
+<div class="pg"><label class="pl">Top (mm)</label><input type="number" class="pi" id="vpTop" placeholder="Auto" min="0" max="20000"></div>
+<div id="vpViewRangeInfo" style="font-size:0.46rem;color:var(--txt2);padding:2px 4px;background:#fafafa;border-radius:3px;margin:2px 0"></div>
+<!-- Extents -->
+<div style="background:#e8eaf6;border-radius:4px;padding:4px 6px;margin:4px 0;font-size:0.5rem;font-weight:700;color:#283593">Extents</div>
+<div class="pg"><label style="font-size:0.56rem;cursor:pointer"><input type="checkbox" id="vpCropView" onchange="_vpCropChanged()"> Crop View</label></div>
+<div class="pg"><label style="font-size:0.56rem;cursor:pointer"><input type="checkbox" id="vpCropRegion" onchange="_vpCropChanged()"> Crop Region Visible</label></div>
+<div class="pg"><label style="font-size:0.56rem;cursor:pointer"><input type="checkbox" id="vpAnnotationCrop" onchange="_vpCropChanged()"> Annotation Crop</label></div>
+<div class="pg"><label class="pl">Scope Box</label>
+<select class="pi" id="vpScopeBox">
+<option value="none">None</option>
+</select></div>
+<div class="pg"><label class="pl">Depth Clipping</label>
+<select class="pi" id="vpDepthClip">
+<option value="noclip">No clip</option>
+<option value="clip_with">Clip with line</option>
+<option value="clip_without">Clip without line</option>
+</select></div>
+<!-- Display -->
+<div style="background:#e0f2f1;border-radius:4px;padding:4px 6px;margin:4px 0;font-size:0.5rem;font-weight:700;color:#00695C">Display</div>
+<div class="pg"><label class="pl">Detail Level</label>
+<select class="pi" id="vpDetailLevel">
+<option value="coarse">Coarse</option>
+<option value="medium">Medium</option>
+<option value="fine">Fine</option>
+</select></div>
+<div class="pg"><label style="font-size:0.56rem;cursor:pointer"><input type="checkbox" id="vpShowHidden"> Show Hidden Lines</label></div>
+<div class="pg"><label class="pl">Orientation</label>
+<select class="pi" id="vpOrientation">
+<option value="project">Project North</option>
+<option value="true_north">True North</option>
+</select></div>
+<!-- Actions -->
+<div class="ma" style="gap:6px;margin-top:8px">
+<button class="bs" onclick="showViewPropsPanel()">Reset</button>
+<button class="bp" onclick="applyViewProps()">Apply</button>
+</div>
+</div>
 <div id="dP" style="display:none">
 <div class="pg"><label class="pl">Tag</label><input class="pi" id="pTg" readonly></div>
 <div class="pg"><label class="pl">Category</label><input class="pi" id="pCat" readonly></div>
@@ -1799,11 +2039,36 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <div id="sS" style="display:none"><div class="sr"><div class="si"><div class="s2">Total</div><div class="s3" id="z1">0</div></div><div class="si"><div class="s2">Length</div><div class="s3" id="z2">0</div></div><div class="si"><div class="s2">Surface</div><div class="s3" id="z3">0</div></div><div class="si"><div class="s2">D+Ftg</div><div class="s3" id="z4">0</div></div><div class="si"><div class="s2">InsulA</div><div class="s3" id="z5">0</div></div><div class="si"><div class="s2">Weight</div><div class="s3" id="z6">0</div></div></div></div></div></div>
 <!-- MODALS -->
 <div class="mo" id="szM"><div class="md"><h3>📏 Duct — <span id="mTag">SAD-01</span></h3><div class="mg"><div><label>CFM</label><input type="number" id="mCF" placeholder="e.g.2000"></div><div><label>Shape</label><select id="mSh" onchange="togMShape()"><option>Rectangular</option><option>Round</option><option>Oval</option></select></div><div id="mRectG"><label>Width(mm)</label><input type="number" id="mW" value="400" min="100" step="50"></div><div id="mRectG2"><label>Height(mm)</label><input type="number" id="mH" value="200" min="100" step="50"></div><div id="mRndG" style="display:none"><label>Diameter(mm)</label><input type="number" id="mDia" value="300" min="100" step="25"></div></div><div id="branchInfo" style="display:none;padding:3px;background:#fff3e0;border-radius:3px;margin-bottom:4px;font-size:0.56rem;color:#e65100"></div><div id="mCalcR" style="display:none;padding:3px;background:#e8f4fd;border-radius:2px;margin-bottom:4px;font-size:0.56rem"></div><div class="ma"><button class="bs" onclick="mCalcD()">⚡AutoSize</button><button class="bs" onclick="clsM(0)">Cancel</button><button class="bp" onclick="clsM(1)">✓Apply</button></div></div></div>
-<div class="mo" id="itM"><div class="md"><h3 id="itMH">📏 Item</h3><div class="mg"><div><label>CFM</label><input type="number" id="itCF"></div><div><label>Type</label><input id="itTp" readonly></div><div><label>Main W(mm)</label><input type="number" id="itW" value="300"></div><div><label>Main H(mm)</label><input type="number" id="itH" value="300"></div><div><label>Branch/Conn(mm)</label><input type="number" id="itConn" value="200"></div><div><label>Qty</label><input type="number" id="itQ" value="1" min="1"></div></div><div id="itBrInfo" style="display:none;padding:3px;background:#fff3e0;border-radius:3px;margin-bottom:4px;font-size:0.56rem;color:#e65100"></div><div class="ma"><button class="bs" onclick="clsIT(0)">Cancel</button><button class="bp" onclick="clsIT(1)">✓Place</button></div></div></div>
+<div class="mo" id="itM"><div class="md"><h3 id="itMH">📏 Item</h3><div class="mg"><div><label>CFM</label><input type="number" id="itCF"></div><div><label>Type</label><input id="itTp" readonly></div><div><label>Main W(mm)</label><input type="number" id="itW" value="300"></div><div><label>Main H(mm)</label><input type="number" id="itH" value="300"></div><div><label>Branch/Conn(mm)</label><input type="number" id="itConn" value="200"></div><div><label>Qty</label><input type="number" id="itQ" value="1" min="1"></div><div id="itElevRow"><label>Elevation(mm)</label><input type="number" id="itElev" value="3000"></div><div id="itWyeAngRow" style="display:none"><label>Wye Angle(°)</label><input type="number" id="itWyeAng" value="45" min="15" max="75" step="5"></div></div><div id="itBrInfo" style="display:none;padding:3px;background:#fff3e0;border-radius:3px;margin-bottom:4px;font-size:0.56rem;color:#e65100"></div><div class="ma"><button class="bs" onclick="clsIT(0)">Cancel</button><button class="bp" onclick="clsIT(1)">✓Place</button></div></div></div>
 <!-- VAV Modal -->
 <div class="mo" id="vavM"><div class="md"><h3>⚙ VAV PID Selection — <span id="vavMType">Rectangular</span></h3><div class="mg"><div><label>CFM Required</label><input type="number" id="vavCfm" placeholder="e.g. 500"></div><div><label>Model</label><select id="vavModel" onchange="updateVavInfo()"></select></div></div><div id="vavInfo" style="padding:4px;background:#f3e5f5;border-radius:3px;margin-bottom:4px;font-size:0.54rem;color:#6A1B9A"></div><div class="ma"><button class="bs" onclick="clsVav(0)">Cancel</button><button class="bp" onclick="clsVav(1)">✓Place VAV</button></div></div></div>
 <!-- Text Modal -->
-<div class="mo" id="txtM"><div class="md" style="max-width:520px"><h3>🔤 Canvas Text Tool</h3><div class="mg"><div style="grid-column:1/-1"><label>Text</label><textarea id="txtVal" rows="3" style="width:100%;font-size:0.72rem;resize:vertical" placeholder="Enter text..."></textarea></div><div><label>Font</label><select id="txtFont"><option value="Outfit">Outfit</option><option value="JetBrains Mono">JetBrains Mono</option><option value="Roboto">Roboto</option><option value="Inter">Inter</option><option value="Oswald">Oswald</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Courier New">Courier New</option><option value="Times New Roman">Times New Roman</option></select></div><div><label>Size(px)</label><input type="number" id="txtSize" value="14" min="6" max="72"></div><div><label>Color</label><input type="color" id="txtColor" value="#1e293b"></div><div><label>Style</label><select id="txtStyle"><option value="normal">Normal</option><option value="bold">Bold</option><option value="italic">Italic</option><option value="bold italic">Bold Italic</option></select></div></div><div style="margin-top:8px;padding:10px;background:#F5F5F5;border-radius:8px;border:1px solid #e0e0e0"><div style="font-weight:700;font-size:0.72rem;color:#1565C0;margin-bottom:6px">📦 Box Style</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><label style="cursor:pointer;padding:6px 10px;border:2px solid #ccc;border-radius:6px;font-size:0.62rem;font-weight:600;background:#fff;text-align:center" onclick="_txtBoxPick(this,'none')"><input type="radio" name="txtBox" value="none" checked style="display:none">No Box</label><label style="cursor:pointer;padding:6px 10px;border:2px solid #ccc;border-radius:6px;font-size:0.62rem;font-weight:600;background:#fff;text-align:center" onclick="_txtBoxPick(this,'rounded')"><input type="radio" name="txtBox" value="rounded" style="display:none">▢ Rounded Rect</label><label style="cursor:pointer;padding:6px 10px;border:2px solid #ccc;border-radius:6px;font-size:0.62rem;font-weight:600;background:#fff;text-align:center" onclick="_txtBoxPick(this,'rect')"><input type="radio" name="txtBox" value="rect" style="display:none">▭ Rectangle</label><label style="cursor:pointer;padding:6px 10px;border:2px solid #ccc;border-radius:6px;font-size:0.62rem;font-weight:600;background:#fff;text-align:center" onclick="_txtBoxPick(this,'pill')"><input type="radio" name="txtBox" value="pill" style="display:none">⬭ Pill / Capsule</label><label style="cursor:pointer;padding:6px 10px;border:2px solid #ccc;border-radius:6px;font-size:0.62rem;font-weight:600;background:#fff;text-align:center" onclick="_txtBoxPick(this,'cloud')"><input type="radio" name="txtBox" value="cloud" style="display:none">☁ Cloud / Callout</label></div><div id="txtBoxOpts" style="display:none"><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px"><div><label style="font-size:0.6rem;font-weight:600">Fill Color</label><br><input type="color" id="txtBoxFill" value="#ffffff" style="width:100%;height:28px;border:1px solid #ccc;border-radius:4px"></div><div><label style="font-size:0.6rem;font-weight:600">Border Color</label><br><input type="color" id="txtBoxBorder" value="#333333" style="width:100%;height:28px;border:1px solid #ccc;border-radius:4px"></div><div><label style="font-size:0.6rem;font-weight:600">Border Width</label><br><input type="number" id="txtBoxBW" value="1.5" min="0.5" max="5" step="0.5" style="width:100%;padding:4px;border:1px solid #ccc;border-radius:4px;font-size:0.65rem"></div><div><label style="font-size:0.6rem;font-weight:600">Padding (px)</label><br><input type="number" id="txtBoxPad" value="8" min="2" max="30" step="1" style="width:100%;padding:4px;border:1px solid #ccc;border-radius:4px;font-size:0.65rem"></div></div><div style="margin-top:6px;display:flex;gap:8px"><label style="font-size:0.6rem"><input type="number" id="txtBoxRadius" value="8" min="0" max="30" step="1" style="width:40px;padding:2px;border:1px solid #ccc;border-radius:3px;font-size:0.6rem"> Corner Radius</label><label style="font-size:0.6rem"><input type="range" id="txtBoxOpacity" value="100" min="0" max="100" style="width:60px" oninput="document.getElementById('txtBoxOpLbl').textContent=this.value"> Fill Opacity: <span id="txtBoxOpLbl">100</span>%</label></div></div></div><div style="margin-top:6px;padding:8px;background:#E3F2FD;border-radius:6px;border:1px solid #90CAF9"><div style="display:flex;gap:12px;align-items:center"><label style="font-size:0.68rem;font-weight:700;color:#1565C0;cursor:pointer"><input type="checkbox" id="txtLeader" style="margin-right:4px">➤ Add Leader Arrow (15° filled)</label><span style="font-size:0.55rem;color:#666">Click canvas to set anchor → text placed offset. Movable + Stretchable after placement.</span></div><div style="margin-top:4px;font-size:0.55rem;color:#455A64"><strong>After placement:</strong> Click text to select → Drag text box to move → Drag green ◆ anchor to stretch arrow → DblClick to edit → Right-click to delete</div></div><div class="ma"><button class="bs" onclick="clsTxt(0)">Cancel</button><button class="bp" onclick="clsTxt(1)">✓ Place Text</button></div></div></div>
+<div class="mo" id="txtM"><div class="md" style="max-width:520px"><h3>🔤 Canvas Text Tool</h3><div class="mg"><div style="grid-column:1/-1"><label>Text</label><textarea id="txtVal" rows="3" style="width:100%;font-size:0.72rem;resize:vertical" placeholder="Enter text..."></textarea></div><div><label>Font</label><select id="txtFont"><option value="Outfit">Outfit</option><option value="JetBrains Mono">JetBrains Mono</option><option value="Roboto">Roboto</option><option value="Inter">Inter</option><option value="Oswald">Oswald</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Courier New">Courier New</option><option value="Times New Roman">Times New Roman</option></select></div><div><label>Size(px)</label><input type="number" id="txtSize" value="14" min="6" max="72"></div><div><label>Color</label><input type="color" id="txtColor" value="#1e293b"></div><div><label>Style</label><select id="txtStyle"><option value="normal">Normal</option><option value="bold">Bold</option><option value="italic">Italic</option><option value="bold italic">Bold Italic</option></select></div></div><div style="margin-top:8px;padding:10px;background:#F5F5F5;border-radius:8px;border:1px solid #e0e0e0"><div style="font-weight:700;font-size:0.72rem;color:#1565C0;margin-bottom:6px">📦 Box Style</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><label style="cursor:pointer;padding:6px 10px;border:2px solid #ccc;border-radius:6px;font-size:0.62rem;font-weight:600;background:#fff;text-align:center" onclick="_txtBoxPick(this,'none')"><input type="radio" name="txtBox" value="none" checked style="display:none">No Box</label><label style="cursor:pointer;padding:6px 10px;border:2px solid #ccc;border-radius:6px;font-size:0.62rem;font-weight:600;background:#fff;text-align:center" onclick="_txtBoxPick(this,'rounded')"><input type="radio" name="txtBox" value="rounded" style="display:none">▢ Rounded Rect</label><label style="cursor:pointer;padding:6px 10px;border:2px solid #ccc;border-radius:6px;font-size:0.62rem;font-weight:600;background:#fff;text-align:center" onclick="_txtBoxPick(this,'rect')"><input type="radio" name="txtBox" value="rect" style="display:none">▭ Rectangle</label><label style="cursor:pointer;padding:6px 10px;border:2px solid #ccc;border-radius:6px;font-size:0.62rem;font-weight:600;background:#fff;text-align:center" onclick="_txtBoxPick(this,'pill')"><input type="radio" name="txtBox" value="pill" style="display:none">⬭ Pill / Capsule</label><label style="cursor:pointer;padding:6px 10px;border:2px solid #ccc;border-radius:6px;font-size:0.62rem;font-weight:600;background:#fff;text-align:center" onclick="_txtBoxPick(this,'cloud')"><input type="radio" name="txtBox" value="cloud" style="display:none">☁ Cloud / Callout</label></div><div id="txtBoxOpts" style="display:none"><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px"><div><label style="font-size:0.6rem;font-weight:600">Fill Color</label><br><input type="color" id="txtBoxFill" value="#ffffff" style="width:100%;height:28px;border:1px solid #ccc;border-radius:4px"></div><div><label style="font-size:0.6rem;font-weight:600">Border Color</label><br><input type="color" id="txtBoxBorder" value="#333333" style="width:100%;height:28px;border:1px solid #ccc;border-radius:4px"></div><div><label style="font-size:0.6rem;font-weight:600">Border Width</label><br><input type="number" id="txtBoxBW" value="1.5" min="0.5" max="5" step="0.5" style="width:100%;padding:4px;border:1px solid #ccc;border-radius:4px;font-size:0.65rem"></div><div><label style="font-size:0.6rem;font-weight:600">Padding (px)</label><br><input type="number" id="txtBoxPad" value="8" min="2" max="30" step="1" style="width:100%;padding:4px;border:1px solid #ccc;border-radius:4px;font-size:0.65rem"></div></div><div style="margin-top:6px;display:flex;gap:8px"><label style="font-size:0.6rem"><input type="number" id="txtBoxRadius" value="8" min="0" max="30" step="1" style="width:40px;padding:2px;border:1px solid #ccc;border-radius:3px;font-size:0.6rem"> Corner Radius</label><label style="font-size:0.6rem"><input type="range" id="txtBoxOpacity" value="100" min="0" max="100" style="width:60px" oninput="document.getElementById('txtBoxOpLbl').textContent=this.value"> Fill Opacity: <span id="txtBoxOpLbl">100</span>%</label></div></div></div><div style="margin-top:6px;padding:10px;background:#E3F2FD;border-radius:6px;border:1px solid #90CAF9">
+<div style="font-weight:700;font-size:0.72rem;color:#1565C0;margin-bottom:6px">➤ Leader Style</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">
+<label style="cursor:pointer;padding:6px 8px;border:2px solid #1565C0;border-radius:6px;font-size:0.58rem;font-weight:600;background:#fff;text-align:center;min-width:55px" onclick="_txtLeaderPick(this,'none')"><input type="radio" name="txtLeaderType" value="none" checked style="display:none"><svg width="36" height="22" viewBox="0 0 36 22"><text x="18" y="15" text-anchor="middle" font-size="14" font-weight="700" fill="#333">A</text></svg><br>No Leader</label>
+<label style="cursor:pointer;padding:6px 8px;border:2px solid #ccc;border-radius:6px;font-size:0.58rem;font-weight:600;background:#fff;text-align:center;min-width:55px" onclick="_txtLeaderPick(this,'straight')"><input type="radio" name="txtLeaderType" value="straight" style="display:none"><svg width="36" height="22" viewBox="0 0 36 22"><text x="22" y="12" text-anchor="middle" font-size="11" font-weight="700" fill="#333">A</text><line x1="2" y1="20" x2="14" y2="12" stroke="#1565C0" stroke-width="1.5"/><polygon points="2,20 6,16 4,15" fill="#1565C0"/></svg><br>Straight</label>
+<label style="cursor:pointer;padding:6px 8px;border:2px solid #ccc;border-radius:6px;font-size:0.58rem;font-weight:600;background:#fff;text-align:center;min-width:55px" onclick="_txtLeaderPick(this,'2seg')"><input type="radio" name="txtLeaderType" value="2seg" style="display:none"><svg width="36" height="22" viewBox="0 0 36 22"><text x="26" y="10" text-anchor="middle" font-size="11" font-weight="700" fill="#333">A</text><line x1="16" y1="10" x2="10" y2="10" stroke="#1565C0" stroke-width="1.5"/><line x1="10" y1="10" x2="2" y2="20" stroke="#1565C0" stroke-width="1.5"/><polygon points="2,20 6,16 4,15" fill="#1565C0"/></svg><br>2-Segment</label>
+<label style="cursor:pointer;padding:6px 8px;border:2px solid #ccc;border-radius:6px;font-size:0.58rem;font-weight:600;background:#fff;text-align:center;min-width:55px" onclick="_txtLeaderPick(this,'arc')"><input type="radio" name="txtLeaderType" value="arc" style="display:none"><svg width="36" height="22" viewBox="0 0 36 22"><text x="26" y="10" text-anchor="middle" font-size="11" font-weight="700" fill="#333">A</text><path d="M16,10 Q6,6 2,20" stroke="#1565C0" stroke-width="1.5" fill="none"/><polygon points="2,20 6,16 4,15" fill="#1565C0"/></svg><br>Arc</label>
+<label style="cursor:pointer;padding:6px 8px;border:2px solid #ccc;border-radius:6px;font-size:0.58rem;font-weight:600;background:#fff;text-align:center;min-width:55px" onclick="_txtLeaderPick(this,'attached')"><input type="radio" name="txtLeaderType" value="attached" style="display:none"><svg width="36" height="22" viewBox="0 0 36 22"><text x="24" y="12" text-anchor="middle" font-size="11" font-weight="700" fill="#333">A</text><line x1="2" y1="20" x2="14" y2="12" stroke="#1565C0" stroke-width="1.5"/><circle cx="2" cy="20" r="2" fill="#1565C0"/></svg><br>Attached</label>
+</div>
+<div id="txtLeaderOpts" style="display:none">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<div><label style="font-size:0.6rem;font-weight:600">Arrow Style</label><br>
+<select id="txtArrowStyle" style="font-size:0.6rem;padding:2px 4px;border:1px solid #90CAF9;border-radius:4px">
+<option value="filled">▶ Filled Arrow</option><option value="open">▷ Open Arrow</option><option value="dot">● Dot</option><option value="none">— None</option>
+</select></div>
+<div><label style="font-size:0.6rem;font-weight:600">Arrow Size</label><br>
+<input type="number" id="txtArrowSize" value="12" min="6" max="30" step="1" style="width:48px;font-size:0.6rem;padding:2px;border:1px solid #90CAF9;border-radius:4px"></div>
+<div><label style="font-size:0.6rem;font-weight:600">Line Weight</label><br>
+<input type="number" id="txtLeaderLW" value="1.5" min="0.5" max="5" step="0.5" style="width:48px;font-size:0.6rem;padding:2px;border:1px solid #90CAF9;border-radius:4px"></div>
+<div><label style="font-size:0.6rem;font-weight:600">Landing Length</label><br>
+<input type="number" id="txtLandingLen" value="20" min="5" max="60" step="5" style="width:48px;font-size:0.6rem;padding:2px;border:1px solid #90CAF9;border-radius:4px"></div>
+</div>
+<div style="margin-top:4px;font-size:0.55rem;color:#455A64"><strong>Usage:</strong> Click canvas to set anchor → text placed offset. Drag text box to move | Drag green ◆ anchor to stretch | DblClick to edit</div>
+</div>
+<input type="checkbox" id="txtLeader" style="display:none">
+</div><div class="ma"><button class="bs" onclick="clsTxt(0)">Cancel</button><button class="bp" onclick="clsTxt(1)">✓ Place Text</button></div></div></div>
 <div class="mo" id="lyM"><div class="md"><h3>📄 Layout & Title Block</h3><div class="mg"><div><label>Paper</label><select id="lyS"><option value="custom">Custom</option><option value="A4">A4</option><option value="A3">A3</option><option value="A2">A2</option><option value="A1">A1</option><option value="A0">A0</option></select></div><div><label>Orient</label><select id="lyOr"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></div><div><label>Scale</label><select id="lySc"><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="500">1:500</option></select></div><div><label>Title Block</label><select id="lyTB"><option value="on">Show RHS</option><option value="off">Off</option></select></div></div><div class="ma"><button class="bs" onclick="clsLy(0)">Cancel</button><button class="bp" onclick="clsLy(1)">✓Apply</button></div></div></div>
 <div class="mo" id="scM"><div class="md" style="max-width:460px">
 <h3 style="display:flex;align-items:center;gap:6px">📐 Set Scale by Length</h3>
@@ -1923,7 +2188,7 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <div class="ma"><button class="bs" onclick="closeBlockSave()">Cancel</button><button class="bp" onclick="confirmSaveBlock()">Save Block</button></div>
 </div>
 </div>
-<div class="ctx-menu" id="ctxMenu"><div class="ctx-item" id="ctxStartDuct" style="display:none;font-weight:700;color:#1565C0" onclick="ctxStartDuct()">➡ Start Duct From Here</div><div class="ctx-item" id="ctxConnectFit" style="display:none;font-weight:700;color:#E65100" onclick="ctxConnectFitting()">🔧 Connect Fitting / Continue</div><div class="ctx-item" id="ctxRotateBtn" style="display:none;font-weight:700;color:#6A1B9A" onclick="rotateSelected()">↻ Rotate 90°</div><div class="ctx-item" id="ctxMoveBtn" style="display:none" onclick="startMove()">✥ Move</div><div class="ctx-item" id="ctxFlipPipe" style="display:none;font-weight:700;color:#FF6F00" onclick="flipPipeDirection()">⇄ Flip Direction (Reverse Flow)</div><div class="ctx-item" id="ctxVertConn" style="display:none;font-weight:700;color:#fff;background:linear-gradient(135deg,#6A1B9A,#4A148C);margin:2px 6px;border-radius:5px;padding:6px 12px;font-size:0.7rem;border:2px solid #9C27B0;box-shadow:0 2px 6px rgba(106,27,154,0.3)" onclick="ctxVerticalPipeConnection()">⬍ Vertical Connection (Up/Down)</div><div class="ctx-item" id="ctxVertDuctConn" style="display:none;font-weight:700;color:#fff;background:linear-gradient(135deg,#0D47A1,#01579B);margin:2px 6px;border-radius:5px;padding:6px 12px;font-size:0.7rem;border:2px solid #1565C0;box-shadow:0 2px 6px rgba(13,71,161,0.3)" onclick="ctxVerticalDuctConnection()">⬍ Vertical Duct Connection (Up/Down)</div><div class="ctx-item" id="ctxElevBtn" style="display:none;color:#1565C0;font-weight:700" onclick="ctxEditElev()">📐 Edit Elevation</div><div class="ctx-item" id="ctxDepthBtn" style="display:none;color:#D32F2F" onclick="editDamperDepth()">⊡ Edit Depth</div><div class="ctx-item" id="ctxDmpSnap" style="display:none;color:#D32F2F;font-weight:700" onclick="ctxSnapDamperToDuct()">🔗 Snap Damper to Duct</div><div class="ctx-item" id="ctxDmpAutoAll" style="display:none;color:#E65100;font-weight:700" onclick="autoConnectAllDampers()">🎯 Auto-Connect All Dampers</div><div class="ctx-item" id="ctxHvacEditCfm" style="display:none;font-weight:700;color:#E91E63" onclick="ctxEditItemCfm()">✏ Edit CFM</div><div class="ctx-item" id="ctxHvacSnapDuct" style="display:none;font-weight:700;color:#00838F" onclick="ctxSnapItemToDuct()">🔗 Snap to Nearest Duct</div><div class="ctx-item" id="ctxHvacAutoAll" style="display:none;font-weight:700;color:#E65100" onclick="autoConnectAllHvacItems()">🎯 Auto-Connect All HVAC Items</div><div class="ctx-item" id="ctxTermConnect" style="display:none;font-weight:700;color:#E65100" onclick="hideCtx();connectTerminalToDuct()">〰 Connect to Duct (Flex)</div><div class="ctx-item" id="ctxTermConnectAll" style="display:none;font-weight:700;color:#BF360C" onclick="hideCtx();connectAllTerminals()">〰 Connect All Terminals</div><div class="ctx-item" id="ctxConfigPlenum" style="display:none;font-weight:700;color:#4E342E" onclick="hideCtx();if(typeof openDistPlenumConfig==='function')openDistPlenumConfig();">⊞ Configure Distribution Plenum</div><div class="ctx-item" id="ctxConfigAhuPln" style="display:none;font-weight:700;color:#37474F" onclick="hideCtx();if(typeof openAhuPlenumConfig==='function')openAhuPlenumConfig();">⊟ Configure AHU Plenum</div><div class="ctx-sep"></div><div class="ctx-item" id="ctxDelBtn" onclick="ctxDel()">🗑 Delete</div><div class="ctx-item" id="ctxMeasBtn" style="display:none" onclick="ctxDelMeas()">📏 Delete Measurement</div><div class="ctx-item" id="ctxMeasAllBtn" style="display:none" onclick="ctxDelAllMeas()">🧹 Clear All Measurements</div><div class="ctx-item" id="ctxAreaRenameBtn" style="display:none;color:#1565C0;font-weight:700" onclick="ctxRenameArea()">✏ Rename Area</div><div class="ctx-item" id="ctxAreaBtn" style="display:none" onclick="ctxDelArea()">📐 Delete Area</div><div class="ctx-item" id="ctxAreaSpkBtn" style="display:none;color:#D50000;font-weight:700" onclick="ctxAutoSprinklerArea()">🔥 Auto-Place Sprinklers in Area</div><div class="ctx-item" id="ctxAreaHVACBtn" style="display:none;font-weight:700;color:#00838F" onclick="if(typeof openRoomPropertiesPopup==='function')openRoomPropertiesPopup()">❄ HVAC Room Properties</div><div class="ctx-item" id="ctxAreaFASBtn" style="display:none;color:#FF6F00;font-weight:700" onclick="ctxAutoFASArea()">🔔 Auto-Place FAS Detectors in Area</div><div class="ctx-item" id="ctxZoneBtn" style="display:none" onclick="ctxDelZone()">✂ Delete Zone</div><div class="ctx-item" id="ctxZoneAllBtn" style="display:none" onclick="ctxDelAllZones()">🧹 Clear All Zones</div><div class="ctx-item" onclick="ctxCopy()">📋 Copy</div><div class="ctx-item" onclick="ctxPaste()">📌 Paste</div><div class="ctx-item" onclick="ctxArrayCopy()" style="color:#1565C0;font-weight:600">📐 Array Copy (Equal Spacing)</div><div class="ctx-item" id="ctxSelectSimilar" style="font-weight:700;color:#00695C" onclick="ctxSelectSimilar()">🔍 Select Similar (Count &amp; BOQ)</div><div class="ctx-item" id="ctxCreateSimilar" style="font-weight:700;color:#1565C0" onclick="hideCtx();if(typeof createSimilarElement==='function')createSimilarElement();">🔧 Create Similar (Clone &amp; Edit Size)</div><div class="ctx-item" style="font-weight:700;color:#455A64" onclick="hideCtx();hideSelectedElements()">👁‍🗨 Hide Selected (H)</div><div class="ctx-item" style="font-weight:700;color:#37474F" onclick="hideCtx();selectSimilarAndHide()">👁 Hide All Similar (Shift+H)</div><div class="ctx-item" style="font-weight:600;color:#2E7D32" onclick="hideCtx();unhideAllElements()">👁 Unhide All (Ctrl+H)</div><div class="ctx-sep"></div><div class="ctx-item" onclick="ctxProps()">⚙ Properties</div><div class="ctx-item" onclick="ctxEditText()">🔤 Edit Text</div>
+<div class="ctx-menu" id="ctxMenu"><div class="ctx-item" id="ctxStartDuct" style="display:none;font-weight:700;color:#1565C0" onclick="ctxStartDuct()">➡ Start Duct From Here</div><div class="ctx-item" id="ctxConnectFit" style="display:none;font-weight:700;color:#E65100" onclick="ctxConnectFitting()">🔧 Connect Fitting / Continue</div><div class="ctx-item" id="ctxRotateBtn" style="display:none;font-weight:700;color:#6A1B9A" onclick="rotateSelected()">↻ Rotate 90°</div><div class="ctx-item" id="ctxMoveBtn" style="display:none" onclick="startMove()">✥ Move</div><div class="ctx-item" id="ctxFlipPipe" style="display:none;font-weight:700;color:#FF6F00" onclick="flipPipeDirection()">⇄ Flip Direction (Reverse Flow)</div><div class="ctx-item" id="ctxVertConn" style="display:none;font-weight:700;color:#fff;background:linear-gradient(135deg,#6A1B9A,#4A148C);margin:2px 6px;border-radius:5px;padding:6px 12px;font-size:0.7rem;border:2px solid #9C27B0;box-shadow:0 2px 6px rgba(106,27,154,0.3)" onclick="ctxVerticalPipeConnection()">⬍ Vertical Connection (Up/Down)</div><div class="ctx-item" id="ctxVertDuctConn" style="display:none;font-weight:700;color:#fff;background:linear-gradient(135deg,#0D47A1,#01579B);margin:2px 6px;border-radius:5px;padding:6px 12px;font-size:0.7rem;border:2px solid #1565C0;box-shadow:0 2px 6px rgba(13,71,161,0.3)" onclick="ctxVerticalDuctConnection()">⬍ Vertical Duct Connection (Up/Down)</div><div class="ctx-item" id="ctxElevBtn" style="display:none;color:#1565C0;font-weight:700" onclick="ctxEditElev()">📐 Edit Elevation</div><div class="ctx-item" id="ctxDepthBtn" style="display:none;color:#D32F2F" onclick="editDamperDepth()">⊡ Edit Depth</div><div class="ctx-item" id="ctxDmpSnap" style="display:none;color:#D32F2F;font-weight:700" onclick="ctxSnapDamperToDuct()">🔗 Snap Damper to Duct</div><div class="ctx-item" id="ctxDmpAutoAll" style="display:none;color:#E65100;font-weight:700" onclick="autoConnectAllDampers()">🎯 Auto-Connect All Dampers</div><div class="ctx-item" id="ctxHvacEditCfm" style="display:none;font-weight:700;color:#E91E63" onclick="ctxEditItemCfm()">✏ Edit CFM</div><div class="ctx-item" id="ctxHvacSnapDuct" style="display:none;font-weight:700;color:#00838F" onclick="ctxSnapItemToDuct()">🔗 Snap to Nearest Duct</div><div class="ctx-item" id="ctxHvacAutoAll" style="display:none;font-weight:700;color:#E65100" onclick="autoConnectAllHvacItems()">🎯 Auto-Connect All HVAC Items</div><div class="ctx-item" id="ctxTermConnect" style="display:none;font-weight:700;color:#E65100" onclick="hideCtx();connectTerminalToDuct()">〰 Connect to Duct (Flex)</div><div class="ctx-item" id="ctxTermConnectAll" style="display:none;font-weight:700;color:#BF360C" onclick="hideCtx();connectAllTerminals()">〰 Connect All Terminals</div><div class="ctx-item" id="ctxTermEdit" style="display:none;font-weight:700;color:#E91E63" onclick="hideCtx();showTerminalEditDialog()">✏ Edit Terminal (CFM + Elevation)</div><div class="ctx-item" id="ctxTermDisconn" style="display:none;font-weight:700;color:#C62828" onclick="hideCtx();disconnectTerminal()">✂ Disconnect Terminal</div><div class="ctx-item" id="ctxConfigPlenum" style="display:none;font-weight:700;color:#4E342E" onclick="hideCtx();if(typeof openDistPlenumConfig==='function')openDistPlenumConfig();">⊞ Configure Distribution Plenum</div><div class="ctx-item" id="ctxConfigAhuPln" style="display:none;font-weight:700;color:#37474F" onclick="hideCtx();if(typeof openAhuPlenumConfig==='function')openAhuPlenumConfig();">⊟ Configure AHU Plenum</div><div class="ctx-sep"></div><div class="ctx-item" id="ctxDelBtn" onclick="ctxDel()">🗑 Delete</div><div class="ctx-item" id="ctxMeasBtn" style="display:none" onclick="ctxDelMeas()">📏 Delete Measurement</div><div class="ctx-item" id="ctxMeasAllBtn" style="display:none" onclick="ctxDelAllMeas()">🧹 Clear All Measurements</div><div class="ctx-item" id="ctxAreaRenameBtn" style="display:none;color:#1565C0;font-weight:700" onclick="ctxRenameArea()">✏ Rename Area</div><div class="ctx-item" id="ctxAreaBtn" style="display:none" onclick="ctxDelArea()">📐 Delete Area</div><div class="ctx-item" id="ctxAreaSpkBtn" style="display:none;color:#D50000;font-weight:700" onclick="ctxAutoSprinklerArea()">🔥 Auto-Place Sprinklers in Area</div><div class="ctx-item" id="ctxAreaHVACBtn" style="display:none;font-weight:700;color:#00838F" onclick="if(typeof openRoomPropertiesPopup==='function')openRoomPropertiesPopup()">❄ HVAC Room Properties</div><div class="ctx-item" id="ctxAreaFASBtn" style="display:none;color:#FF6F00;font-weight:700" onclick="ctxAutoFASArea()">🔔 Auto-Place FAS Detectors in Area</div><div class="ctx-item" id="ctxAreaTermBtn" style="display:none;font-weight:700;color:#00838F" onclick="ctxAutoTerminalArea()">🌀 Auto-Place Air Terminals in Area</div><div class="ctx-item" id="ctxZoneBtn" style="display:none" onclick="ctxDelZone()">✂ Delete Zone</div><div class="ctx-item" id="ctxZoneAllBtn" style="display:none" onclick="ctxDelAllZones()">🧹 Clear All Zones</div><div class="ctx-item" onclick="ctxCopy()">📋 Copy</div><div class="ctx-item" onclick="ctxPaste()">📌 Paste</div><div class="ctx-item" onclick="ctxArrayCopy()" style="color:#1565C0;font-weight:600">📐 Array Copy (Equal Spacing)</div><div class="ctx-item" onclick="ctxTogglePin()" style="color:#C62828;font-weight:700">📌 Pin / Unpin (P)</div><div class="ctx-item" onclick="hideCtx();startSplitMode()" style="color:#6A1B9A;font-weight:700">✂ Split at Point (S)</div><div class="ctx-item" onclick="ctxMatchProperties()" style="color:#00695C;font-weight:700">🎨 Match Properties</div><div class="ctx-item" id="ctxSelectSimilar" style="font-weight:700;color:#00695C" onclick="ctxSelectSimilar()">🔍 Select Similar (Count &amp; BOQ)</div><div class="ctx-item" id="ctxCreateSimilar" style="font-weight:700;color:#1565C0" onclick="hideCtx();if(typeof createSimilarElement==='function')createSimilarElement();">🔧 Create Similar (Clone &amp; Edit Size)</div><div class="ctx-item" style="font-weight:700;color:#455A64" onclick="hideCtx();hideSelectedElements()">👁‍🗨 Hide Selected (H)</div><div class="ctx-item" style="font-weight:700;color:#37474F" onclick="hideCtx();selectSimilarAndHide()">👁 Hide All Similar (Shift+H)</div><div class="ctx-item" style="font-weight:600;color:#2E7D32" onclick="hideCtx();unhideAllElements()">👁 Unhide All (Ctrl+H)</div><div class="ctx-sep"></div><div class="ctx-item" onclick="ctxProps()">⚙ Properties</div><div class="ctx-item" onclick="ctxEditText()">🔤 Edit Text</div>
 <div class="ctx-item" id="ctxTextEdit" style="display:none;font-weight:700;color:#1565C0" onclick="ctxEditText()">✏ Edit Text (Double-Click)</div>
 <div class="ctx-item" id="ctxTextBoxToggle" style="display:none;font-weight:700;color:#6A1B9A" onclick="ctxToggleTextBox()">📦 Toggle Box Style</div>
 <div class="ctx-item" id="ctxTextLeader" style="display:none;font-weight:700;color:#1565C0" onclick="ctxToggleTextLeader()">➤ Toggle Leader Arrow</div>
@@ -1935,41 +2200,81 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <div class="ctx-item" style="font-weight:700;color:#1565C0" onclick="hideCtx();sD('supply')">➡ Draw Supply Duct</div>
 <div class="ctx-item" style="font-weight:700;color:#00838F" onclick="hideCtx();sD('return')">⬅ Draw Return Duct</div>
 <div class="ctx-item" style="font-weight:700;color:#37474F" onclick="hideCtx();sD('exhaust')">🌬 Draw Exhaust Duct</div>
+<div class="ctx-item" style="font-weight:700;color:#4CAF50" onclick="hideCtx();sD('fresh')">🌿 Draw Fresh Air Duct</div>
+<div class="ctx-item" style="font-weight:700;color:#795548" onclick="hideCtx();sD('toilet')">🚽 Draw Toilet Exhaust</div>
+<div class="ctx-item" style="font-weight:700;color:#FF5722" onclick="hideCtx();sD('kitchen')">🍳 Draw Kitchen Exhaust</div>
+<div class="ctx-sep"></div>
 <div class="ctx-item" style="font-weight:700;color:#E91E63" onclick="hideCtx();document.getElementById('termSel').focus()">📌 Insert Air Terminal</div>
 <div class="ctx-item" style="font-weight:700;color:#D32F2F" onclick="hideCtx();document.getElementById('dmpSel').focus()">⊖ Insert Damper</div>
+<div class="ctx-sep"></div>
+<div class="ctx-item" style="font-weight:700;color:#BF360C" onclick="hideCtx();if(typeof connectAllTerminals==='function')connectAllTerminals()">〰 Connect All Terminals (Flex)</div>
+<div class="ctx-item" style="font-weight:700;color:#E65100" onclick="hideCtx();if(typeof autoConnectAllHvacItems==='function')autoConnectAllHvacItems()">🔗 Auto-Connect All HVAC Items</div>
+<div class="ctx-item" style="font-weight:700;color:#0D47A1" onclick="hideCtx();if(typeof doAlign==='function')doAlign()">📐 Align Ducts (A)</div>
+<div class="ctx-item" style="font-weight:700;color:#6A1B9A" onclick="hideCtx();if(typeof doOffset==='function')doOffset()">⇿ Offset Duct (F)</div>
+<div class="ctx-item" style="font-weight:700;color:#00695C" onclick="hideCtx();if(typeof doMirror==='function')doMirror()">🪞 Mirror Ducts (D)</div>
+<div class="ctx-item" style="font-weight:700;color:#FF6F00" onclick="hideCtx();if(typeof autoTag==='function'){autoTag();draw();showToast('Auto-tagged all elements','green')}">🏷 Auto-Tag All</div>
 </div>
 <div id="ctxQuickELEC" style="display:none">
 <div class="ctx-item" style="font-weight:700;color:#333" onclick="hideCtx();if(typeof showRwBar==='function')showRwBar();">🔌 Draw Raceway</div>
 <div class="ctx-item" style="font-weight:700;color:#E65100" onclick="hideCtx();if(typeof showCtrayBar==='function')showCtrayBar();">📦 Draw Cable Tray</div>
 <div class="ctx-item" style="font-weight:700;color:#0277BD" onclick="hideCtx();if(typeof showCeilTrunkPicker==='function')showCeilTrunkPicker();">🔲 Draw Trunking</div>
 <div class="ctx-item" style="font-weight:700;color:#FF6F00" onclick="hideCtx();if(typeof showJBoxPicker==='function')showJBoxPicker();else if(typeof placeTrunkJunction==='function')placeTrunkJunction();">╋ Place Junction Box</div>
+<div class="ctx-sep"></div>
 <div class="ctx-item" style="font-weight:700;color:#1A237E" onclick="hideCtx();if(typeof showElecSocketPicker==='function')showElecSocketPicker();">⚡ Place Socket</div>
+<div class="ctx-item" style="font-weight:700;color:#4CAF50" onclick="hideCtx();if(typeof showLightPicker==='function')showLightPicker();else if(typeof showElecSocketPicker==='function')showElecSocketPicker();">💡 Place Light Fixture</div>
+<div class="ctx-item" style="font-weight:700;color:#FF6F00" onclick="hideCtx();if(typeof showSwitchPicker==='function')showSwitchPicker();">🔘 Place Switch</div>
+<div class="ctx-sep"></div>
 <div class="ctx-item" style="font-weight:700;color:#1A237E" onclick="hideCtx();autoLoopCircuits()">🔄 Auto-Loop Circuits (IS 732)</div>
+<div class="ctx-item" style="font-weight:700;color:#FF6F00" onclick="hideCtx();if(typeof autoBalancePhases==='function')autoBalancePhases()">⚖ Auto-Balance R/Y/B Phases</div>
+<div class="ctx-item" style="font-weight:700;color:#2E7D32" onclick="hideCtx();if(typeof selectionBasedAutoLoop==='function')selectionBasedAutoLoop()">🔁 Selection Loop → DB (L)</div>
 </div>
 <div id="ctxQuickFIRE" style="display:none">
 <div class="ctx-item" style="font-weight:700;color:#D50000" onclick="hideCtx();ctxQuickFirePipe('FSM')">🔴 Draw Main Pipe (FSM)</div>
 <div class="ctx-item" style="font-weight:700;color:#FF1744" onclick="hideCtx();ctxQuickFirePipe('FSB')">🔸 Draw Branch Pipe (FSB)</div>
-<div class="ctx-item" style="font-weight:700;color:#BF360C" onclick="hideCtx();ctxQuickPlaceSpk('SSP')">💧 Place Pendent Sprinkler</div>
-<div class="ctx-item" style="font-weight:700;color:#E65100" onclick="hideCtx();ctxQuickPlaceSpk('SSU')">🔼 Place Upright Sprinkler</div>
-<div class="ctx-item" style="font-weight:700;color:#4E342E" onclick="hideCtx();ctxQuickPlaceSpk('SSW')">↗ Place Sidewall Sprinkler</div>
+<div class="ctx-item" style="font-weight:700;color:#FF6D00" onclick="hideCtx();ctxQuickFirePipe('FSD')">🟡 Draw Down Pipe (FSD)</div>
+<div class="ctx-sep"></div>
+<div class="ctx-item" style="font-weight:700;color:#BF360C" onclick="hideCtx();ctxQuickPlaceSpk('SPK_SSP')">💧 Place Pendent Sprinkler</div>
+<div class="ctx-item" style="font-weight:700;color:#E65100" onclick="hideCtx();ctxQuickPlaceSpk('SPK_SSU')">🔼 Place Upright Sprinkler</div>
+<div class="ctx-item" style="font-weight:700;color:#4E342E" onclick="hideCtx();ctxQuickPlaceSpk('SPK_SWP')">↗ Place Sidewall Sprinkler</div>
+<div class="ctx-item" style="font-weight:700;color:#7B1FA2" onclick="hideCtx();ctxQuickPlaceSpk('SPK_CP')">◉ Place Concealed Sprinkler</div>
+<div class="ctx-sep"></div>
 <div class="ctx-item" style="font-weight:700;color:#B71C1C" onclick="hideCtx();if(typeof startFireConnect==='function')startFireConnect();">🔗 Multi-Connect Sprinklers</div>
+<div class="ctx-item" style="font-weight:700;color:#1565C0" onclick="hideCtx();document.getElementById('vlvSel')?.focus();">🔧 Place Valve (Gate/Check/Butterfly)</div>
+<div class="ctx-item" style="font-weight:700;color:#FF6F00" onclick="hideCtx();if(typeof autoTag==='function'){autoTag();draw();showToast('Auto-tagged all elements','green')}">🏷 Auto-Tag All</div>
 </div>
 <div id="ctxQuickLV" style="display:none">
 <div class="ctx-item" style="font-weight:700;color:#D50000" onclick="hideCtx();tool={t:'lv_device',s:'FAS_SD_PHOTO'};document.getElementById('cMode').textContent='🔥 Place Smoke Detector — click canvas';">🔴 Place Smoke Detector</div>
 <div class="ctx-item" style="font-weight:700;color:#FF8F00" onclick="hideCtx();tool={t:'lv_device',s:'FAS_HD_FT57'};document.getElementById('cMode').textContent='🔥 Place Heat Detector — click canvas';">🟠 Place Heat Detector</div>
 <div class="ctx-item" style="font-weight:700;color:#6A1B9A" onclick="hideCtx();tool={t:'lv_device',s:'FAS_SD_MULTI'};document.getElementById('cMode').textContent='🔥 Place Multi-Criteria Detector — click canvas';">🟣 Place Multi-Criteria Detector</div>
 <div class="ctx-item" style="font-weight:700;color:#F44336" onclick="hideCtx();tool={t:'lv_device',s:'FAS_MCP'};document.getElementById('cMode').textContent='🔥 Place MCP — click canvas';">🟥 Place MCP (Break Glass)</div>
+<div class="ctx-item" style="font-weight:700;color:#E65100" onclick="hideCtx();tool={t:'lv_device',s:'FAS_BEAM'};document.getElementById('cMode').textContent='🔥 Place Beam Detector — click canvas';">📡 Place Beam Detector</div>
+<div class="ctx-item" style="font-weight:700;color:#00838F" onclick="hideCtx();tool={t:'lv_device',s:'FAS_HORN'};document.getElementById('cMode').textContent='🔥 Place Sounder/Hooter — click canvas';">🔔 Place Sounder / Hooter</div>
+<div class="ctx-item" style="font-weight:700;color:#C62828" onclick="hideCtx();tool={t:'lv_device',s:'FAS_STROBE'};document.getElementById('cMode').textContent='🔥 Place Strobe/Flasher — click canvas';">🚨 Place Strobe / Flasher</div>
+<div class="ctx-sep"></div>
 <div class="ctx-item" style="font-weight:700;color:#D50000" onclick="hideCtx();autoLoopLVDevices('FAS')">🔔 Create FAS Loop</div>
 <div class="ctx-item" style="font-weight:700;color:#283593" onclick="hideCtx();showPALoopPanel()">🔊 PA Loop (Speaker Wiring)</div>
+<div class="ctx-item" style="font-weight:700;color:#00695C" onclick="hideCtx();if(typeof showLoopManager==='function')showLoopManager()">📋 FAS Loop Manager</div>
+<div class="ctx-sep"></div>
 <div class="ctx-item" style="font-weight:700;color:#1565C0" onclick="hideCtx();showSocketPicker('Data')">▽ Data Outlet (RJ45)</div>
 <div class="ctx-item" style="font-weight:700;color:#00897B" onclick="hideCtx();showSocketPicker('Voice')">☎ Voice Outlet (RJ11)</div>
+<div class="ctx-item" style="font-weight:700;color:#4527A0" onclick="hideCtx();showSocketPicker('CCTV')">📹 CCTV Point</div>
+<div class="ctx-item" style="font-weight:700;color:#1A237E" onclick="hideCtx();showSocketPicker('ACS')">🔒 Access Control Point</div>
 </div>
 <div id="ctxQuickPLMB" style="display:none">
 <div class="ctx-item" style="font-weight:700;color:#00695C" onclick="hideCtx();if(typeof startPipeDraw==='function')startPipeDraw('CWS');">💧 Draw Cold Water Pipe</div>
 <div class="ctx-item" style="font-weight:700;color:#C62828" onclick="hideCtx();if(typeof startPipeDraw==='function')startPipeDraw('HWS');">🔥 Draw Hot Water Pipe</div>
 <div class="ctx-item" style="font-weight:700;color:#4E342E" onclick="hideCtx();if(typeof startPipeDraw==='function')startPipeDraw('SWR');">🔽 Draw Drainage Pipe</div>
+<div class="ctx-item" style="font-weight:700;color:#6A1B9A" onclick="hideCtx();if(typeof startPipeDraw==='function')startPipeDraw('VNT');">🌬 Draw Vent Pipe</div>
+<div class="ctx-item" style="font-weight:700;color:#FF6F00" onclick="hideCtx();if(typeof startPipeDraw==='function')startPipeDraw('RWP');">🌧 Draw Rainwater Pipe</div>
+<div class="ctx-sep"></div>
 <div class="ctx-item" style="font-weight:700;color:#1565C0" onclick="hideCtx();document.getElementById('vlvSel')?.focus();">🔧 Place Valve</div>
 <div class="ctx-item" style="font-weight:700;color:#5D4037" onclick="hideCtx();document.getElementById('fxSel')?.focus();">🚿 Place Fixture</div>
+<div class="ctx-sep"></div>
+<div class="ctx-item" style="font-weight:700;color:#00838F" onclick="hideCtx();if(typeof ctxConnectBranchToHeader==='function')ctxConnectBranchToHeader()">🔗 Connect Branch → Header</div>
+<div class="ctx-item" style="font-weight:700;color:#FF6F00" onclick="hideCtx();if(typeof autoTag==='function'){autoTag();draw();showToast('Auto-tagged all elements','green')}">🏷 Auto-Tag All</div>
+<div class="ctx-sep"></div>
+<div class="ctx-item" style="font-weight:700;color:#4A148C" onclick="hideCtx();if(typeof _riserGroupSelected==='function')_riserGroupSelected()">⊞ Group as Riser Set</div>
+<div class="ctx-item" style="font-weight:700;color:#7B1FA2" onclick="hideCtx();if(typeof _riserUngroupSelected==='function')_riserUngroupSelected()">⊟ Ungroup Riser Set</div>
 </div><div id="ctxRWCTSize" style="display:none;padding:4px 10px;border-bottom:1px solid #eee"></div><div class="ctx-item" id="ctxRWElev" style="display:none;font-weight:700;color:#0D47A1" onclick="ctxEditRWElev()">📐 Edit RW/CT Elevation</div><div class="ctx-item" id="ctxCTProps" style="display:none;font-weight:700;color:#37474F" onclick="ctxEditCTProps()">⚙ Edit Cable Tray Properties</div><div class="ctx-item" id="ctxTKProps" style="display:none;font-weight:700;color:#0277BD" onclick="ctxEditTrunkProps()">🔲 Edit Trunking Properties</div><div class="ctx-item" id="ctxRWProps" style="display:none;font-weight:700;color:#795548" onclick="ctxEditRWProps()">⚙ Edit Raceway/Conduit Properties</div><div class="ctx-item" id="ctxContainResize" style="display:none;font-weight:700;color:#1565C0" onclick="ctxResizeContainment()">📏 Change Size</div><div class="ctx-item" id="ctxJBEdit" style="display:none;font-weight:700;color:#FF6F00" onclick="ctxEditJBoxProps()">╋ Edit Junction Type / Size</div><div class="ctx-item" id="ctxRWCopy" style="display:none;font-weight:600;color:#1565C0" onclick="hideCtx();ctxCopyRWCT()">📋 Copy Raceway/CTray/Trunk</div><div class="ctx-item" id="ctxRWMultiCopy" style="display:none;font-weight:600;color:#6A1B9A" onclick="hideCtx();ctxMultiCopyRWCT()">📐 Multi-Copy (Array)</div><div class="ctx-item" id="ctxRWMove" style="display:none;font-weight:600;color:#00695C" onclick="hideCtx();ctxMoveRWCT()">✥ Move Raceway/CTray/Trunk</div><div class="ctx-item" id="ctxJBCopy" style="display:none;font-weight:600;color:#1565C0" onclick="hideCtx();ctxCopyJBox()">📋 Copy JBox</div><div class="ctx-item" id="ctxJBMove" style="display:none;font-weight:600;color:#00695C" onclick="hideCtx();ctxMoveJBox()">✥ Move JBox</div><div class="ctx-item" id="ctxJBDel" style="display:none;font-weight:700;color:#C62828" onclick="hideCtx();ctxDeleteJBox()">🗑 Delete JBox</div><div class="ctx-item" id="ctxRWDel" style="display:none;font-weight:700;color:#C62828" onclick="ctxDeleteRW()">🗑 Delete Raceway/CTray</div><div class="ctx-sep" id="ctxLabelSep" style="display:none"></div><div class="ctx-item" id="ctxLabelEdit" style="display:none;font-weight:700;color:#00d4aa" onclick="hideCtx();ctxEditLabel()">✏ Edit Label</div><div class="ctx-item" id="ctxLabelHide" style="display:none;font-weight:600;color:#FF9800" onclick="hideCtx();ctxToggleLabelHide()">👁 Toggle Label Visibility</div><div class="ctx-sep" id="ctxWallFinishSep" style="display:none"></div><div class="ctx-item" id="ctxWallFinish" style="display:none;font-weight:700;color:#7B1FA2" onclick="archEditWallFinish()">🎨 Assign Paint / Wallpaper Finish</div><div class="ctx-item" id="ctxWallFinishAll" style="display:none;font-weight:600;color:#9C27B0" onclick="archBulkWallFinish()">🖌️ Bulk Assign Finish (All Similar)</div><div class="ctx-sep"></div><div class="ctx-item" style="font-weight:700;color:#5D4037" onclick="hideCtx();archAddSurface()">📋 Add Finish Surface (Furniture/Arch)</div><div class="ctx-item" style="font-weight:600;color:#795548" onclick="hideCtx();archManageSurfaces()">📋 Manage Surface Register</div><div class="ctx-item" style="font-weight:600;color:#283593" onclick="hideCtx();placeNorthArrow()">⬆ North Arrow</div></div>
 <div class="ctx-menu" id="ductContMenu" style="min-width:220px;max-height:85vh;overflow-y:auto"><div style="padding:5px 10px;font-weight:700;font-size:0.66rem;color:var(--pri);border-bottom:1px solid var(--brd);background:#f0f8ff" id="contMenuTitle">🔧 Duct Connector — Select Fitting</div>
 
@@ -2072,19 +2377,19 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 </div>
 </div>
 <footer class="ftr"><div class="fc">Developed by MAARS TECH ENGINEERS</div><div class="fa">116, Damji Shamji Udhyog Bhavan, Veera Desai Road, Andheri (West), Mumbai 400 053 | M: +91-9820414503, +91-7977849838 | V9.22 Project Manager + Multi-Canvas © 2025</div></footer>
-<script>console.log('=== INDEX.HTML v971 LOADING SCRIPTS ===');document.title='MEP V9.37 (v971)';</script>
-<script src="dist/core.js?v=971"></script>
-<script src="dist/hvac.js?v=971"></script>
-<script src="dist/hvac-autolayout.js?v=971"></script>
-<script src="dist/pdf-layout.js?v=971"></script>
-<script src="dist/electrical.js?v=971"></script>
-<script src="dist/plumbing.js?v=971"></script>
-<script src="dist/ui.js?v=971"></script>
-<script src="dist/lv-fas.js?v=971"></script>
-<script src="dist/gas-vesda.js?v=971"></script>
-<script src="dist/svg-export.js?v=971"></script>
+<script>console.log('=== INDEX.HTML v972 LOADING SCRIPTS ===');document.title='MEP V9.38 (v972)';</script>
+<script src="dist/core.js?v=994"></script>
+<script src="dist/hvac.js?v=975"></script>
+<script src="dist/hvac-autolayout.js?v=972"></script>
+<script src="dist/pdf-layout.js?v=972"></script>
+<script src="dist/electrical.js?v=977"></script>
+<script src="dist/plumbing.js?v=993"></script>
+<script src="dist/ui.js?v=991"></script>
+<script src="dist/lv-fas.js?v=972"></script>
+<script src="dist/gas-vesda.js?v=972"></script>
+<script src="dist/svg-export.js?v=994"></script>
 <script src="dist/svg-viewport.js?v=971"></script>
-<script src="dist/dxf-export.js?v=971"></script>
+<script src="dist/dxf-export.js?v=994"></script>
 <script src="dist/voice.js?v=971"></script>
 <script src="dist/three-view.js?v=971"></script>
 </body>
