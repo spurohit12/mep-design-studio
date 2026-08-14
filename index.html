@@ -1814,7 +1814,13 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button class="tb areaShapeBtn" id="asCirc" onclick="archSetAreaShape('circle')" title="Circle" style="padding:2px 5px;font-size:0.65rem;border:1px solid #3949AB;border-radius:3px;background:#fff;cursor:pointer">○</button>
 <button class="tb areaShapeBtn" id="asEll" onclick="archSetAreaShape('ellipse')" title="Ellipse" style="padding:2px 5px;font-size:0.65rem;border:1px solid #3949AB;border-radius:3px;background:#fff;cursor:pointer">⬮</button>
 </div>
-<div class="lg" id="mainGrid" style="display:grid;grid-template-columns:1fr 7px 280px;gap:0">
+<div class="lg" id="mainGrid" style="display:grid;grid-template-columns:210px 1fr 7px 280px;gap:0">
+<!-- ═══ LHS FOLDERS PANEL ═══ -->
+<div class="pnl lhs-fld-pnl" id="lhsFoldersPanel">
+<div class="pt"><span>📁 Folders</span><span class="lhs-fld-hd-btns"><button class="lhs-hd-btn" onclick="lhsAddFolder()" title="Create a new folder">＋ New</button><button class="lhs-hd-btn ghost" onclick="lhsTogglePanel()" title="Hide panel">◀</button></span></div>
+<div id="lhsFoldersList" class="lhs-fld-list"></div>
+</div>
+<button id="lhsShowFab" onclick="lhsTogglePanel()" title="Show Folders panel">📁 Folders</button>
 <div class="pnl">
 <div class="pt">📐 Canvas <span id="zmPct" style="font-size:0.55rem;color:#0D47A1;font-family:'JetBrains Mono';margin-left:4px">100%</span>
 </div>
@@ -2392,5 +2398,6 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <script src="dist/dxf-export.js?v=994"></script>
 <script src="dist/voice.js?v=971"></script>
 <script src="dist/three-view.js?v=971"></script>
+<script src="lhs-folders.js?v=1"></script>
 </body>
 </html>
