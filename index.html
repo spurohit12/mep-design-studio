@@ -773,7 +773,7 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <!-- ROW 1: Duct Systems + Fittings -->
 <div class="tb-bar" id="svcRow_HVAC_1">
 <span class="tl">DUCT:</span>
-<button class="tb s-sa" onclick="sD('supply')" id="tbSA">🟦 SA Duct</button><button class="tb s-ra" onclick="sD('return')" id="tbRA">🟧 RA Duct</button><button class="tb s-ea" onclick="sD('exhaust')" id="tbEA">🟪 EA Duct</button><button class="tb s-fa" onclick="sD('fresh')" id="tbFA">🟩 FA Duct</button><button class="tb s-te" onclick="sD('toilet')" id="tbTE">🟫 TE Duct</button><button class="tb s-ke" onclick="sD('kitchen')" id="tbKE">🔴 KE Duct</button><button class="tb s-tf" onclick="sD('tfa')" id="tbTF">🩵 TFA</button><button class="tb s-uf" onclick="sD('utfa')" id="tbUF">💚 UFA</button><button class="tb" onclick="showCfmAccumulation()" style="font-size:0.55rem;padding:2px 5px;background:#E91E63;color:#fff;font-weight:700;border-radius:4px;margin-left:4px" title="Calculate CFM at AHU from all terminals">∑CFM</button><button class="tb" onclick="openAutoLayout()" id="tbAutoLayout" style="font-size:0.55rem;padding:2px 6px;background:#D50000;color:#fff;font-weight:700;border-radius:4px;margin-left:4px;letter-spacing:0.3px" title="🚀 Auto Layout — Wizard-based automated duct routing, sizing, balancing &amp; simulation">🚀 Auto Layout</button>
+<button class="tb s-sa" onclick="sD('supply')" id="tbSA">🟦 SA Duct</button><button class="tb s-ra" onclick="sD('return')" id="tbRA">🟧 RA Duct</button><button class="tb s-ea" onclick="sD('exhaust')" id="tbEA">🟪 EA Duct</button><button class="tb s-fa" onclick="sD('fresh')" id="tbFA">🟩 FA Duct</button><button class="tb s-te" onclick="sD('toilet')" id="tbTE">🟫 TE Duct</button><button class="tb s-ke" onclick="sD('kitchen')" id="tbKE">🔴 KE Duct</button><button class="tb s-tf" onclick="sD('tfa')" id="tbTF">🩵 TFA</button><button class="tb s-uf" onclick="sD('utfa')" id="tbUF">💚 UFA</button><button class="tb" onclick="showCfmAccumulation()" style="font-size:0.55rem;padding:2px 5px;background:#E91E63;color:#fff;font-weight:700;border-radius:4px;margin-left:4px" title="Calculate CFM at AHU from all terminals">∑CFM</button><button class="tb" onclick="openAutoLayout()" id="tbAutoLayout" style="font-size:0.55rem;padding:2px 6px;background:#D50000;color:#fff;font-weight:700;border-radius:4px;margin-left:4px;letter-spacing:0.3px" title="🚀 Auto Layout — Wizard-based automated duct routing, sizing, balancing &amp; simulation">🚀 Auto Layout</button><button class="tb" onclick="jfOpen()" id="tbJetFan" style="font-size:0.55rem;padding:2px 6px;background:#00838F;color:#fff;font-weight:700;border-radius:4px;margin-left:4px;letter-spacing:0.3px" title="Jet Fan Ventilation Simulation — car park impulse ventilation: airflow field, CO/smoke dispersion, dead zones and code compliance">➤ Jet Fan Sim</button>
 <div class="tb-sep"></div>
 <button class="tb" onclick="showDuctFitPicker()" style="font-size:0.55rem;color:#fff;background:#1A237E;border-radius:3px;font-weight:700" title="Duct Fittings — ASHRAE Branches, Elbows, Transitions, Dampers">🔧 Duct Fit ▾</button>
 <div class="tb-sep"></div>
@@ -2363,6 +2363,18 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <button onclick="alNextStep()" id="alBtnNext" style="flex:2;padding:8px;background:#D50000;color:#fff;border:none;border-radius:6px;font-weight:700;font-size:0.7rem;cursor:pointer">Next ▶</button>
 </div>
 </div>
+<!-- JET FAN VENTILATION SIMULATION PANEL -->
+<div id="jfPanel" style="display:none;position:fixed;right:0;top:0;width:400px;height:100vh;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,0.18);z-index:9990;overflow-y:auto;font-family:'Outfit',sans-serif;border-left:3px solid #00838F">
+<div style="background:linear-gradient(135deg,#00838F,#004D56);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2">
+<div><div style="font-size:1rem;font-weight:800;letter-spacing:0.5px">&#10148; Jet Fan Ventilation</div>
+<div style="font-size:0.6rem;opacity:0.85;margin-top:2px">Car park impulse ventilation (IVS) &mdash; airflow, CO &amp; smoke</div></div>
+<button onclick="jfClose()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:1rem;width:28px;height:28px;border-radius:50%;cursor:pointer;font-weight:700" title="Close">&#10005;</button>
+</div>
+<div id="jfContent" style="padding:12px 14px;font-size:0.72rem"></div>
+<div style="padding:8px 14px 18px;font-size:0.53rem;color:#90A4AE;line-height:1.45;border-top:1px solid #ECEFF1">
+2D steady-state screening model. Fan data is indicative of the product class named &mdash; substitute the selected manufacturer's certified data. Where the Authority Having Jurisdiction requires a performance-based submission, a full 3D transient CFD study by a competent person remains mandatory.
+</div>
+</div>
 <!-- PDF LAYOUT BUILDER PANEL -->
 <div id="plPanel" style="display:none;position:fixed;right:0;top:0;width:380px;height:100vh;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,0.18);z-index:9990;overflow-y:auto;font-family:'Outfit',sans-serif;border-left:3px solid #1565C0">
 <div style="background:linear-gradient(135deg,#1565C0,#0D47A1);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between">
@@ -2387,6 +2399,7 @@ box-shadow:0 4px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
 <script src="dist/ui.js?v=991"></script>
 <script src="dist/lv-fas.js?v=972"></script>
 <script src="dist/gas-vesda.js?v=972"></script>
+<script src="dist/jetfan-sim.js?v=995"></script>
 <script src="dist/svg-export.js?v=994"></script>
 <script src="dist/svg-viewport.js?v=971"></script>
 <script src="dist/dxf-export.js?v=994"></script>

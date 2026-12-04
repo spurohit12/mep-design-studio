@@ -1147,6 +1147,7 @@ try{if(typeof _alDragJunction!=='undefined')_alDragJunction=null;if(typeof _alSe
 // V9.23: Clear all copy/paste modes to prevent stuck state
 try{if(typeof _mCopyMode!=='undefined')_mCopyMode=false;if(typeof _grpCopyMode!=='undefined')_grpCopyMode=false;if(typeof _mcopyActive!=='undefined')_mcopyActive=false;if(typeof copyDistanceMode!=='undefined')copyDistanceMode=null;}catch(e){console.warn('cancelAllModes: copyModes',e.message);}
 try{if(typeof PL_MODE!=='undefined'&&PL_MODE){PL_MODE=false;PL_STEP=0;var _plP=document.getElementById('plPanel');if(_plP)_plP.style.display='none';}}catch(e){console.warn('cancelAllModes: pdfLayout',e.message);}
+try{if(typeof jfCancel==='function')jfCancel();}catch(e){console.warn('cancelAllModes: jetFan',e.message);}
 try{if(typeof trunkDrawMode!=='undefined'&&trunkDrawMode){trunkDrawMode=false;trunkDrawStart=null;}}catch(e){console.warn('cancelAllModes: trunkDraw',e.message);}
 // V9.29: Cancel raceway/cable tray drawing mode + clean up pending JBox ports
 try{if(typeof rwDrawMode!=='undefined'&&rwDrawMode){rwDrawMode=null;rwDrawStart=null;}}catch(e){console.warn('cancelAllModes: rwDraw',e.message);}
@@ -1364,6 +1365,9 @@ if(_cgPickingOrigin){_cgOriginPicked(p.x,p.y);return;}
 
 // ═══ PDF LAYOUT CLICK INTERCEPT ═══
 if(typeof PL_MODE!=='undefined'&&PL_MODE&&typeof plHandleClick==='function'){p.ctrlKey=e.ctrlKey;if(plHandleClick(p))return;}
+
+// ═══ JET FAN VENTILATION CLICK INTERCEPT ═══
+if(typeof JF_MODE!=='undefined'&&JF_MODE&&typeof jfHandleClick==='function'){if(jfHandleClick(p,e))return;}
 
 // ═══ SKETCH TOOL CLICK ═══
 if(typeof _sketchActive!=='undefined'&&_sketchActive&&typeof sketchMouseDown==='function'){if(sketchMouseDown(p.x,p.y))return;}
@@ -5030,6 +5034,8 @@ cv.addEventListener('dblclick',function(e){
 
 const p=gP(e);
 
+// ═══ JET FAN ZONE POLYGON — double-click closes the polygon ═══
+if(typeof JF_MODE!=='undefined'&&JF_MODE&&typeof jfHandleDblClick==='function'){if(jfHandleDblClick(p))return;}
 // ═══ SECTION LINE DOUBLE-CLICK ═══
 if(typeof handleSectionDoubleClick==="function"&&_sectionLines&&_sectionLines.length>0){if(handleSectionDoubleClick(p))return;}
 // ✅ DOUBLE-CLICK ANNOTATION TO EDIT TEXT
@@ -8463,6 +8469,9 @@ document.addEventListener('keydown',function(e){
 // Service switching: Ctrl+1=ALL, Ctrl+2=HVAC, Ctrl+3=PLMB, Ctrl+4=FIRE, Ctrl+5=ELEC, Ctrl+6=LV
 // ═══ SECTION TOOL KEY ═══
 if(_sectionState&&handleSectionKey(e))return;
+// ═══ JET FAN VENTILATION KEYS — Enter closes a zone, [ / ] rotate a fan ═══
+if(typeof JF_MODE!=='undefined'&&JF_MODE&&typeof jfHandleKey==='function'&&
+   !(e.target.matches&&e.target.matches('input,textarea,select'))){if(jfHandleKey(e))return;}
 if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.target.matches&&!e.target.matches('input,textarea,select')){
 if(e.key==='1'){e.preventDefault();switchService('ALL');return;}
 if(e.key==='2'){e.preventDefault();switchService('HVAC');return;}
@@ -11890,6 +11899,8 @@ if(_bgMoveMode&&_activeBgIdx>=0&&_activeBgIdx<BG_LAYERS.length){
   }
 }
 if(typeof drawPdfLayoutPreview==='function'&&typeof PL_MODE!=='undefined'&&PL_MODE)drawPdfLayoutPreview();
+// Jet fan ventilation — velocity / concentration colour field, under the MEP elements
+if(typeof jfDrawField==='function')jfDrawField();
 // Architecture elements (walls, doors, windows, stairs, false ceilings, etc.)
 if(typeof drawArchElements==='function')drawArchElements();
 // Endpoints — connector rectangles for double-click connection (skip when 2D mode has its own)
@@ -12151,6 +12162,8 @@ if(typeof _drawWiFiRange==='function')_drawWiFiRange();
 if(typeof drawFASCoverageOverlay==='function')drawFASCoverageOverlay();
 if(typeof drawSmokeAreaOverlay==='function'&&typeof _smokeAreaVisible!=='undefined'&&_smokeAreaVisible)drawSmokeAreaOverlay();
 if(typeof drawGasVesdaElements==='function')drawGasVesdaElements();
+// ═══ JET FAN VENTILATION OVERLAY — streamlines, fans, vents, dead zones, legend ═══
+if(typeof jfDrawOverlay==='function')jfDrawOverlay();
 // ═══ SKETCH STROKES ═══
 if(typeof drawSketchStrokes==='function')drawSketchStrokes(cx);
 // Pending pipe preview
@@ -16755,6 +16768,7 @@ VESDA_CONDUITS:typeof VESDA_CONDUITS!=='undefined'?VESDA_CONDUITS:[],
 MULTI_CONNECTORS:typeof MULTI_CONNECTORS!=='undefined'?MULTI_CONNECTORS:[],
 AL_SYSTEMS:typeof AL_SYSTEMS!=='undefined'?AL_SYSTEMS:[],
 AL_ROUTES:typeof AL_ROUTES!=='undefined'?AL_ROUTES:[],
+JETFAN:typeof jfSerialize==='function'?jfSerialize():null,
 showInsulHatchExt:showInsulHatchExt,showInsulHatchInt:showInsulHatchInt,
 _ctsaCounter:typeof _ctsaCounter!=='undefined'?_ctsaCounter:1,
 _lvLoopWireStyle:typeof _lvLoopWireStyle!=='undefined'?_lvLoopWireStyle:'arc',
@@ -16789,6 +16803,7 @@ if(p.ARCH_FLOORS)ARCH_FLOORS=p.ARCH_FLOORS;if(p.ARCH_CEILINGS)ARCH_CEILINGS=p.AR
 if(p.ARCH_FALSECEILS)ARCH_FALSECEILS=p.ARCH_FALSECEILS;if(p.ARCH_STAIRS)ARCH_STAIRS=p.ARCH_STAIRS;if(p.ARCH_OPENINGS)ARCH_OPENINGS=p.ARCH_OPENINGS;if(p.ARCH_PAINT_AREAS)ARCH_PAINT_AREAS=p.ARCH_PAINT_AREAS;if(p.ARCH_SURFACES)ARCH_SURFACES=p.ARCH_SURFACES;if(p.archSurfaceCounter)archSurfaceCounter=p.archSurfaceCounter;if(p.ARCH_FLOOR_HT)ARCH_FLOOR_HT=p.ARCH_FLOOR_HT;
 if(p.SKETCH_STROKES)SKETCH_STROKES=p.SKETCH_STROKES;
 if(p.AL_SYSTEMS&&typeof AL_SYSTEMS!=='undefined')AL_SYSTEMS=p.AL_SYSTEMS;if(p.AL_ROUTES&&typeof AL_ROUTES!=='undefined')AL_ROUTES=p.AL_ROUTES;
+if(p.JETFAN&&typeof jfDeserialize==='function')jfDeserialize(p.JETFAN);
 if(p.showInsulHatchExt!==undefined)showInsulHatchExt=p.showInsulHatchExt;if(p.showInsulHatchInt!==undefined)showInsulHatchInt=p.showInsulHatchInt;
 if(p._ctsaCounter&&typeof _ctsaCounter!=='undefined')_ctsaCounter=p._ctsaCounter;
 if(p._lvLoopWireStyle&&typeof _lvLoopWireStyle!=='undefined')_lvLoopWireStyle=p._lvLoopWireStyle;

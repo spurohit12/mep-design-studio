@@ -1574,6 +1574,13 @@ function cancelAllModes() {
             console.warn('cancelAllModes: pdfLayout', e.message);
         }
         try {
+            if (typeof jfCancel === 'function')
+                jfCancel();
+        }
+        catch (e) {
+            console.warn('cancelAllModes: jetFan', e.message);
+        }
+        try {
             if (typeof trunkDrawMode !== 'undefined' && trunkDrawMode) {
                 trunkDrawMode = false;
                 trunkDrawStart = null;
@@ -2020,6 +2027,11 @@ cv.addEventListener('mousedown', function (e) {
     if (typeof PL_MODE !== 'undefined' && PL_MODE && typeof plHandleClick === 'function') {
         p.ctrlKey = e.ctrlKey;
         if (plHandleClick(p))
+            return;
+    }
+    // ═══ JET FAN VENTILATION CLICK INTERCEPT ═══
+    if (typeof JF_MODE !== 'undefined' && JF_MODE && typeof jfHandleClick === 'function') {
+        if (jfHandleClick(p, e))
             return;
     }
     // ═══ SKETCH TOOL CLICK ═══
@@ -7856,6 +7868,11 @@ cv.addEventListener('mousemove', function (e) {
 // DOUBLE-CLICK on duct endpoint = start new duct from that point
 cv.addEventListener('dblclick', function (e) {
     const p = gP(e);
+    // ═══ JET FAN ZONE POLYGON — double-click closes the polygon ═══
+    if (typeof JF_MODE !== 'undefined' && JF_MODE && typeof jfHandleDblClick === 'function') {
+        if (jfHandleDblClick(p))
+            return;
+    }
     // ═══ SECTION LINE DOUBLE-CLICK ═══
     if (typeof handleSectionDoubleClick === "function" && _sectionLines && _sectionLines.length > 0) {
         if (handleSectionDoubleClick(p))
@@ -12430,6 +12447,12 @@ document.addEventListener('keydown', function (e) {
     // ═══ SECTION TOOL KEY ═══
     if (_sectionState && handleSectionKey(e))
         return;
+    // ═══ JET FAN VENTILATION KEYS — Enter closes a zone, [ / ] rotate a fan ═══
+    if (typeof JF_MODE !== 'undefined' && JF_MODE && typeof jfHandleKey === 'function' &&
+        !(e.target.matches && e.target.matches('input,textarea,select'))) {
+        if (jfHandleKey(e))
+            return;
+    }
     if (e.ctrlKey && !e.shiftKey && !e.altKey && e.target.matches && !e.target.matches('input,textarea,select')) {
         if (e.key === '1') {
             e.preventDefault();
@@ -18146,6 +18169,9 @@ function draw() {
         }
         if (typeof drawPdfLayoutPreview === 'function' && typeof PL_MODE !== 'undefined' && PL_MODE)
             drawPdfLayoutPreview();
+        // Jet fan ventilation — velocity / concentration colour field, under the MEP elements
+        if (typeof jfDrawField === 'function')
+            jfDrawField();
         // Architecture elements (walls, doors, windows, stairs, false ceilings, etc.)
         if (typeof drawArchElements === 'function')
             drawArchElements();
@@ -18669,6 +18695,9 @@ function draw() {
             drawSmokeAreaOverlay();
         if (typeof drawGasVesdaElements === 'function')
             drawGasVesdaElements();
+        // ═══ JET FAN VENTILATION OVERLAY — streamlines, fans, vents, dead zones, legend ═══
+        if (typeof jfDrawOverlay === 'function')
+            jfDrawOverlay();
         // ═══ SKETCH STROKES ═══
         if (typeof drawSketchStrokes === 'function')
             drawSketchStrokes(cx);
@@ -25877,6 +25906,7 @@ function buildProjectData() {
         MULTI_CONNECTORS: typeof MULTI_CONNECTORS !== 'undefined' ? MULTI_CONNECTORS : [],
         AL_SYSTEMS: typeof AL_SYSTEMS !== 'undefined' ? AL_SYSTEMS : [],
         AL_ROUTES: typeof AL_ROUTES !== 'undefined' ? AL_ROUTES : [],
+        JETFAN: typeof jfSerialize === 'function' ? jfSerialize() : null,
         showInsulHatchExt: showInsulHatchExt, showInsulHatchInt: showInsulHatchInt,
         _ctsaCounter: typeof _ctsaCounter !== 'undefined' ? _ctsaCounter : 1,
         _lvLoopWireStyle: typeof _lvLoopWireStyle !== 'undefined' ? _lvLoopWireStyle : 'arc',
@@ -26023,6 +26053,8 @@ function loadP(e) {
                 AL_SYSTEMS = p.AL_SYSTEMS;
             if (p.AL_ROUTES && typeof AL_ROUTES !== 'undefined')
                 AL_ROUTES = p.AL_ROUTES;
+            if (p.JETFAN && typeof jfDeserialize === 'function')
+                jfDeserialize(p.JETFAN);
             if (p.showInsulHatchExt !== undefined)
                 showInsulHatchExt = p.showInsulHatchExt;
             if (p.showInsulHatchInt !== undefined)
