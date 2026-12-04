@@ -1,45 +1,111 @@
-# MEP Design Studio V9.22 — MAARS TECH ENGINEERS
+# MEP Design Studio V9.38 — MAARS TECH ENGINEERS
 
 ## Project Overview
-Canvas-based MEP (Mechanical, Electrical, Plumbing) engineering design software for building services. Developed by MAARS TECH ENGINEERS, Mumbai, India.
+Canvas-based MEP (Mechanical, Electrical, Plumbing) engineering design software for building services. Developed by MAARS TECH ENGINEERS, Mumbai, India. Runs both in-browser and as an Electron desktop app with auto-update support.
 
 ## Tech Stack
-- **Frontend**: Vanilla HTML, CSS, JavaScript (no frameworks)
-- **Canvas**: 2D drawing engine with zoom/pan
-- **Libraries** (loaded via CDN):
-  - jsPDF + autoTable — PDF export
+- **Frontend**: Vanilla HTML, CSS, TypeScript (no frameworks)
+- **Canvas**: 2D drawing engine with zoom/pan, plus optional SVG viewport and 3D viewer
+- **Language**: TypeScript (strict mode OFF for legacy compatibility), compiled to ES2020
+- **Desktop**: Electron 33+ with NSIS installer (Windows) and auto-updater via GitHub Releases
+- **Libraries** (bundled in `vendor/`):
+  - jsPDF + autoTable + svg2pdf — PDF export
   - SheetJS (xlsx) — Excel export
   - pdf.js — PDF import/background
+  - Three.js + OrbitControls — 3D MEP viewer
+  - dxf-parser — DXF import
 - **Fonts**: Outfit, JetBrains Mono, Roboto, Inter, Oswald
 
 ## File Structure
 ```
-index.html        — Main HTML (227KB) with structure + <link> to style.css
-style.css         — External stylesheet (extracted from inline <style>)
-core.js           — Canvas engine, drawing, input handlers, annotations (888KB)
-ui.js             — Project manager, export, save/load, BOQ, reports (830KB)
-electrical.js     — Sockets, circuits, raceways, cable trays, DBs (807KB)
-plumbing.js       — Pipes, fittings, fire protection, valves, sprinklers (604KB)
-hvac.js           — Ducts, terminals, VRF/VRV, fans, HVAC calcs (196KB)
-lv-fas.js         — Fire alarm system, FAS coverage, LV auto-loop (34KB)
-gas-vesda.js      — Gas suppression piping, VESDA/HSSD conduits (24KB)
+Source (TypeScript):
+  core.ts             — Canvas engine, drawing, input handlers, annotations (~1.2M)
+  ui.ts               — Project manager, export, save/load, BOQ, reports (~1M)
+  electrical.ts       — Sockets, circuits, raceways, cable trays, DBs (~1.1M)
+  plumbing.ts         — Pipes, fittings, fire protection, valves, sprinklers (~678K)
+  hvac.ts             — Ducts, terminals, VRF/VRV, fans, HVAC calcs (~251K)
+  hvac-autolayout.ts  — Automatic duct layout/routing (~71K)
+  pdf-layout.ts       — PDF wall extraction wizard (~69K)
+  svg-export.ts       — SVG generation for all systems (~175K)
+  svg-viewport.ts     — Live SVG rendering viewport (~5.6K)
+  dxf-export.ts       — DXF export engine (AutoCAD R12 format) (~23K)
+  voice.ts            — Voice command module (Web Speech API) (~34K)
+  three-view.ts       — 3D MEP viewer (Three.js) (~22K)
+  lv-fas.ts           — Fire alarm system, FAS coverage, LV auto-loop (~81K)
+  gas-vesda.ts        — Gas suppression piping, VESDA/HSSD conduits (~26K)
+
+Compiled Output:
+  dist/               — TypeScript compiled JS (loaded by index.html)
+
+Config & Entry:
+  index.html          — Main HTML (~257K) with structure + <link> to style.css
+  style.css           — External stylesheet (~37K)
+  electron-main.js    — Electron main process (window setup, auto-updater)
+  package.json        — npm scripts, Electron config, build settings
+  tsconfig.json       — TypeScript compiler options
+  globals.d.ts        — TypeScript global type declarations (~19K)
+
+Vendor (Third-party, bundled locally):
+  vendor/jspdf.umd.min.js
+  vendor/jspdf.plugin.autotable.min.js
+  vendor/svg2pdf.umd.min.js
+  vendor/xlsx.full.min.js
+  vendor/pdf.min.js
+  vendor/pdf.worker.min.js
+  vendor/three.min.js
+  vendor/OrbitControls.js
+  vendor/dxf-parser.js
+```
+
+## Build & Run
+
+### Browser (development)
+```bash
+npm run build        # Compile TypeScript → dist/
+npm run watch        # Watch mode (recompile on save)
+```
+Then open `index.html` in Chrome/Edge.
+
+### Electron (desktop)
+```bash
+npm install          # Install dependencies (first time)
+npm run build        # Compile TypeScript
+npm start            # Launch Electron app
+npm run dist         # Build Windows installer → release/
 ```
 
 ## Script Load Order (Critical)
-Scripts must load in this order in index.html:
-1. CDN libraries (jsPDF, xlsx, pdf.js)
-2. `core.js` — defines canvas, globals, forward declarations
-3. `electrical.js` — electrical module (uses core globals)
-4. `plumbing.js` — plumbing module
-5. `hvac.js` — HVAC module (also defines PIPE_MAT, VRF databases)
-6. `lv-fas.js` — FAS coverage analysis
-7. `gas-vesda.js` — gas suppression tools
-8. `ui.js` — UI, project manager, export (uses all modules)
+Scripts must load in this exact order in index.html. Changing this order will break cross-module dependencies:
+1. **Vendor libraries**: jsPDF, autoTable, xlsx, pdf.js, svg2pdf, Three.js, OrbitControls, dxf-parser
+2. `dist/core.js` — defines canvas, globals, forward declarations
+3. `dist/hvac.js` — HVAC module (defines PIPE_MAT, VRF databases)
+4. `dist/hvac-autolayout.js` — automatic duct layout
+5. `dist/pdf-layout.js` — PDF wall extraction wizard
+6. `dist/electrical.js` — electrical module (uses core globals)
+7. `dist/plumbing.js` — plumbing module
+8. `dist/ui.js` — UI, project manager, export (uses all modules)
+9. `dist/lv-fas.js` — FAS coverage analysis
+10. `dist/gas-vesda.js` — gas suppression tools
+11. `dist/svg-export.js` — SVG generation
+12. `dist/svg-viewport.js` — live SVG viewport
+13. `dist/dxf-export.js` — DXF export
+14. `dist/voice.js` — voice commands
+15. `dist/three-view.js` — 3D viewer
+
+**Note**: Scripts use cache-busting version query strings (e.g., `?v=994`). Update these when modifying files.
 
 ## Key Global Variables
+All cross-module globals are declared in `globals.d.ts`.
+
+### Core Canvas & State
 - `cv`, `cx` — Canvas element and 2D context
-- `D[]` — Ducts array
-- `PP[]` — Pipes array
+- `tool` — Current active tool `{t:'sel', s:null}`
+- `zm`, `ppm` — Zoom level, pixels per meter
+- `draw()` — Main canvas redraw function (call after any state change)
+
+### Element Arrays
+- `D[]` — Ducts
+- `PP[]` — Pipes
 - `PF[]` — Pipe fittings
 - `PX[]` — Plumbing fixtures
 - `PV[]` — Valves
@@ -47,9 +113,30 @@ Scripts must load in this order in index.html:
 - `LV_DEVICES[]` — Low voltage / FAS devices
 - `GAS_PIPES[]`, `VESDA_CONDUITS[]` — Gas/VESDA elements
 - `ANNOTATIONS[]`, `EL_ANNOTATIONS[]` — Annotation systems
-- `tool` — Current active tool `{t:'sel', s:null}`
-- `zm`, `ppm` — Zoom level, pixels per meter
-- `draw()` — Main canvas redraw function (call after any state change)
+
+### Architecture Arrays
+- `ARCH_WALLS[]`, `ARCH_DOORS[]`, `ARCH_WINDOWS[]` — Architectural elements
+- `ARCH_FLOORS[]`, `ARCH_CEILINGS[]`, `ARCH_ROOFS[]` — Floor/ceiling/roof
+- `ARCH_STAIRS[]`, `ARCH_OPENINGS[]`, `ARCH_FALSECEILS[]` — Other architecture
+- `ARCH_PAINT_AREAS[]`, `ARCH_SURFACES[]` — Surface/area elements
+
+### SVG Viewport
+- `_svgMode` — boolean, master toggle for SVG rendering
+- `_svgDirty` — object tracking which layers need redraw
+- `_svgLayers` — array of layer IDs (grid, bg, arch, zones, areas, plumb, fire, hvac, elec, fas, gas, annot)
+
+### 3D Viewer
+- `_3d_scene`, `_3d_camera`, `_3d_renderer`, `_3d_controls` — Three.js objects
+- `open3DView()`, `close3DView()` — Entry points
+
+### PDF Layout Wizard
+- `PL_MODE` — boolean, wizard active
+- `PL_STEP` — number (1=Extract, 2=Select+Classify, 3=Configure, 4=Done)
+- `PL_VECTORS[]`, `PL_WALLS[]` — Extracted/classified wall data
+
+### Voice Commands
+- `VOICE` — main voice controller object
+- `VOICE_COMMANDS[]` — array of 100+ command definitions with phrases/actions
 
 ## Engineering Standards Referenced
 - **Electrical**: IS 1293 (Indian sockets), IEC 62680 (USB)
@@ -59,8 +146,9 @@ Scripts must load in this order in index.html:
 - **Plumbing**: Indian plumbing codes, pipe materials (uPVC, CPVC, PPR, GI, CI, etc.)
 
 ## Architecture Patterns
-- All modules use global scope with `var` declarations
+- All modules use global scope (TypeScript compiled with `"module": "none"`)
 - Cross-module variables use defensive `if(typeof X==='undefined') var X=...` pattern
+- Global type declarations centralized in `globals.d.ts`
 - Canvas drawing uses immediate-mode rendering (no virtual DOM)
 - Right-click context menus for element operations
 - Modal popups for property editing
@@ -68,29 +156,33 @@ Scripts must load in this order in index.html:
 - Revit-inspired UI concepts (connectors, section cuts, schedules)
 
 ## Development Notes
-- **No build step** — open index.html directly in browser
-- **No package manager** — all dependencies via CDN
-- **No tests** — manual testing only
+- **TypeScript** — source files are `.ts`, compiled output goes to `dist/`
+- **No frameworks** — vanilla TypeScript/JS with global scope
+- **No tests** — manual testing only (see Smoke-Test Checklist below)
+- **No CI/CD** — no GitHub Actions or automated pipelines
+- **Strict mode OFF** — TypeScript strict checks disabled for legacy compatibility
 - CSS uses heavily abbreviated class names (see CSS Class Reference below)
 - Large files — consider splitting further if adding features
 - `window.onerror` shows red toast notification + triggers auto-save
 - `draw()` is wrapped in try-catch — errors show toast + auto-save instead of freezing canvas
 - `buildProjectData()` is the single source of truth for save data fields
 
-## How to Run
-Open `index.html` in a modern browser (Chrome/Edge recommended).
-
 ## Common Tasks
-- **Add new socket type**: Add entry to `SOCKET_DB` in `electrical.js`
-- **Add pipe system**: Add to `PIPE_SYS` object, update `PIPE_MAT` in `hvac.js`
-- **Add VRF model**: Add to `VRF_IDU_DB` in `hvac.js`
-- **Add FAS device**: Add coverage rule to `FAS_COVERAGE_RULES` in `lv-fas.js`
-- **Export features**: Modify functions in `ui.js` (PDF/Excel/JSON)
-- **Canvas drawing**: Modify `draw()` and related functions in `core.js`
-- **Add save field**: Add to `buildProjectData()` in `core.js` (both save & auto-save use it)
+- **Add new socket type**: Add entry to `SOCKET_DB` in `electrical.ts`
+- **Add pipe system**: Add to `PIPE_SYS` object, update `PIPE_MAT` in `hvac.ts`
+- **Add VRF model**: Add to `VRF_IDU_DB` in `hvac.ts`
+- **Add FAS device**: Add coverage rule to `FAS_COVERAGE_RULES` in `lv-fas.ts`
+- **Add voice command**: Add to `VOICE_COMMANDS` array in `voice.ts`
+- **Export features**: Modify functions in `ui.ts` (PDF/Excel/JSON), `svg-export.ts` (SVG), `dxf-export.ts` (DXF)
+- **Canvas drawing**: Modify `draw()` and related functions in `core.ts`
+- **Add save field**: Add to `buildProjectData()` in `core.ts` (both save & auto-save use it)
+- **Add 3D element**: Modify `_3d_buildScene()` in `three-view.ts`
+- **Add SVG layer**: Update `_svgLayers` and rendering in `svg-viewport.ts`
+- **Modify PDF wall extraction**: Update `pdf-layout.ts` wizard steps
+- **Add auto-layout rule**: Modify `hvac-autolayout.ts`
 
 ## Smoke-Test Checklist
-After any code change, verify these in the browser (DevTools console open):
+After any code change, compile (`npm run build`) then verify in the browser (DevTools console open):
 1. Open `index.html` — app loads without console errors
 2. Draw a duct segment (click toolbar, click-drag on canvas)
 3. Place a socket/fixture from the toolbar
