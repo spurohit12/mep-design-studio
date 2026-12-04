@@ -309,3 +309,31 @@
 .layer-item .li-border-img{border-left:3px solid #1565C0}
 .layer-item .li-border-pdf{border-left:3px solid #C62828}
 .layer-item .li-border-dxf{border-left:3px solid #283593}
+
+/* ═══ LHS Folders Panel ═══ */
+.lhs-fld-pnl{display:flex;flex-direction:column;max-height:80vh;overflow:hidden;min-width:0}
+.lhs-fld-pnl .pt{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.lhs-fld-hd-btns{display:flex;align-items:center;gap:4px}
+.lhs-hd-btn{background:#E8F5F1;color:#00695C;border:1px solid #4DB6AC;border-radius:4px;font-size:.6rem;font-weight:700;padding:2px 7px;cursor:pointer;line-height:1.3}
+.lhs-hd-btn:hover{background:#00695C;color:#fff}
+.lhs-hd-btn.ghost{background:none;border:none;color:#90A4AE;font-size:.85rem;padding:0 4px}
+.lhs-hd-btn.ghost:hover{background:none;color:#0a2540}
+.lhs-fld-list{flex:1;overflow-y:auto;padding:3px 1px}
+.lhs-fld{border:1px solid #dce3ea;border-radius:6px;margin-bottom:6px;background:#fff;overflow:hidden}
+.lhs-fld-hdr{display:flex;align-items:center;gap:4px;padding:5px 6px;background:linear-gradient(135deg,#eef2f7,#e3e9f0);cursor:pointer;user-select:none}
+.lhs-fld-hdr .cor{font-size:.6rem;color:#607d8b;width:10px;flex-shrink:0}
+.lhs-fld-hdr .nm{flex:1;font-weight:700;font-size:.66rem;color:#0a2540;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lhs-fld-hdr .cnt{font-size:.53rem;color:#607d8b;background:#fff;border:1px solid #cfd8dc;border-radius:8px;padding:0 5px;flex-shrink:0}
+.lhs-fld-body{padding:3px 6px 6px 6px}
+.lhs-itm{display:flex;align-items:center;gap:5px;padding:3px 4px;border-radius:4px;font-size:.62rem;color:#37474f}
+.lhs-itm:hover{background:#f5f8fb}
+.lhs-itm .ico{font-size:.6rem;flex-shrink:0}
+.lhs-itm .lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lhs-itm-empty{font-size:.55rem;color:#b0bec5;padding:2px 4px}
+.lhs-mini-btn{background:none;border:none;cursor:pointer;color:#b0bec5;font-size:.68rem;padding:0 3px;line-height:1;flex-shrink:0}
+.lhs-mini-btn:hover{color:#0a2540}
+.lhs-add-itm{width:100%;margin-top:4px;background:#eef7f4;color:#00695c;border:1px dashed #4db6ac;border-radius:4px;font-size:.55rem;font-weight:700;padding:3px;cursor:pointer}
+.lhs-add-itm:hover{background:#00695c;color:#fff;border-style:solid}
+.lhs-empty{text-align:center;color:#b0bec5;font-size:.62rem;padding:18px 8px;line-height:1.6}
+#lhsShowFab{display:none;position:fixed;left:0;top:120px;z-index:9500;background:linear-gradient(135deg,#00695C,#004D40);color:#fff;border:none;border-radius:0 8px 8px 0;padding:10px 7px;cursor:pointer;font-size:.7rem;font-weight:700;writing-mode:vertical-rl;box-shadow:2px 2px 8px rgba(0,0,0,.25)}
+#lhsShowFab:hover{background:#004D40}
